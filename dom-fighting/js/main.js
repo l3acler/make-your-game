@@ -1,0 +1,65 @@
+const game = document.getElementById("game");
+if (!game) {
+  console.error('Element with id="game" not found');
+}
+const player = document.getElementById("player");
+if (!player) {
+  console.error('Element with id="player" not found');
+}
+
+const keys = {
+  ArrowLeft: false,
+  ArrowRight: false,
+  ArrowUp: false,
+  ArrowDown: false,
+  a : false,
+  d : false,
+  w : false,
+  s : false,
+  W : false,
+  A : false,
+  S : false,
+  D : false,
+};
+
+let x = 20, y = 20;
+
+const speed = 240;
+
+window.addEventListener("keydown", (e) => {
+    if(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "w", "s", "W", "A", "S", "D"].includes(e.key)) e.preventDefault();
+    if (e.key in keys) keys[e.key] = true;
+});
+window.addEventListener("keyup", (e) => {
+    if (e.key in keys) keys[e.key] = false;
+});
+
+let last = performance.now();
+function loop(now) {
+    const dt = (now - last) / 1000;
+    last = now;
+
+    let dx = 0, dy = 0;
+    if (keys.ArrowLeft || keys.a || keys.A) dx -= 1;
+    if (keys.ArrowRight || keys.d || keys.D) dx += 1;
+    if (keys.ArrowUp || keys.w || keys.W) dy -= 1;
+    if (keys.ArrowDown || keys.s || keys.S) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+        const inv = 1/Math.sqrt(2);
+        dx *= inv; dy*=inv;
+    }
+
+    x += dx * speed * dt;
+    y += dy * speed * dt;
+
+    const gw = game.clientWidth, gh = game.clientHeight;
+    const pw = player.clientWidth, ph = player.clientHeight;
+    x = Math.max(0, Math.min(gw - pw, x));
+    y = Math.max(0, Math.min(gh - ph, y));
+
+    player.style.left = x + "px";
+    player.style.top = y + "px";
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
