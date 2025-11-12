@@ -1,0 +1,238 @@
+// js/main.js
+import { Engine } from "./core/engine.js";
+import { Input } from "./core/input.js";
+import { Player } from "./entities/player.js";
+import { Enemy } from "./entities/enemy.js";
+
+let engine, input, player, enemy;
+// ...existing code...
+let gameState = "playing"; // or "paused", "ko"
+
+// New DOM-based rendering elements (replace canvas usage)
+let root, bgLayer, entitiesLayer, uiLayer;
+let playerEl, enemyEl;
+let overlayEl, btnContinue, btnRestart;
+let hudEl, timeEl, scoreEl, livesEl;
+
+// Simple metrics
+let startTime = 0;
+let pauseStartedAt = 0;
+let pausedDuration = 0;
+let score = 0;
+
+function init() {
+  // Replace a possible <canvas id="game"> with a <div id="game">, or reuse existing div
+  const mount = document.getElementById("game");
+  if (!mount) throw new Error("#game element not found");
+  if (mount.tagName.toLowerCase() === "canvas") {
+    const replacement = document.createElement("div");
+    replacement.id = mount.id;
+    mount.replaceWith(replacement);
+    root = replacement;
+  } else {
+    root = mount;
+  }
+
+  // Setup root/layers
+  Object.assign(root.style, {
+    position: "relative",
+    width: "960px",
+    height: "540px",
+    overflow: "hidden",
+    background: "#1a1a1a",
+    userSelect: "none",
+    touchAction: "none"
+  });
+
+  bgLayer = document.createElement("div");
+  entitiesLayer = document.createElement("div");
+  uiLayer = document.createElement("div");
+  [bgLayer, entitiesLayer, uiLayer].forEach(l => {
+    Object.assign(l.style, { position: "absolute", inset: "0 0 0 0" });
+  });
+  root.appendChild(bgLayer);
+  root.appendChild(entitiesLayer);
+  root.appendChild(uiLayer);
+
+  input = new Input();
+  player = new Player({ name: "Player", x: 200, color: "cyan" });
+  enemy = new Enemy({ name: "Enemy", x: 700, color: "orange" });
+
+  // Create DOM representations of entities
+  playerEl = createEntityEl(player.color || "cyan");
+  enemyEl = createEntityEl(enemy.color || "orange");
+  entitiesLayer.appendChild(playerEl);
+  entitiesLayer.appendChild(enemyEl);
+  // Attach DOM nodes to entities so they can render themselves
+  player.attach(playerEl);
+  enemy.attach(enemyEl);
+
+  // HUD (Timer, Score, Lives)
+  hudEl = document.createElement("div");
+  Object.assign(hudEl.style, {
+    position: "absolute",
+    top: "8px",
+    left: "8px",
+    color: "#fff",
+    font: "14px/1.2 Arial, sans-serif",
+    background: "rgba(0,0,0,0.3)",
+    padding: "6px 8px",
+    borderRadius: "4px",
+    pointerEvents: "none"
+  });
+  timeEl = document.createElement("div");
+  scoreEl = document.createElement("div");
+  livesEl = document.createElement("div");
+  hudEl.appendChild(timeEl);
+  hudEl.appendChild(scoreEl);
+  hudEl.appendChild(livesEl);
+  uiLayer.appendChild(hudEl);
+
+  // Overlay (Pause/KO menu)
+  overlayEl = document.createElement("div");
+  Object.assign(overlayEl.style, {
+    position: "absolute",
+    inset: "0 0 0 0",
+    background: "rgba(0,0,0,0.5)",
+    display: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: "10"
+  });
+  const panel = document.createElement("div");
+  Object.assign(panel.style, {
+    background: "#222",
+    color: "#fff",
+    padding: "16px",
+    borderRadius: "8px",
+    minWidth: "200px",
+    textAlign: "center",
+    boxShadow: "0 6px 18px rgba(0,0,0,0.5)"
+  });
+  const title = document.createElement("div");
+  title.textContent = "Paused";
+  title.style.marginBottom = "12px";
+  title.style.font = "bold 16px Arial, sans-serif";
+  btnContinue = document.createElement("button");
+  btnContinue.textContent = "Continue";
+  btnContinue.style.margin = "0 6px";
+  btnContinue.addEventListener("click", resumeGame);
+  btnRestart = document.createElement("button");
+  btnRestart.textContent = "Restart";
+  btnRestart.style.margin = "0 6px";
+  btnRestart.addEventListener("click", restartGame);
+  panel.appendChild(title);
+  panel.appendChild(btnContinue);
+  panel.appendChild(btnRestart);
+  overlayEl.appendChild(panel);
+  uiLayer.appendChild(overlayEl);
+
+  // Engine (RAF-based)
+  engine = new Engine(update, render);
+  engine.start();
+
+  startTime = performance.now();
+
+  // Pause toggle
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") togglePause();
+  });
+}
+
+function update(dt) {
+  if (gameState === "paused") return;
+  // console.log("Main update");
+  input.update();
+  player.update(dt, input, enemy);
+  enemy.update(dt, input, player);
+
+  // Score over time (example). Keep it cheap to avoid jank.
+  score += dt * 10;
+
+  // HUD updates
+  const elapsed = performance.now() - startTime - pausedDuration;
+  timeEl.textContent = `Time: ${formatTime(elapsed)}`;
+  scoreEl.textContent = `Score: ${Math.floor(score)}`;
+  const lives = typeof player.lives !== "undefined" ? player.lives : (player.health > 0 ? 1 : 0);
+  livesEl.textContent = `Lives: ${lives}`;
+
+  // KO logic
+  if (player.health <= 0 || enemy.health <= 0) {
+    gameState = "ko";
+    showOverlay("KO");
+    engine.pause();
+  }
+}
+
+function render() {
+  // Let entities update their DOM transforms
+  player.render();
+  enemy.render();
+}
+
+function togglePause() {
+  if (gameState === "paused") resumeGame();
+  else pauseGame();
+}
+
+function pauseGame() {
+  if (gameState !== "playing") return;
+  gameState = "paused";
+  pauseStartedAt = performance.now();
+  showOverlay("Paused");
+  engine.pause();
+}
+
+function resumeGame() {
+  if (gameState !== "paused") return;
+  gameState = "playing";
+  pausedDuration += performance.now() - pauseStartedAt;
+  hideOverlay();
+  engine.resume();
+}
+
+function restartGame() {
+  player.health = 100;
+  enemy.health = 100;
+  score = 0;
+  startTime = performance.now();
+  pausedDuration = 0;
+  gameState = "playing";
+  hideOverlay();
+  engine.resume();
+}
+
+// Helpers
+function createEntityEl(color) {
+  const el = document.createElement("div");
+  Object.assign(el.style, {
+    position: "absolute",
+    width: "40px",
+    height: "40px",
+    background: color,
+    borderRadius: "6px",
+    willChange: "transform"
+  });
+  return el;
+}
+
+function formatTime(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+  const s = String(totalSec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function showOverlay(titleText) {
+  overlayEl.style.display = "flex";
+  overlayEl.querySelector("div > div").textContent = titleText || "Paused";
+  // Hide Continue on KO
+  const isKO = titleText === "KO";
+  btnContinue.style.display = isKO ? "none" : "inline-block";
+}
+
+function hideOverlay() {
+  overlayEl.style.display = "none";
+}
+
+init();
