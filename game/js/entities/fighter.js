@@ -13,10 +13,12 @@ export class Fighter {
         this.el = null;
     }
 
+
+
     update(dt, input, opponent) {
         // Example movement logic
-        if (input?.isDown("ArrowLeft")) this.position.x -= 200 * dt;
-        if (input?.isDown("ArrowRight")) this.position.x += 200 * dt;
+        if (input?.isDown("ArrowLeft") || input?.isDown("a") || input?.isDown("A")) this.position.x -= 200 * dt;
+        if (input?.isDown("ArrowRight") || input?.isDown("d") || input?.isDown("D")) this.position.x += 200 * dt;
 
         // Clamp within screen
         this.position.x = Math.max(0, Math.min(910, this.position.x));
