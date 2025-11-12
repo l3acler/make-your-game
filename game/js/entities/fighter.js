@@ -1,27 +1,47 @@
-// js/entities/fighter.js
+import { applyGravity } from "../core/physics.js";
+
+
+
+const PLAYER_SPEED = 800; // pixels per second
+
 export class Fighter {
     constructor(config) {
         this.name = config.name;
         this.position = { x: config.x ?? 0, y: config.y ?? 400 };
-        this.velocity = { x: 0, y: 0 };
+        this.velocity = { x: 0, y: 10 };
         this.width = 50;
         this.height = 100;
         this.color = config.color || "red";
         this.health = 100;
-
+        this.jump_strength = -10;
+        this.is_on_ground = true;
         // Optional DOM element for non-canvas rendering
         this.el = null;
     }
 
-
-
     update(dt, input, opponent) {
         // Example movement logic
-        if (input?.isDown("ArrowLeft") || input?.isDown("a") || input?.isDown("A")) this.position.x -= 200 * dt;
-        if (input?.isDown("ArrowRight") || input?.isDown("d") || input?.isDown("D")) this.position.x += 200 * dt;
+        if (input?.isDown("ArrowLeft") || input?.isDown("KeyA") || input?.isDown("KeyA")) this.position.x -= PLAYER_SPEED * dt;
+        if (input?.isDown("ArrowRight") || input?.isDown("KeyD") || input?.isDown("KeyD")) this.position.x += PLAYER_SPEED * dt;
+
+        // make it jump
+        if ((input?.isDown("ArrowUp") || input?.isDown("KeyW") || input?.isDown("KeyW") || input?.isDown("Space")) && this.is_on_ground) {
+            this.velocity.y = this.jump_strength;
+            this.is_on_ground = false;
+        }
+
+        applyGravity(this, dt);
+        this.position.y += this.velocity.y;
+        // Check if on ground
+        if (this.position.y >= 400) {
+            this.position.y = 400;
+            this.velocity.y = 0;
+            this.is_on_ground = true;
+        }
 
         // Clamp within screen
         this.position.x = Math.max(0, Math.min(910, this.position.x));
+        this.position.y = Math.max(0, Math.min(490, this.position.y));
     }
 
     // Attach a DOM element to represent this fighter (for DOM/SVG rendering)

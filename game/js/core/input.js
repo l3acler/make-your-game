@@ -3,11 +3,11 @@ export class Input {
         this.keys = {};
 
         window.addEventListener("keydown", e => {
-            this.keys[e.key] = true;
+            this.keys[e.code] = true;
         });
 
         window.addEventListener("keyup", e => {
-            this.keys[e.key] = false;
+            this.keys[e.code] = false;
         });
     }
 
