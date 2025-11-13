@@ -1,4 +1,3 @@
-// js/core/engine.js
 export class Engine {
     constructor(updateFn, renderFn) {
         this.updateFn = updateFn;
@@ -14,7 +13,7 @@ export class Engine {
 
     loop(time) {
         if (this.paused) return;
-        const dt = (time - this.lastTime) / 1000;
+        const dt = Math.min((time - this.lastTime) / 1000, 0.1);
         this.lastTime = time;
 
         this.updateFn(dt);

@@ -1,8 +1,25 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   margin: 0;
   background: #101010;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#game {
+  /* Fixed aspect ratio: 16:9 (960:540) */
+  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: auto;
+  background: #1a1a1a;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
 }

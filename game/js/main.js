@@ -20,6 +20,10 @@ let pauseStartedAt = 0;
 let pausedDuration = 0;
 let score = 0;
 
+// Game base dimensions (internal coordinate system)
+const BASE_WIDTH = 960;
+const BASE_HEIGHT = 540;
+
 function init() {
   // Replace a possible <canvas id="game"> with a <div id="game">, or reuse existing div
   const mount = document.getElementById("game");
@@ -36,8 +40,8 @@ function init() {
   // Setup root/layers
   Object.assign(root.style, {
     position: "relative",
-    width: "960px",
-    height: "540px",
+    width: "100%",
+    height: "100%",
     overflow: "hidden",
     background: "#1a1a1a",
     userSelect: "none",
@@ -48,11 +52,21 @@ function init() {
   entitiesLayer = document.createElement("div");
   uiLayer = document.createElement("div");
   [bgLayer, entitiesLayer, uiLayer].forEach(l => {
-    Object.assign(l.style, { position: "absolute", inset: "0 0 0 0" });
+    Object.assign(l.style, {
+      position: "absolute",
+      inset: "0 0 0 0",
+      width: BASE_WIDTH + "px",
+      height: BASE_HEIGHT + "px",
+      transformOrigin: "top left"
+    });
   });
   root.appendChild(bgLayer);
   root.appendChild(entitiesLayer);
   root.appendChild(uiLayer);
+
+  // Scale layers to match container size
+  updateScale();
+  window.addEventListener("resize", updateScale);
 
   input = new Input();
   player = new Player({ name: "Player", x: 200, color: "cyan" });
@@ -233,6 +247,25 @@ function showOverlay(titleText) {
 
 function hideOverlay() {
   overlayEl.style.display = "none";
+}
+
+function updateScale() {
+  if (!root) return;
+
+  const containerWidth = root.offsetWidth;
+  const containerHeight = root.offsetHeight;
+
+  // Calculate scale to match the container size
+  const scaleX = containerWidth / BASE_WIDTH;
+  const scaleY = containerHeight / BASE_HEIGHT;
+  const scale = Math.min(scaleX, scaleY);
+
+  // Apply scale transform to all layers
+  [bgLayer, entitiesLayer, uiLayer].forEach(layer => {
+    if (layer) {
+      layer.style.transform = `scale(${scale})`;
+    }
+  });
 }
 
 init();
