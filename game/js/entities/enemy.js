@@ -14,9 +14,11 @@ export class Enemy extends Fighter {
 
         if (opponent.position.x > this.position.x + spacing) {
             this.position.x += ENEMY_SPEED * dt;
+            this.facing = 1; // Face right
         }
         if (opponent.position.x < this.position.x - spacing) {
             this.position.x -= ENEMY_SPEED * dt;
+            this.facing = -1; // Face left
         }
 
         // Apply shared physics (gravity, ground collision, clamping)

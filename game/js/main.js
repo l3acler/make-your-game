@@ -13,6 +13,7 @@ let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
 let overlayEl, btnContinue, btnRestart;
 let hudEl, timeEl, scoreEl, livesEl;
+let playerHealthBar, enemyHealthBar;
 
 // Simple metrics
 let startTime = 0;
@@ -81,12 +82,13 @@ function init() {
   player.attach(playerEl);
   enemy.attach(enemyEl);
 
-  // HUD (Timer, Score, Lives)
+  // HUD (Timer, Score, Lives) - Centered between health bars
   hudEl = document.createElement("div");
   Object.assign(hudEl.style, {
     position: "absolute",
-    top: "8px",
-    left: "8px",
+    top: "20px",
+    left: "50%",
+    transform: "translateX(-50%)",
     color: "#fff",
     font: "14px/1.2 Arial, sans-serif",
     background: "rgba(0,0,0,0.3)",
@@ -101,6 +103,9 @@ function init() {
   hudEl.appendChild(scoreEl);
   hudEl.appendChild(livesEl);
   uiLayer.appendChild(hudEl);
+
+  // Health bars
+  createHealthBars();
 
   // Overlay (Pause/KO menu)
   overlayEl = document.createElement("div");
@@ -160,28 +165,45 @@ function update(dt) {
   player.update(dt, input, enemy);
   enemy.update(dt, input, player);
 
+  // Check attack collisions
+  if (player.isAttackHitting(enemy)) {
+    enemy.health -= 10;
+    score += 50; // Bonus score for landing a hit
+    console.log(`Player hit enemy! Enemy health: ${enemy.health}`);
+  }
+
+  if (enemy.isAttackHitting(player)) {
+    player.health -= 10;
+    console.log(`Enemy hit player! Player health: ${player.health}`);
+  }
+
   // Score over time (example). Keep it cheap to avoid jank.
-  score += dt * 10;
+  // score += dt * 10;
 
   // HUD updates
   const elapsed = performance.now() - startTime - pausedDuration;
-  timeEl.textContent = `Time: ${formatTime(elapsed)}`;
+  // timeEl.textContent = `Time: ${formatTime(elapsed)}`;
   scoreEl.textContent = `Score: ${Math.floor(score)}`;
   const lives = typeof player.lives !== "undefined" ? player.lives : (player.health > 0 ? 1 : 0);
   livesEl.textContent = `Lives: ${lives}`;
 
+  // Update health display
+  updateHealthBars();
+
   // KO logic
   if (player.health <= 0 || enemy.health <= 0) {
     gameState = "ko";
-    showOverlay("KO");
+    const winner = player.health > 0 ? "Player Wins!" : "Enemy Wins!";
+    showOverlay(winner);
     engine.pause();
   }
 }
 
 function render() {
   // Let entities update their DOM transforms
-  player.render();
-  enemy.render();
+  // Set to true to show hitboxes for debugging
+  player.render(true);
+  enemy.render(true);
 }
 
 function togglePause() {
@@ -266,6 +288,108 @@ function updateScale() {
       layer.style.transform = `scale(${scale})`;
     }
   });
+}
+
+function createHealthBars() {
+  // Player health bar (left side)
+  const playerHealthContainer = document.createElement("div");
+  Object.assign(playerHealthContainer.style, {
+    position: "absolute",
+    top: "20px",
+    left: "20px",
+    width: "300px",
+    height: "30px",
+    background: "rgba(0, 0, 0, 0.5)",
+    border: "2px solid #fff",
+    borderRadius: "4px",
+    overflow: "hidden"
+  });
+
+  playerHealthBar = document.createElement("div");
+  Object.assign(playerHealthBar.style, {
+    width: "100%",
+    height: "100%",
+    background: "linear-gradient(90deg, #00ff00, #88ff00)",
+    transition: "width 0.3s ease"
+  });
+
+  playerHealthContainer.appendChild(playerHealthBar);
+  uiLayer.appendChild(playerHealthContainer);
+
+  // Player name label
+  const playerLabel = document.createElement("div");
+  playerLabel.textContent = "PLAYER";
+  Object.assign(playerLabel.style, {
+    position: "absolute",
+    top: "2px",
+    left: "22px",
+    color: "#fff",
+    fontSize: "10px",
+    fontWeight: "bold",
+    textShadow: "1px 1px 2px black"
+  });
+  uiLayer.appendChild(playerLabel);
+
+  // Enemy health bar (right side)
+  const enemyHealthContainer = document.createElement("div");
+  Object.assign(enemyHealthContainer.style, {
+    position: "absolute",
+    top: "20px",
+    right: "20px",
+    width: "300px",
+    height: "30px",
+    background: "rgba(0, 0, 0, 0.5)",
+    border: "2px solid #fff",
+    borderRadius: "4px",
+    overflow: "hidden"
+  });
+
+  enemyHealthBar = document.createElement("div");
+  Object.assign(enemyHealthBar.style, {
+    width: "100%",
+    height: "100%",
+    background: "linear-gradient(90deg, #ff4400, #ff0000)",
+    transition: "width 0.3s ease",
+    marginLeft: "auto"
+  });
+
+  enemyHealthContainer.appendChild(enemyHealthBar);
+  uiLayer.appendChild(enemyHealthContainer);
+
+  // Enemy name label
+  const enemyLabel = document.createElement("div");
+  enemyLabel.textContent = "ENEMY";
+  Object.assign(enemyLabel.style, {
+    position: "absolute",
+    top: "2px",
+    right: "22px",
+    color: "#fff",
+    fontSize: "10px",
+    fontWeight: "bold",
+    textShadow: "1px 1px 2px black"
+  });
+  uiLayer.appendChild(enemyLabel);
+}
+
+function updateHealthBars() {
+  if (playerHealthBar) {
+    const playerHealthPercent = Math.max(0, (player.health / 100) * 100);
+    playerHealthBar.style.width = playerHealthPercent + "%";
+
+    // Change color based on health
+    if (playerHealthPercent < 30) {
+      playerHealthBar.style.background = "linear-gradient(90deg, #ff0000, #ff4400)";
+    } else if (playerHealthPercent < 60) {
+      playerHealthBar.style.background = "linear-gradient(90deg, #ffaa00, #ffff00)";
+    } else {
+      playerHealthBar.style.background = "linear-gradient(90deg, #00ff00, #88ff00)";
+    }
+  }
+
+  if (enemyHealthBar) {
+    const enemyHealthPercent = Math.max(0, (enemy.health / 100) * 100);
+    enemyHealthBar.style.width = enemyHealthPercent + "%";
+  }
 }
 
 init();
