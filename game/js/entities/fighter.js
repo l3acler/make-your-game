@@ -9,8 +9,8 @@ export class Fighter {
         this.name = config.name;
         this.position = { x: config.x ?? 0, y: config.y ?? 400 };
         this.velocity = { x: 0, y: 10 };
-        this.width = 50;
-        this.height = 100;
+        this.width = 64;  // Display width (2x scale)
+        this.height = 128; // Display height (2x scale)
         this.color = config.color || "red";
         this.health = 100;
         this.jump_strength = -10;
@@ -18,6 +18,15 @@ export class Fighter {
 
         // Direction: 1 = facing right, -1 = facing left
         this.facing = 1;
+
+        // Sprite sheet animation
+        this.spriteSheet = config.spriteSheet || "../assets/placeholder-fighter.png";
+        this.spriteWidth = config.spriteWidth || this.width;
+        this.spriteHeight = config.spriteHeight || this.height;
+        this.frameCount = config.frameCount || 1;
+        this.currentFrame = 0;
+        this.frameTime = 0;
+        this.frameDuration = config.frameDuration || 0.1; // seconds per frame
 
         // Hitboxes for collision detection
         this.hitbox = {
@@ -57,6 +66,15 @@ export class Fighter {
 
         // Update hitbox position
         this.updateHitbox();
+
+        // Update sprite animation
+        if (this.spriteSheet && this.frameCount > 1) {
+            this.frameTime += dt;
+            if (this.frameTime >= this.frameDuration) {
+                this.frameTime = 0;
+                this.currentFrame = (this.currentFrame + 1) % this.frameCount;
+            }
+        }
     }
 
     updateHitbox() {
@@ -114,9 +132,19 @@ export class Fighter {
                 position: "absolute",
                 width: this.width + "px",
                 height: this.height + "px",
-                background: this.color,
                 willChange: "transform",
+                overflow: "hidden"
             });
+
+            // If sprite sheet is provided, use it
+            if (this.spriteSheet) {
+                this.el.style.backgroundImage = `url(${this.spriteSheet})`;
+                this.el.style.backgroundRepeat = "no-repeat";
+                this.el.style.imageRendering = "pixelated"; // Keep pixels sharp
+            } else {
+                // Fallback to solid color
+                this.el.style.background = this.color;
+            }
         }
         // Initial paint
         this.render();
@@ -130,6 +158,14 @@ export class Fighter {
             // Flip horizontally based on facing direction
             const scaleX = this.facing;
             this.el.style.transform = `translate(${Math.round(this.position.x)}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
+
+            // Update sprite sheet frame position with 2x scaling
+            if (this.spriteSheet && this.frameCount > 1) {
+                const scale = 2; // Scale factor to make sprite visible (64x128 from 32x64)
+                const frameX = -this.currentFrame * this.spriteWidth * scale;
+                this.el.style.backgroundPosition = `${frameX}px 0px`;
+                this.el.style.backgroundSize = `${this.spriteWidth * this.frameCount * scale}px ${this.spriteHeight * scale}px`;
+            }
 
             // Optional: render hitboxes for debugging
             if (debugHitboxes) {

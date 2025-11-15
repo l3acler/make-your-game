@@ -70,7 +70,16 @@ function init() {
   window.addEventListener("resize", updateScale);
 
   input = new Input();
-  player = new Player({ name: "Player", x: 200, color: "cyan" });
+  player = new Player({
+    name: "Player",
+    x: 200,
+    color: "none",
+    spriteSheet: "assets/melvis-Sheet.png",
+    spriteWidth: 64,      // Width of one frame in pixels
+    spriteHeight: 64,     // Height of one frame in pixels
+    frameCount: 2,        // Number of frames in the idle animation
+    frameDuration: 0.5   // Time per frame in seconds
+  });
   enemy = new Enemy({ name: "Enemy", x: 700, color: "orange" });
 
   // Create DOM representations of entities
