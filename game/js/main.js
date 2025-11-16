@@ -75,7 +75,7 @@ function init() {
     x: 200,
     color: "none",
     spriteSheet: "assets/melvis-Sheet.png",
-    spriteWidth: 64,      // Width of one frame in pixels
+    spriteWidth: 32,      // Width of one frame in pixels
     spriteHeight: 64,     // Height of one frame in pixels
     frameCount: 2,        // Number of frames in the idle animation
     frameDuration: 0.5   // Time per frame in seconds
