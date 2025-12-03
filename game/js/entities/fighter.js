@@ -7,10 +7,10 @@ const PLAYER_SPEED = 800; // pixels per second
 export class Fighter {
     constructor(config) {
         this.name = config.name;
-        this.position = { x: config.x ?? 0, y: config.y ?? 400 };
+        this.position = { x: config.x ?? 0, y: config.y ?? 300 };
         this.velocity = { x: 0, y: 10 };
-        this.width = 64;  // Display width (2x scale)
-        this.height = 128; // Display height (2x scale)
+        this.width = 128;  // Display width (4x scale - doubled from 64)
+        this.height = 256; // Display height (4x scale - doubled from 128)
         this.color = config.color || "red";
         this.health = 100;
         this.jump_strength = -10;
@@ -40,8 +40,8 @@ export class Fighter {
         this.attackBox = {
             x: 0,
             y: 0,
-            width: 60,
-            height: 80,
+            width: 120, // Doubled for bigger character
+            height: 160, // Doubled for bigger character
             active: false
         };
 
@@ -53,9 +53,10 @@ export class Fighter {
         applyGravity(this, dt);
         this.position.y += this.velocity.y;
 
-        // Ground collision
-        if (this.position.y >= 400) {
-            this.position.y = 400;
+        // Ground collision (adjusted for bigger character)
+        const groundY = 300; // Moved up to center characters better
+        if (this.position.y >= groundY) {
+            this.position.y = groundY;
             this.velocity.y = 0;
             this.is_on_ground = true;
         }
@@ -159,9 +160,9 @@ export class Fighter {
             const scaleX = this.facing;
             this.el.style.transform = `translate(${Math.round(this.position.x)}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
 
-            // Update sprite sheet frame position with 2x scaling
+            // Update sprite sheet frame position with 4x scaling (doubled from 2x)
             if (this.spriteSheet && this.frameCount > 1) {
-                const scale = 2; // Scale factor to make sprite visible (64x128 from 32x64)
+                const scale = 4; // Scale factor to make sprite bigger (128x256 from 32x64)
                 const frameX = -this.currentFrame * this.spriteWidth * scale;
                 this.el.style.backgroundPosition = `${frameX}px 0px`;
                 this.el.style.backgroundSize = `${this.spriteWidth * this.frameCount * scale}px ${this.spriteHeight * scale}px`;

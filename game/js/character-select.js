@@ -180,12 +180,33 @@ class CharacterSelect {
     const difficulty = document.getElementById("difficulty").value;
     const rounds = document.getElementById("rounds").value;
 
-    console.log("Starting game with:", {
-      character: this.selectedCharacter,
+    // Get selected character data
+    const selectedSlot = document.querySelector(
+      `.character-slot[data-character="${this.selectedCharacter}"]`
+    );
+    const characterData = {
+      id: this.selectedCharacter,
+      name:
+        selectedSlot.getAttribute("data-name") ||
+        `Character ${this.selectedCharacter}`,
+      strength: selectedSlot.getAttribute("data-strength") || 70,
+      speed: selectedSlot.getAttribute("data-speed") || 70,
+      defense: selectedSlot.getAttribute("data-defense") || 70,
+      image: selectedSlot.querySelector("img")?.src || "",
+    };
+
+    // Store game configuration in sessionStorage
+    const gameConfig = {
+      character: characterData,
       mode: this.selectedMode,
       difficulty: difficulty,
       rounds: rounds,
-    });
+      timestamp: Date.now(),
+    };
+
+    sessionStorage.setItem("gameConfig", JSON.stringify(gameConfig));
+
+    console.log("Starting game with:", gameConfig);
 
     // Show loading message
     const loadingMessage = document.createElement("div");
@@ -209,13 +230,18 @@ class CharacterSelect {
 
     document.body.appendChild(loadingMessage);
 
-    // Here you would transition to the game
-    // For now, just show a message
+    // Transition to game after loading animation
     setTimeout(() => {
-      loadingMessage.textContent = "GAME START FUNCTION NOT IMPLEMENTED YET";
-      setTimeout(() => {
-        loadingMessage.remove();
-      }, 2000);
+      if (this.selectedMode === "arcade") {
+        // Redirect to the game page
+        window.location.href = "index.html";
+      } else {
+        // Other modes coming soon
+        loadingMessage.textContent = `${this.selectedMode.toUpperCase()} MODE COMING SOON!`;
+        setTimeout(() => {
+          loadingMessage.remove();
+        }, 2000);
+      }
     }, 1500);
   }
 }
