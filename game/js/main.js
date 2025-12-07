@@ -79,6 +79,15 @@ function init() {
       transformOrigin: "top left",
     });
   });
+
+  // Add background styling to bgLayer
+  Object.assign(bgLayer.style, {
+    backgroundImage: "url('assets/backgroond.png')", // Change to your background image path
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+  });
+
   root.appendChild(bgLayer);
   root.appendChild(entitiesLayer);
   root.appendChild(uiLayer);
