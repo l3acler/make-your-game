@@ -1,11 +1,11 @@
 // Map configuration
-const TILE_SIZE = 32;
+const TILE_SIZE = 32; // Original tile size in pixels
 const TILESET_COLUMNS = 80; // Columns in map.png tileset
-const TILESET_IMAGE = "assets/map.png";
+const TILESET_IMAGE = "assets/map.png"; // Tileset image path
 
 // Player configuration
 const PLAYER_SPEED = 6;
-const GROUND_Y_TILE = 16; // Player walks on row 16 (0-indexed)
+const GROUND_Y_TILE = 19; // Player walks on row 16 (0-indexed)
 
 let playerX = 100;
 let playerY = 0;
