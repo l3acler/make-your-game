@@ -421,3 +421,95 @@ body {
     padding: 15px;
   }
 }
+
+/* Character placeholder for unlocked characters without images */
+.character-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.character-placeholder span:first-child {
+  font-size: 3rem;
+}
+
+.character-placeholder .char-name {
+  font-size: 0.7rem;
+  margin-top: 5px;
+  color: #ff9900;
+  letter-spacing: 1px;
+}
+
+.character-placeholder.ninja {
+  background: linear-gradient(135deg, #2a0a3a 0%, #1a0a2a 100%);
+}
+
+/* Sprite-based character preview */
+.character-placeholder.samurai {
+  background: linear-gradient(135deg, #3a1a0a 0%, #2a1008 100%);
+}
+
+.sprite-preview {
+  position: relative;
+}
+
+.sprite-idle {
+  width: 96px;
+  height: 96px;
+  background-image: url('../assets/Sprites/IDLE.png');
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: scale(0.9);
+  animation: sprite-idle-preview 1s steps(10) infinite;
+}
+
+@keyframes sprite-idle-preview {
+  0% { background-position: 0 0; }
+  100% { background-position: -960px 0; }
+}
+
+/* Hover animation - show running */
+.character-slot:hover .sprite-idle {
+  background-image: url('../assets/Sprites/RUN.png');
+  animation: sprite-run-preview 0.8s steps(16) infinite;
+}
+
+@keyframes sprite-run-preview {
+  0% { background-position: 0 0; }
+  100% { background-position: -1536px 0; }
+}
+
+/* Selected animation - show attack */
+.character-slot.selected .sprite-idle {
+  background-image: url('../assets/Sprites/ATTACK 1.png');
+  animation: sprite-attack-preview 0.5s steps(7) infinite;
+}
+
+@keyframes sprite-attack-preview {
+  0% { background-position: 0 0; }
+  100% { background-position: -672px 0; }
+}
+
+/* Controls help */
+.controls-help {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 2px solid #ff9900;
+  color: #fff;
+  font-size: 0.8rem;
+  font-family: Arial, sans-serif;
+  z-index: 100;
+}
+
+.controls-help span {
+  color: #ff9900;
+  font-weight: bold;
+}

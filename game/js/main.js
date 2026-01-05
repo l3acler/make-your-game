@@ -3,27 +3,56 @@ import { Engine } from "./core/engine.js";
 import { Input } from "./core/input.js";
 import { Player } from "./entities/player.js";
 import { Enemy } from "./entities/enemy.js";
+import { SpritePlayer } from "./entities/sprite-player.js";
+import { SpriteEnemy } from "./entities/sprite-enemy.js";
 
 let engine, input, player, enemy;
-// ...existing code...
-let gameState = "playing"; // or "paused", "ko"
+let gameState = "playing"; // or "paused", "ko", "round_end"
+let currentRound = 1;
+let maxRounds = 3;
+let playerWins = 0;
+let enemyWins = 0;
+let hitRegistered = { player: false, enemy: false };
 
-// New DOM-based rendering elements (replace canvas usage)
+// DOM rendering elements
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
 let overlayEl, btnContinue, btnRestart;
-let hudEl, timeEl, scoreEl, livesEl;
+let hudEl, roundEl, scoreEl;
 let playerHealthBar, enemyHealthBar;
+let playerWinsDisplay, enemyWinsDisplay;
 
-// Simple metrics
+// Metrics
 let startTime = 0;
 let pauseStartedAt = 0;
 let pausedDuration = 0;
 let score = 0;
 
-// Game base dimensions (internal coordinate system)
+// Game dimensions
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 540;
+
+// Character types for different skins
+const CHARACTER_TYPES = {
+  1: {
+    type: "warrior",
+    name: "Thunder Warrior",
+    color: "#00aaff",
+    useSprite: false,
+  },
+  2: {
+    type: "ninja",
+    name: "Shadow Ninja",
+    color: "#9900ff",
+    useSprite: false,
+  },
+  3: {
+    type: "samurai",
+    name: "Pixel Samurai",
+    color: "#ff6600",
+    useSprite: true,
+  },
+};
 
 // Load game configuration from sessionStorage
 function loadGameConfig() {
@@ -41,12 +70,17 @@ function loadGameConfig() {
 }
 
 function init() {
-  // Load game configuration from character select
   const gameConfig = loadGameConfig();
 
-  // Replace a possible <canvas id="game"> with a <div id="game">, or reuse existing div
+  // Set rounds from config
+  if (gameConfig && gameConfig.rounds) {
+    maxRounds = parseInt(gameConfig.rounds);
+  }
+
+  // Setup game container
   const mount = document.getElementById("game");
   if (!mount) throw new Error("#game element not found");
+
   if (mount.tagName.toLowerCase() === "canvas") {
     const replacement = document.createElement("div");
     replacement.id = mount.id;
@@ -56,7 +90,6 @@ function init() {
     root = mount;
   }
 
-  // Setup root/layers
   Object.assign(root.style, {
     position: "relative",
     width: "100%",
@@ -67,9 +100,11 @@ function init() {
     touchAction: "none",
   });
 
+  // Create layers
   bgLayer = document.createElement("div");
   entitiesLayer = document.createElement("div");
   uiLayer = document.createElement("div");
+
   [bgLayer, entitiesLayer, uiLayer].forEach((l) => {
     Object.assign(l.style, {
       position: "absolute",
@@ -80,9 +115,9 @@ function init() {
     });
   });
 
-  // Add background styling to bgLayer
+  // Background
   Object.assign(bgLayer.style, {
-    backgroundImage: "url('assets/backgroond.png')", // Change to your background image path
+    backgroundImage: "url('assets/backgroond.png')",
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
@@ -92,127 +127,95 @@ function init() {
   root.appendChild(entitiesLayer);
   root.appendChild(uiLayer);
 
-  // Scale layers to match container size
+  // Add fighter styles
+  addFighterStyles();
+
   updateScale();
   window.addEventListener("resize", updateScale);
 
   input = new Input();
 
-  // Use character data if available from character select
-  const playerConfig =
-    gameConfig && gameConfig.character
-      ? {
-          name: gameConfig.character.name || "Player",
-          x: 150,
-          color: "none",
-          spriteSheet: "assets/melvis-Sheet.png",
-          spriteWidth: 32,
-          spriteHeight: 64,
-          frameCount: 2,
-          frameDuration: 0.5,
-          strength: parseInt(gameConfig.character.strength) || 70,
-          speed: parseInt(gameConfig.character.speed) || 70,
-          defense: parseInt(gameConfig.character.defense) || 70,
-        }
-      : {
-          name: "Player",
-          x: 150,
-          color: "none",
-          spriteSheet: "assets/melvis-Sheet.png",
-          spriteWidth: 32,
-          spriteHeight: 64,
-          frameCount: 2,
-          frameDuration: 0.5,
-        };
+  // Get character info
+  const characterId = gameConfig?.character?.id || "1";
+  const charInfo = CHARACTER_TYPES[characterId] || CHARACTER_TYPES[1];
+  const difficulty = gameConfig?.difficulty || "normal";
 
-  player = new Player(playerConfig);
-  enemy = new Enemy({ name: "Enemy", x: 650, color: "orange" });
+  // Create player - use sprite-based or CSS-based depending on character
+  if (charInfo.useSprite) {
+    player = new SpritePlayer({
+      name: gameConfig?.character?.name || charInfo.name,
+      x: 150,
+      y: 280,
+      strength: parseInt(gameConfig?.character?.strength) || 75,
+      speed: parseInt(gameConfig?.character?.speed) || 80,
+      defense: parseInt(gameConfig?.character?.defense) || 65,
+      facing: 1,
+      scale: 2.5,
+    });
+  } else {
+    player = new Player({
+      name: gameConfig?.character?.name || "Player",
+      x: 150,
+      y: 300,
+      characterType: charInfo.type,
+      color: charInfo.color,
+      strength: parseInt(gameConfig?.character?.strength) || 70,
+      speed: parseInt(gameConfig?.character?.speed) || 70,
+      defense: parseInt(gameConfig?.character?.defense) || 70,
+      facing: 1,
+    });
+  }
 
-  // Create DOM representations of entities
-  playerEl = createEntityEl(player.color || "cyan");
-  enemyEl = createEntityEl(enemy.color || "orange");
+  // Create enemy - randomly use sprite enemy sometimes for variety
+  const useSpritEnemy = Math.random() < 0.3; // 30% chance of sprite enemy
+  if (useSpritEnemy) {
+    enemy = new SpriteEnemy({
+      name: "Pixel Champion",
+      x: 650,
+      y: 280,
+      strength: 70,
+      speed: 65,
+      defense: 60,
+      facing: -1,
+      difficulty: difficulty,
+      scale: 2.5,
+    });
+  } else {
+    enemy = new Enemy({
+      name: "Dark Fighter",
+      x: 680,
+      y: 300,
+      characterType: "enemy",
+      color: "#ff4400",
+      strength: 65,
+      speed: 60,
+      defense: 60,
+      facing: -1,
+      difficulty: difficulty,
+      aggressiveness:
+        difficulty === "easy" ? 0.3 : difficulty === "hard" ? 0.7 : 0.5,
+    });
+  }
+
+  // Create fighter elements
+  playerEl = createFighterEl("player");
+  enemyEl = createFighterEl("enemy");
   entitiesLayer.appendChild(playerEl);
   entitiesLayer.appendChild(enemyEl);
-  // Attach DOM nodes to entities so they can render themselves
+
   player.attach(playerEl);
   enemy.attach(enemyEl);
 
-  // HUD (Timer, Score, Lives) - Centered between health bars
-  hudEl = document.createElement("div");
-  Object.assign(hudEl.style, {
-    position: "absolute",
-    top: "20px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    color: "#fff",
-    font: "14px/1.2 Arial, sans-serif",
-    background: "rgba(0,0,0,0.3)",
-    padding: "6px 8px",
-    borderRadius: "4px",
-    pointerEvents: "none",
-  });
-  timeEl = document.createElement("div");
-  scoreEl = document.createElement("div");
-  livesEl = document.createElement("div");
-  hudEl.appendChild(timeEl);
-  hudEl.appendChild(scoreEl);
-  hudEl.appendChild(livesEl);
-  uiLayer.appendChild(hudEl);
-
-  // Health bars
+  // Create HUD
+  createHUD();
   createHealthBars();
-
-  // Overlay (Pause/KO menu)
-  overlayEl = document.createElement("div");
-  Object.assign(overlayEl.style, {
-    position: "absolute",
-    inset: "0 0 0 0",
-    background: "rgba(0,0,0,0.5)",
-    display: "none",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: "10",
-  });
-  const panel = document.createElement("div");
-  Object.assign(panel.style, {
-    background: "#222",
-    color: "#fff",
-    padding: "16px",
-    borderRadius: "8px",
-    minWidth: "200px",
-    textAlign: "center",
-    boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
-  });
-  const title = document.createElement("div");
-  title.textContent = "Paused";
-  title.style.marginBottom = "12px";
-  title.style.font = "bold 16px Arial, sans-serif";
-  btnContinue = document.createElement("button");
-  btnContinue.textContent = "Continue";
-  btnContinue.style.margin = "0 6px";
-  btnContinue.addEventListener("click", resumeGame);
-  btnRestart = document.createElement("button");
-  btnRestart.textContent = "Restart";
-  btnRestart.style.margin = "0 6px";
-  btnRestart.addEventListener("click", restartGame);
-  const btnMenu = document.createElement("button");
-  btnMenu.textContent = "Main Menu";
-  btnMenu.style.margin = "0 6px";
-  btnMenu.addEventListener("click", () => {
-    window.location.href = "home.html";
-  });
-  panel.appendChild(title);
-  panel.appendChild(btnContinue);
-  panel.appendChild(btnRestart);
-  panel.appendChild(btnMenu);
-  overlayEl.appendChild(panel);
-  uiLayer.appendChild(overlayEl);
+  createPauseOverlay();
 
   engine = new Engine(update, render);
 
-  // Show character intro if coming from character select
-  if (gameConfig && gameConfig.mode === "arcade") {
-    showCharacterIntro(gameConfig.character, () => {
+  // Show intro or start immediately
+  if (gameConfig?.mode === "arcade") {
+    showRoundStart(currentRound, () => {
       engine.start();
       startTime = performance.now();
     });
@@ -227,69 +230,432 @@ function init() {
   });
 }
 
+function createFighterEl(type) {
+  const el = document.createElement("div");
+  el.className = `fighter ${type}`;
+  return el;
+}
+
+function addFighterStyles() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .fighter {
+      position: absolute;
+      image-rendering: pixelated;
+    }
+    
+    .fighter-body {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: filter 0.1s;
+    }
+    
+    .fighter-body.warrior {
+      background: linear-gradient(180deg, #00aaff 0%, #0066aa 50%, #003366 100%);
+      border-radius: 10px 10px 5px 5px;
+    }
+    
+    .fighter-body.ninja {
+      background: linear-gradient(180deg, #9900ff 0%, #6600aa 50%, #330066 100%);
+      border-radius: 10px 10px 5px 5px;
+    }
+    
+    .fighter-body.enemy {
+      background: linear-gradient(180deg, #ff4400 0%, #aa2200 50%, #661100 100%);
+      border-radius: 10px 10px 5px 5px;
+    }
+    
+    /* Fighter parts */
+    .fighter-body::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      height: 25%;
+      background: radial-gradient(ellipse, #ffcc99 0%, #cc9966 100%);
+      border-radius: 50%;
+    }
+    
+    .fighter-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 80%;
+      height: 30%;
+      background: inherit;
+      border-radius: 0 0 5px 5px;
+    }
+    
+    /* Animation states */
+    .fighter-body.state-idle {
+      animation: idle-bob 0.8s ease-in-out infinite;
+    }
+    
+    .fighter-body.state-running {
+      animation: run-bounce 0.2s ease-in-out infinite;
+    }
+    
+    .fighter-body.state-attacking {
+      animation: attack-punch 0.15s ease-out;
+    }
+    
+    .fighter-body.state-hurt {
+      animation: hurt-shake 0.15s ease-out;
+      filter: brightness(2) saturate(0.5);
+    }
+    
+    .fighter-body.state-blocking {
+      transform: scaleX(0.9);
+      filter: brightness(0.8);
+    }
+    
+    .fighter-body.blocking::before {
+      background: rgba(100, 200, 255, 0.5) !important;
+    }
+    
+    /* Attack indicator */
+    .fighter-body.state-attacking::after {
+      content: '💥';
+      position: absolute;
+      right: -40px;
+      top: 40%;
+      font-size: 2rem;
+      animation: attack-effect 0.2s ease-out;
+    }
+    
+    @keyframes idle-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    
+    @keyframes run-bounce {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-5px) scaleY(0.95); }
+    }
+    
+    @keyframes attack-punch {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(20px); }
+      100% { transform: translateX(0); }
+    }
+    
+    @keyframes hurt-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    @keyframes attack-effect {
+      0% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+    
+    /* Hit flash effect */
+    .hit-flash {
+      animation: flash 0.1s ease-out 3;
+    }
+    
+    @keyframes flash {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(3) saturate(0); }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function createHUD() {
+  hudEl = document.createElement("div");
+  Object.assign(hudEl.style, {
+    position: "absolute",
+    top: "10px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    color: "#fff",
+    fontFamily: "'Arial Black', sans-serif",
+    textAlign: "center",
+    zIndex: "5",
+  });
+
+  roundEl = document.createElement("div");
+  roundEl.style.fontSize = "1.5rem";
+  roundEl.style.color = "#ff9900";
+  roundEl.style.textShadow = "0 0 10px rgba(255,153,0,0.8)";
+
+  scoreEl = document.createElement("div");
+  scoreEl.style.fontSize = "1rem";
+  scoreEl.style.marginTop = "5px";
+
+  hudEl.appendChild(roundEl);
+  hudEl.appendChild(scoreEl);
+  uiLayer.appendChild(hudEl);
+
+  // Wins display
+  playerWinsDisplay = document.createElement("div");
+  Object.assign(playerWinsDisplay.style, {
+    position: "absolute",
+    top: "60px",
+    left: "20px",
+    color: "#00ff00",
+    fontSize: "1.2rem",
+    fontFamily: "'Arial Black', sans-serif",
+  });
+  uiLayer.appendChild(playerWinsDisplay);
+
+  enemyWinsDisplay = document.createElement("div");
+  Object.assign(enemyWinsDisplay.style, {
+    position: "absolute",
+    top: "60px",
+    right: "20px",
+    color: "#ff4400",
+    fontSize: "1.2rem",
+    fontFamily: "'Arial Black', sans-serif",
+  });
+  uiLayer.appendChild(enemyWinsDisplay);
+
+  updateHUD();
+}
+
+function updateHUD() {
+  if (roundEl) roundEl.textContent = `ROUND ${currentRound}`;
+  if (scoreEl) scoreEl.textContent = `Score: ${Math.floor(score)}`;
+  if (playerWinsDisplay)
+    playerWinsDisplay.textContent = "🏆".repeat(playerWins);
+  if (enemyWinsDisplay) enemyWinsDisplay.textContent = "🏆".repeat(enemyWins);
+}
+
+function createPauseOverlay() {
+  overlayEl = document.createElement("div");
+  Object.assign(overlayEl.style, {
+    position: "absolute",
+    inset: "0",
+    background: "rgba(0,0,0,0.7)",
+    display: "none",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: "100",
+  });
+
+  const panel = document.createElement("div");
+  Object.assign(panel.style, {
+    background: "linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%)",
+    color: "#fff",
+    padding: "30px 50px",
+    borderRadius: "15px",
+    textAlign: "center",
+    border: "3px solid #ff9900",
+    boxShadow: "0 0 30px rgba(255,153,0,0.5)",
+  });
+
+  const title = document.createElement("div");
+  title.id = "pause-title";
+  title.textContent = "PAUSED";
+  Object.assign(title.style, {
+    fontSize: "2rem",
+    color: "#ff9900",
+    marginBottom: "20px",
+    letterSpacing: "3px",
+  });
+
+  const buttonStyle = {
+    padding: "12px 30px",
+    margin: "10px",
+    fontSize: "1rem",
+    fontWeight: "bold",
+    border: "2px solid #ff9900",
+    borderRadius: "8px",
+    cursor: "pointer",
+    transition: "all 0.3s",
+    fontFamily: "'Arial Black', sans-serif",
+  };
+
+  btnContinue = document.createElement("button");
+  btnContinue.textContent = "▶ CONTINUE";
+  Object.assign(btnContinue.style, buttonStyle);
+  btnContinue.style.background =
+    "linear-gradient(135deg, #ff9900 0%, #ff6600 100%)";
+  btnContinue.style.color = "#000";
+  btnContinue.addEventListener("click", resumeGame);
+
+  btnRestart = document.createElement("button");
+  btnRestart.textContent = "↺ RESTART";
+  Object.assign(btnRestart.style, buttonStyle);
+  btnRestart.style.background = "transparent";
+  btnRestart.style.color = "#ff9900";
+  btnRestart.addEventListener("click", restartGame);
+
+  const btnMenu = document.createElement("button");
+  btnMenu.textContent = "🏠 MENU";
+  Object.assign(btnMenu.style, buttonStyle);
+  btnMenu.style.background = "transparent";
+  btnMenu.style.color = "#ff9900";
+  btnMenu.addEventListener("click", () => {
+    window.location.href = "home.html";
+  });
+
+  panel.appendChild(title);
+  panel.appendChild(document.createElement("br"));
+  panel.appendChild(btnContinue);
+  panel.appendChild(btnRestart);
+  panel.appendChild(btnMenu);
+  overlayEl.appendChild(panel);
+  uiLayer.appendChild(overlayEl);
+}
+
 function update(dt) {
-  if (gameState === "paused") return;
-  // console.log("Main update");
-  input.update();
+  if (gameState !== "playing") return;
+
   player.update(dt, input, enemy);
   enemy.update(dt, input, player);
 
-  // Check attack collisions
-  if (player.isAttackHitting(enemy)) {
-    enemy.health -= 10;
-    score += 50; // Bonus score for landing a hit
-    console.log(`Player hit enemy! Enemy health: ${enemy.health}`);
+  // Update input state AFTER reading (for justPressed tracking)
+  input.update();
+
+  // Reset hit flags each frame
+  hitRegistered.player = false;
+  hitRegistered.enemy = false;
+
+  // Check player attack hitting enemy
+  if (player.isAttackHitting(enemy) && !hitRegistered.player) {
+    const damage = enemy.takeDamage(player.attackBox.damage, player);
+    if (damage > 0) {
+      score += damage * 10;
+      hitRegistered.player = true;
+      showHitEffect(enemy);
+    }
   }
 
-  if (enemy.isAttackHitting(player)) {
-    player.health -= 10;
-    console.log(`Enemy hit player! Player health: ${player.health}`);
+  // Check enemy attack hitting player
+  if (enemy.isAttackHitting(player) && !hitRegistered.enemy) {
+    const damage = player.takeDamage(enemy.attackBox.damage, enemy);
+    if (damage > 0) {
+      hitRegistered.enemy = true;
+      showHitEffect(player);
+    }
   }
 
-  // Score over time (example). Keep it cheap to avoid jank.
-  // score += dt * 10;
-
-  // HUD updates
-  const elapsed = performance.now() - startTime - pausedDuration;
-  // timeEl.textContent = `Time: ${formatTime(elapsed)}`;
-  scoreEl.textContent = `Score: ${Math.floor(score)}`;
-  const lives =
-    typeof player.lives !== "undefined"
-      ? player.lives
-      : player.health > 0
-      ? 1
-      : 0;
-  livesEl.textContent = `Lives: ${lives}`;
-
-  // Update health display
+  // Update displays
   updateHealthBars();
+  updateHUD();
 
-  // KO logic
+  // Check for round end
   if (player.health <= 0 || enemy.health <= 0) {
-    gameState = "ko";
-    const playerWon = player.health > 0;
-    showGameOverScreen(playerWon);
-    engine.pause();
+    endRound(player.health > 0);
   }
 }
 
+function showHitEffect(fighter) {
+  if (fighter.el) {
+    const body = fighter.el.querySelector(".fighter-body");
+    if (body) {
+      body.classList.add("hit-flash");
+      setTimeout(() => body.classList.remove("hit-flash"), 300);
+    }
+  }
+}
+
+function endRound(playerWon) {
+  gameState = "round_end";
+  engine.pause();
+
+  if (playerWon) {
+    playerWins++;
+    score += 500;
+  } else {
+    enemyWins++;
+  }
+
+  updateHUD();
+
+  // Check for match end
+  const winsNeeded = Math.ceil(maxRounds / 2);
+  if (playerWins >= winsNeeded || enemyWins >= winsNeeded) {
+    // Match over
+    setTimeout(() => showGameOverScreen(playerWins >= winsNeeded), 1000);
+  } else {
+    // Next round
+    currentRound++;
+    setTimeout(() => {
+      player.reset(150);
+      enemy.reset(680);
+      updateHealthBars();
+      showRoundStart(currentRound, () => {
+        gameState = "playing";
+        engine.resume();
+      });
+    }, 1500);
+  }
+}
+
+function showRoundStart(round, callback) {
+  const overlay = document.createElement("div");
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    background: "rgba(0,0,0,0.8)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: "9999",
+  });
+
+  const roundText = document.createElement("div");
+  roundText.textContent = `ROUND ${round}`;
+  Object.assign(roundText.style, {
+    fontSize: "5rem",
+    color: "#ff9900",
+    fontFamily: "'Arial Black', sans-serif",
+    textShadow: "0 0 30px rgba(255,153,0,0.8)",
+    animation: "scaleIn 0.5s ease-out",
+  });
+
+  const fightText = document.createElement("div");
+  fightText.textContent = "FIGHT!";
+  Object.assign(fightText.style, {
+    fontSize: "3rem",
+    color: "#fff",
+    fontFamily: "'Arial Black', sans-serif",
+    marginTop: "20px",
+    opacity: "0",
+    animation: "fadeIn 0.5s ease-out 0.5s forwards",
+  });
+
+  overlay.appendChild(roundText);
+  overlay.appendChild(fightText);
+  document.body.appendChild(overlay);
+
+  setTimeout(() => {
+    overlay.style.transition = "opacity 0.3s";
+    overlay.style.opacity = "0";
+    setTimeout(() => {
+      overlay.remove();
+      callback();
+    }, 300);
+  }, 1500);
+}
+
 function render() {
-  // Let entities update their DOM transforms
-  // Set to true to show hitboxes for debugging
-  player.render(true);
-  enemy.render(true);
+  player.render(false);
+  enemy.render(false);
 }
 
 function togglePause() {
   if (gameState === "paused") resumeGame();
-  else pauseGame();
+  else if (gameState === "playing") pauseGame();
 }
 
 function pauseGame() {
   if (gameState !== "playing") return;
   gameState = "paused";
   pauseStartedAt = performance.now();
-  showOverlay("Paused");
+  overlayEl.style.display = "flex";
+  document.getElementById("pause-title").textContent = "PAUSED";
+  btnContinue.style.display = "inline-block";
   engine.pause();
 }
 
@@ -297,48 +663,30 @@ function resumeGame() {
   if (gameState !== "paused") return;
   gameState = "playing";
   pausedDuration += performance.now() - pauseStartedAt;
-  hideOverlay();
+  overlayEl.style.display = "none";
   engine.resume();
 }
 
 function restartGame() {
-  player.health = 100;
-  enemy.health = 100;
+  currentRound = 1;
+  playerWins = 0;
+  enemyWins = 0;
   score = 0;
-  startTime = performance.now();
-  pausedDuration = 0;
+  player.reset(150);
+  enemy.reset(680);
+  updateHealthBars();
+  updateHUD();
   gameState = "playing";
-  hideOverlay();
+  overlayEl.style.display = "none";
   engine.resume();
 }
 
 // Helpers
-function createEntityEl(color) {
-  const el = document.createElement("div");
-  Object.assign(el.style, {
-    position: "absolute",
-    width: "40px",
-    height: "40px",
-    background: color,
-    borderRadius: "6px",
-    willChange: "transform",
-  });
-  return el;
-}
-
 function formatTime(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
   const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
   const s = String(totalSec % 60).padStart(2, "0");
   return `${m}:${s}`;
-}
-
-function showOverlay(titleText) {
-  overlayEl.style.display = "flex";
-  overlayEl.querySelector("div > div").textContent = titleText || "Paused";
-  // Hide Continue on KO
-  const isKO = titleText === "KO";
-  btnContinue.style.display = isKO ? "none" : "inline-block";
 }
 
 function showGameOverScreen(playerWon) {

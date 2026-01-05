@@ -1,50 +1,60 @@
 // js/entities/player.js
-import { Fighter } from "./fighter.js";
-
-const PLAYER_SPEED = 300; // pixels per second
+import { Fighter, FIGHTER_STATES } from "./fighter.js";
 
 export class Player extends Fighter {
-    constructor(config) {
-        super(config);
-        this.controls = config.controls;
-        this.isAttacking = false;
-        this.attackCooldown = 0;
+  constructor(config) {
+    super(config);
+    this.controls = config.controls || {
+      left: ["ArrowLeft", "KeyA"],
+      right: ["ArrowRight", "KeyD"],
+      jump: ["ArrowUp", "KeyW"],
+      attack: ["Space", "KeyJ"],
+      block: ["ShiftLeft", "KeyK", "ShiftRight"],
+    };
+    this.moveSpeed = 250 + this.speed * 2; // Base speed + stat bonus
+  }
+
+  update(dt, input, opponent) {
+    this.isMoving = false;
+
+    // Don't allow movement during hurt state
+    if (!this.isHurt && !this.isAttacking) {
+      // Movement
+      if (this.isKeyDown(input, "left")) {
+        this.position.x -= this.moveSpeed * dt;
+        this.facing = -1;
+        this.isMoving = true;
+      }
+      if (this.isKeyDown(input, "right")) {
+        this.position.x += this.moveSpeed * dt;
+        this.facing = 1;
+        this.isMoving = true;
+      }
+
+      // Jump
+      if (this.isKeyDown(input, "jump") && this.is_on_ground) {
+        this.velocity.y = this.jump_strength;
+        this.is_on_ground = false;
+      }
+
+      // Block (hold)
+      const blocking = this.isKeyDown(input, "block");
+      this.block(blocking);
+
+      // Attack
+      if (this.isKeyDown(input, "attack") && !this.isBlocking) {
+        this.attack();
+      }
     }
 
-    update(dt, input, opponent) {
-        // Player keyboard controls
-        if (input?.isDown("ArrowLeft") || input?.isDown("KeyA")) {
-            this.position.x -= PLAYER_SPEED * dt;
-            this.facing = -1; // Face left
-        }
-        if (input?.isDown("ArrowRight") || input?.isDown("KeyD")) {
-            this.position.x += PLAYER_SPEED * dt;
-            this.facing = 1; // Face right
-        }
+    // Call parent update for physics and animation
+    super.update(dt, input, opponent);
+  }
 
-        // Jump
-        if ((input?.isDown("ArrowUp") || input?.isDown("KeyW")) && this.is_on_ground) {
-            this.velocity.y = this.jump_strength;
-            this.is_on_ground = false;
-        }
-
-        // Attack (Space key, with cooldown)
-        if (this.attackCooldown > 0) {
-            this.attackCooldown -= dt;
-        }
-
-        if (input?.isDown("Space") && this.attackCooldown <= 0 && !this.isAttacking) {
-            this.attack();
-            this.isAttacking = true;
-            this.attackCooldown = 0.5; // 500ms cooldown between attacks
-
-            // Reset attack flag after attack duration
-            setTimeout(() => {
-                this.isAttacking = false;
-            }, 200);
-        }
-
-        // Apply shared physics (gravity, ground collision, clamping)
-        super.update(dt, input, opponent);
-    }
+  isKeyDown(input, action) {
+    if (!input) return false;
+    const keys = this.controls[action];
+    if (!keys) return false;
+    return keys.some((key) => input.isDown(key));
+  }
 }

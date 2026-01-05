@@ -1,108 +1,255 @@
 import { applyGravity } from "../core/physics.js";
 
-const PLAYER_SPEED = 800; // pixels per second
+// Fighter states
+export const FIGHTER_STATES = {
+  IDLE: "idle",
+  RUNNING: "running",
+  JUMPING: "jumping",
+  ATTACKING: "attacking",
+  HURT: "hurt",
+  BLOCKING: "blocking",
+  DEAD: "dead",
+};
 
 export class Fighter {
   constructor(config) {
     this.name = config.name;
     this.position = { x: config.x ?? 0, y: config.y ?? 300 };
     this.velocity = { x: 0, y: 10 };
-    this.width = 128; // Display width (4x scale - doubled from 64)
-    this.height = 256; // Display height (4x scale - doubled from 128)
+    this.width = 128;
+    this.height = 200;
     this.color = config.color || "red";
     this.health = 100;
-    this.jump_strength = -10;
+    this.maxHealth = 100;
+    this.jump_strength = -15;
     this.is_on_ground = true;
 
     // Direction: 1 = facing right, -1 = facing left
-    this.facing = 1;
+    this.facing = config.facing || 1;
 
-    // Sprite sheet animation
-    this.spriteSheet =
-      config.spriteSheet || "../assets/placeholder-fighter.png";
-    this.spriteWidth = config.spriteWidth || this.width;
-    this.spriteHeight = config.spriteHeight || this.height;
-    this.frameCount = config.frameCount || 1;
+    // Fighter stats (affects gameplay)
+    this.strength = config.strength || 70;
+    this.speed = config.speed || 70;
+    this.defense = config.defense || 70;
+
+    // Character type for different sprites
+    this.characterType = config.characterType || "warrior";
+
+    // State machine
+    this.state = FIGHTER_STATES.IDLE;
+    this.stateTimer = 0;
+    this.isMoving = false;
+
+    // Combat
+    this.isAttacking = false;
+    this.isBlocking = false;
+    this.isHurt = false;
+    this.attackCooldown = 0;
+    this.hurtCooldown = 0;
+    this.blockHeld = false;
+
+    // Animation
     this.currentFrame = 0;
     this.frameTime = 0;
-    this.frameDuration = config.frameDuration || 0.1; // seconds per frame
+    this.frameDuration = 0.12;
+    this.animationFrames = {
+      idle: 4,
+      run: 4,
+      attack: 4,
+      hurt: 2,
+      block: 1,
+    };
 
-    // Hitboxes for collision detection
+    // Hitboxes
     this.hitbox = {
       x: 0,
       y: 0,
-      width: this.width,
+      width: this.width * 0.5,
       height: this.height,
     };
 
-    // Attack hitbox (when attacking)
     this.attackBox = {
       x: 0,
       y: 0,
-      width: 120, // Doubled for bigger character
-      height: 160, // Doubled for bigger character
+      width: 80,
+      height: 60,
       active: false,
+      damage: 10,
     };
 
     this.el = null;
   }
 
+  setState(newState) {
+    if (this.state !== newState) {
+      this.state = newState;
+      this.stateTimer = 0;
+      this.currentFrame = 0;
+      this.frameTime = 0;
+    }
+  }
+
   update(dt, input, opponent) {
-    // Shared physics for all fighters (no input handling here)
+    // Update timers
+    this.stateTimer += dt;
+    if (this.attackCooldown > 0) this.attackCooldown -= dt;
+    if (this.hurtCooldown > 0) this.hurtCooldown -= dt;
+
+    // Apply gravity
     applyGravity(this, dt);
     this.position.y += this.velocity.y;
 
-    // Ground collision (adjusted for bigger character)
-    const groundY = 300; // Moved up to center characters better
+    // Ground collision - place at bottom of visible screen
+    const groundY = 540 - this.height - 20; // Bottom of screen with small margin
     if (this.position.y >= groundY) {
       this.position.y = groundY;
       this.velocity.y = 0;
       this.is_on_ground = true;
     }
 
-    // Clamp within screen bounds (using game coordinate system: 960x540)
+    // Screen bounds
     this.position.x = Math.max(0, Math.min(960 - this.width, this.position.x));
     this.position.y = Math.max(0, Math.min(540 - this.height, this.position.y));
 
-    // Update hitbox position
+    // Apply friction to horizontal velocity
+    this.velocity.x *= 0.85;
+
+    // Update hitboxes
     this.updateHitbox();
 
-    // Update sprite animation
-    if (this.spriteSheet && this.frameCount > 1) {
-      this.frameTime += dt;
-      if (this.frameTime >= this.frameDuration) {
-        this.frameTime = 0;
-        this.currentFrame = (this.currentFrame + 1) % this.frameCount;
+    // Update animation
+    this.updateAnimation(dt);
+
+    // Auto-return from hurt state
+    if (this.isHurt && this.hurtCooldown <= 0) {
+      this.isHurt = false;
+      this.setState(FIGHTER_STATES.IDLE);
+    }
+
+    // Auto-return from attack state
+    if (this.isAttacking && this.attackCooldown <= 0) {
+      this.isAttacking = false;
+      this.attackBox.active = false;
+      this.setState(FIGHTER_STATES.IDLE);
+    }
+
+    // Auto face opponent
+    if (opponent && !this.isAttacking && !this.isHurt) {
+      this.facing = opponent.position.x > this.position.x ? 1 : -1;
+    }
+
+    // Update state based on movement
+    if (!this.isAttacking && !this.isHurt && !this.isBlocking) {
+      if (this.isMoving) {
+        this.setState(FIGHTER_STATES.RUNNING);
+      } else if (!this.is_on_ground) {
+        this.setState(FIGHTER_STATES.JUMPING);
+      } else {
+        this.setState(FIGHTER_STATES.IDLE);
       }
     }
   }
 
   updateHitbox() {
-    // Update main hitbox to match fighter position
-    this.hitbox.x = this.position.x;
+    // Center hitbox on fighter
+    this.hitbox.x = this.position.x + (this.width - this.hitbox.width) / 2;
     this.hitbox.y = this.position.y;
 
-    // Update attack box position (extends in front of fighter)
+    // Position attack box in front of fighter
     if (this.attackBox.active) {
-      // Position attack box in front of fighter
-      // Assuming fighter faces right by default
-      this.attackBox.x = this.position.x + this.width;
+      if (this.facing === 1) {
+        this.attackBox.x = this.position.x + this.width - 20;
+      } else {
+        this.attackBox.x = this.position.x - this.attackBox.width + 20;
+      }
       this.attackBox.y =
-        this.position.y + (this.height - this.attackBox.height) / 2;
+        this.position.y + this.height / 2 - this.attackBox.height / 2;
     }
   }
 
-  // Check collision with another fighter's hitbox
-  isColliding(other) {
-    return (
-      this.hitbox.x < other.hitbox.x + other.hitbox.width &&
-      this.hitbox.x + this.hitbox.width > other.hitbox.x &&
-      this.hitbox.y < other.hitbox.y + other.hitbox.height &&
-      this.hitbox.y + this.hitbox.height > other.hitbox.y
-    );
+  updateAnimation(dt) {
+    const stateToAnim = {
+      [FIGHTER_STATES.IDLE]: "idle",
+      [FIGHTER_STATES.RUNNING]: "run",
+      [FIGHTER_STATES.ATTACKING]: "attack",
+      [FIGHTER_STATES.HURT]: "hurt",
+      [FIGHTER_STATES.BLOCKING]: "block",
+    };
+
+    const animName = stateToAnim[this.state] || "idle";
+    const frameCount = this.animationFrames[animName] || 4;
+
+    this.frameTime += dt;
+    if (this.frameTime >= this.frameDuration) {
+      this.frameTime = 0;
+      this.currentFrame = (this.currentFrame + 1) % frameCount;
+    }
   }
 
-  // Check if attack box hits opponent
+  attack() {
+    if (
+      this.isAttacking ||
+      this.attackCooldown > 0 ||
+      this.isHurt ||
+      this.isBlocking
+    )
+      return;
+
+    this.isAttacking = true;
+    this.attackCooldown = 0.4;
+    this.currentFrame = 0;
+    this.setState(FIGHTER_STATES.ATTACKING);
+
+    // Activate attack box
+    setTimeout(() => {
+      if (this.isAttacking) {
+        this.attackBox.active = true;
+        this.attackBox.damage = Math.floor(10 + this.strength / 10);
+
+        setTimeout(() => {
+          this.attackBox.active = false;
+        }, 100);
+      }
+    }, 80);
+  }
+
+  block(active) {
+    if (this.isAttacking || this.isHurt) return;
+
+    this.isBlocking = active;
+    this.blockHeld = active;
+    if (active) {
+      this.setState(FIGHTER_STATES.BLOCKING);
+    } else if (this.state === FIGHTER_STATES.BLOCKING) {
+      this.setState(FIGHTER_STATES.IDLE);
+    }
+  }
+
+  takeDamage(amount, attacker) {
+    if (this.hurtCooldown > 0 || this.health <= 0) return 0;
+
+    let actualDamage = amount;
+
+    if (this.isBlocking) {
+      // Blocking reduces damage significantly
+      actualDamage = Math.floor(amount * 0.2);
+      this.velocity.x = attacker.facing * 3;
+    } else {
+      // Apply defense reduction
+      actualDamage = Math.max(1, Math.floor(amount * (1 - this.defense / 200)));
+      this.velocity.x = attacker.facing * 6;
+      this.isHurt = true;
+      this.hurtCooldown = 0.3;
+      this.isAttacking = false;
+      this.attackBox.active = false;
+      this.currentFrame = 0;
+      this.setState(FIGHTER_STATES.HURT);
+    }
+
+    this.health = Math.max(0, this.health - actualDamage);
+    return actualDamage;
+  }
+
   isAttackHitting(opponent) {
     if (!this.attackBox.active) return false;
 
@@ -114,77 +261,59 @@ export class Fighter {
     );
   }
 
-  // Activate attack hitbox (call when attacking)
-  attack() {
-    this.attackBox.active = true;
-    // Deactivate after a short duration (attack animation time)
-    setTimeout(() => {
-      this.attackBox.active = false;
-    }, 200); // 200ms attack duration
-  }
-
   // Attach a DOM element to represent this fighter (for DOM/SVG rendering)
   attach(el) {
     this.el = el;
     if (!this.el) return;
-    // Apply base styles if it's an HTML element
-    if (this.el instanceof HTMLElement) {
-      Object.assign(this.el.style, {
-        position: "absolute",
-        width: this.width + "px",
-        height: this.height + "px",
-        willChange: "transform",
-        overflow: "hidden",
-      });
 
-      // If sprite sheet is provided, use it
-      if (this.spriteSheet) {
-        this.el.style.backgroundImage = `url(${this.spriteSheet})`;
-        this.el.style.backgroundRepeat = "no-repeat";
-        this.el.style.imageRendering = "pixelated"; // Keep pixels sharp
-      } else {
-        // Fallback to solid color
-        this.el.style.background = this.color;
-      }
-    }
-    // Initial paint
+    Object.assign(this.el.style, {
+      position: "absolute",
+      width: this.width + "px",
+      height: this.height + "px",
+      willChange: "transform",
+      overflow: "visible",
+    });
+
+    // Create the fighter visual
+    this.el.innerHTML = `
+      <div class="fighter-body ${this.characterType}" style="
+        width: 100%;
+        height: 100%;
+        position: relative;
+      ">
+        <div class="fighter-sprite"></div>
+      </div>
+    `;
+
     this.render();
   }
 
   // DOM-based render
   render(debugHitboxes = false) {
-    if (!this.el) return; // No-op if not attached
-    // Prefer transform for performance
-    if (this.el instanceof HTMLElement) {
-      // Flip horizontally based on facing direction
-      const scaleX = this.facing;
-      this.el.style.transform = `translate(${Math.round(
-        this.position.x
-      )}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
+    if (!this.el) return;
 
-      // Update sprite sheet frame position with 4x scaling (doubled from 2x)
-      if (this.spriteSheet && this.frameCount > 1) {
-        const scale = 4; // Scale factor to make sprite bigger (128x256 from 32x64)
-        const frameX = -this.currentFrame * this.spriteWidth * scale;
-        this.el.style.backgroundPosition = `${frameX}px 0px`;
-        this.el.style.backgroundSize = `${
-          this.spriteWidth * this.frameCount * scale
-        }px ${this.spriteHeight * scale}px`;
-      }
+    // Position and flip
+    const scaleX = this.facing;
+    this.el.style.transform = `translate(${Math.round(
+      this.position.x
+    )}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
 
-      // Optional: render hitboxes for debugging
-      if (debugHitboxes) {
-        this.renderHitboxes();
+    // Update animation class
+    const body = this.el.querySelector(".fighter-body");
+    if (body) {
+      body.className = `fighter-body ${this.characterType} state-${this.state} frame-${this.currentFrame}`;
+
+      // Add blocking visual feedback
+      if (this.isBlocking) {
+        body.classList.add("blocking");
       }
-    } else if (this.el && typeof this.el.setAttribute === "function") {
-      // SVG element support (e.g., <rect>)
-      this.el.setAttribute("x", String(this.position.x));
-      this.el.setAttribute("y", String(this.position.y));
-      this.el.setAttribute("width", String(this.width));
-      this.el.setAttribute("height", String(this.height));
-      if (this.el.tagName && this.el.tagName.toLowerCase() === "rect") {
-        this.el.setAttribute("fill", this.color);
+      if (this.isHurt) {
+        body.classList.add("hurt");
       }
+    }
+
+    if (debugHitboxes) {
+      this.renderHitboxes();
     }
   }
 
@@ -199,13 +328,14 @@ export class Fighter {
     hitboxEl.className = "hitbox-debug";
     Object.assign(hitboxEl.style, {
       position: "absolute",
-      left: "0",
+      left: this.hitbox.x - this.position.x + "px",
       top: "0",
       width: this.hitbox.width + "px",
       height: this.hitbox.height + "px",
       border: "2px solid lime",
       pointerEvents: "none",
       boxSizing: "border-box",
+      opacity: "0.5",
     });
     this.el.appendChild(hitboxEl);
 
@@ -220,12 +350,25 @@ export class Fighter {
         width: this.attackBox.width + "px",
         height: this.attackBox.height + "px",
         border: "2px solid red",
-        backgroundColor: "rgba(255, 0, 0, 0.2)",
+        backgroundColor: "rgba(255, 0, 0, 0.3)",
         pointerEvents: "none",
         boxSizing: "border-box",
       });
       this.el.appendChild(attackEl);
     }
+  }
+
+  reset(x) {
+    this.health = 100;
+    this.position.x = x || this.position.x;
+    this.position.y = 300;
+    this.velocity = { x: 0, y: 0 };
+    this.isAttacking = false;
+    this.isBlocking = false;
+    this.isHurt = false;
+    this.attackCooldown = 0;
+    this.hurtCooldown = 0;
+    this.setState(FIGHTER_STATES.IDLE);
   }
 
   // Clean up DOM element if created/attached

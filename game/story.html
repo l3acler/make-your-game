@@ -3,14 +3,828 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Story Mode</title>
-        <link rel="stylesheet" href="css/map.css">
+        <title>Story Mode - Rise of the Champion</title>
+        <link rel="stylesheet" href="css/style.css">
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            
+            body {
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+                color: #fff;
+                font-family: 'Arial Black', 'Impact', sans-serif;
+                min-height: 100vh;
+                overflow: hidden;
+            }
+            
+            #story-container {
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            /* Story Scene Styles */
+            .story-scene {
+                display: none;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 40px;
+                max-width: 900px;
+                animation: fadeIn 1s ease-out;
+            }
+            
+            .story-scene.active {
+                display: flex;
+            }
+            
+            .story-title {
+                font-size: 3rem;
+                color: #ff9900;
+                text-shadow: 0 0 30px rgba(255, 153, 0, 0.8);
+                margin-bottom: 30px;
+                letter-spacing: 5px;
+            }
+            
+            .story-text {
+                font-size: 1.3rem;
+                line-height: 1.8;
+                color: #ccc;
+                margin-bottom: 30px;
+                font-family: Georgia, serif;
+                font-weight: normal;
+            }
+            
+            .story-image {
+                width: 300px;
+                height: 300px;
+                background: radial-gradient(circle, #2a2a2a 0%, #0a0a0a 100%);
+                border: 3px solid #ff9900;
+                border-radius: 10px;
+                margin: 20px 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 8rem;
+            }
+            
+            .character-intro {
+                display: flex;
+                gap: 40px;
+                margin: 30px 0;
+            }
+            
+            .character-card {
+                background: rgba(0, 0, 0, 0.6);
+                border: 2px solid #444;
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+            }
+            
+            .character-card.player {
+                border-color: #00aaff;
+                box-shadow: 0 0 20px rgba(0, 170, 255, 0.4);
+            }
+            
+            .character-card.enemy {
+                border-color: #ff4400;
+                box-shadow: 0 0 20px rgba(255, 68, 0, 0.4);
+            }
+            
+            .character-card .icon {
+                font-size: 4rem;
+                margin-bottom: 10px;
+            }
+            
+            .character-card .name {
+                font-size: 1.2rem;
+                color: #ff9900;
+            }
+            
+            .continue-btn {
+                padding: 15px 50px;
+                font-size: 1.2rem;
+                font-weight: bold;
+                background: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);
+                color: #000;
+                border: 3px solid #ffcc00;
+                border-radius: 10px;
+                cursor: pointer;
+                letter-spacing: 2px;
+                transition: all 0.3s ease;
+                margin-top: 20px;
+            }
+            
+            .continue-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(255, 153, 0, 0.6);
+            }
+            
+            /* Fight Scene */
+            #fight-container {
+                display: none;
+                width: 100vw;
+                height: 100vh;
+            }
+            
+            #fight-container.active {
+                display: block;
+            }
+            
+            #game-frame {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+            
+            /* Chapter indicator */
+            .chapter-badge {
+                background: linear-gradient(135deg, #333 0%, #111 100%);
+                border: 2px solid #ff9900;
+                padding: 10px 30px;
+                border-radius: 5px;
+                margin-bottom: 20px;
+                font-size: 0.9rem;
+                letter-spacing: 3px;
+                color: #ff9900;
+            }
+            
+            /* VS Screen */
+            .vs-screen {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 50px;
+            }
+            
+            .vs-text {
+                font-size: 5rem;
+                color: #ff0000;
+                text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+                animation: pulse 0.5s ease-in-out infinite;
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+            
+            /* Dialog box */
+            .dialog-box {
+                background: rgba(0, 0, 0, 0.9);
+                border: 3px solid #ff9900;
+                border-radius: 10px;
+                padding: 30px;
+                margin: 20px 0;
+                position: relative;
+            }
+            
+            .dialog-speaker {
+                position: absolute;
+                top: -15px;
+                left: 20px;
+                background: #ff9900;
+                color: #000;
+                padding: 5px 15px;
+                border-radius: 5px;
+                font-size: 0.9rem;
+                font-weight: bold;
+            }
+        </style>
     </head>
     <body>
-        <div id="viewport">
-            <div id="map"></div>
-            <div id="player"></div>
+        <div id="story-container">
+            <!-- Scene 1: Prologue -->
+            <div class="story-scene active" id="scene-1">
+                <div class="chapter-badge">CHAPTER 1</div>
+                <h1 class="story-title">RISE OF THE CHAMPION</h1>
+                <div class="story-image">⚔️</div>
+                <p class="story-text">
+                    In a world where strength determines destiny, warriors from
+                    all corners
+                    gather to compete in the legendary <strong>Grand
+                        Tournament</strong>.
+                    Victory promises glory, wealth, and the title of
+                    <em>Ultimate Champion</em>.
+                </p>
+                <button class="continue-btn" onclick="nextScene()">BEGIN JOURNEY
+                    →</button>
+            </div>
+
+            <!-- Scene 2: Character Introduction -->
+            <div class="story-scene" id="scene-2">
+                <div class="chapter-badge">YOUR DESTINY</div>
+                <h1 class="story-title">THE CHOSEN WARRIOR</h1>
+                <div class="story-image" id="player-icon">🦸</div>
+                <p class="story-text" id="player-story">
+                    You are <strong id="player-name-display">Thunder
+                        Warrior</strong>,
+                    a fierce fighter trained in the ancient arts of combat.
+                    Years of dedication have prepared you for this moment.
+                    The tournament awaits, and only the strongest will survive.
+                </p>
+                <button class="continue-btn" onclick="nextScene()">ACCEPT YOUR
+                    FATE →</button>
+            </div>
+
+            <!-- Scene 3: First Enemy Introduction -->
+            <div class="story-scene" id="scene-3">
+                <div class="chapter-badge">FIRST CHALLENGE</div>
+                <h1 class="story-title">THE SHADOW GUARDIAN</h1>
+                <div class="character-intro">
+                    <div class="character-card player">
+                        <div class="icon" id="player-icon-small">🦸</div>
+                        <div class="name" id="player-name-card">You</div>
+                    </div>
+                    <div class="character-card enemy">
+                        <div class="icon">👹</div>
+                        <div class="name">Shadow Guardian</div>
+                    </div>
+                </div>
+                <div class="dialog-box">
+                    <span class="dialog-speaker">SHADOW GUARDIAN</span>
+                    <p class="story-text" style="margin: 0;">
+                        "So, another hopeful arrives... Many have tried to pass
+                        through these gates.
+                        All have failed. Prepare yourself, young warrior.
+                        This is where your journey ends!"
+                    </p>
+                </div>
+                <button class="continue-btn" onclick="startFight(1)">⚔️ FIGHT!
+                    ⚔️</button>
+            </div>
+
+            <!-- Scene 4: After First Fight Victory -->
+            <div class="story-scene" id="scene-4">
+                <div class="chapter-badge">VICTORY</div>
+                <h1 class="story-title">THE PATH OPENS</h1>
+                <div class="story-image">🏆</div>
+                <p class="story-text">
+                    The Shadow Guardian falls to his knees, defeated.
+                    <br><br>
+                    "Impressive... You are stronger than I thought. Go, warrior.
+                    But beware... the true challenge awaits you in the
+                    <strong>Dark Arena</strong>."
+                    <br><br>
+                    With renewed determination, you advance deeper into the
+                    tournament grounds.
+                </p>
+                <button class="continue-btn" onclick="nextScene()">CONTINUE
+                    →</button>
+            </div>
+
+            <!-- Scene 5: Final Boss Introduction -->
+            <div class="story-scene" id="scene-5">
+                <div class="chapter-badge">FINAL CHAPTER</div>
+                <h1 class="story-title">THE PIXEL SHOGUN</h1>
+                <div class="character-intro">
+                    <div class="character-card player">
+                        <div class="icon" id="player-icon-final">🦸</div>
+                        <div class="name" id="player-name-final">You</div>
+                    </div>
+                    <div class="character-card enemy"
+                        style="border-color: #990000; box-shadow: 0 0 30px rgba(150, 0, 0, 0.6);">
+                        <div class="icon">⚔️</div>
+                        <div class="name" style="color: #ff0000;">PIXEL
+                            SHOGUN</div>
+                    </div>
+                </div>
+                <div class="dialog-box" style="border-color: #990000;">
+                    <span class="dialog-speaker"
+                        style="background: #990000; color: #fff;">PIXEL
+                        SHOGUN</span>
+                    <p class="story-text" style="margin: 0;">
+                        "So you have defeated my guardian... Impressive, but
+                        meaningless.
+                        I am the Pixel Shogun, master of the ancient blade arts!
+                        <br><br>
+                        My ancestors forged this fighting style through
+                        countless battles.
+                        You face not just me, but a thousand years of warrior
+                        tradition!"
+                    </p>
+                </div>
+                <button class="continue-btn"
+                    style="background: linear-gradient(135deg, #ff0000 0%, #990000 100%); border-color: #ff0000;"
+                    onclick="startFight(2)">⚔️ FINAL BATTLE ⚔️</button>
+            </div>
+
+            <!-- Scene 6: Victory Ending -->
+            <div class="story-scene" id="scene-6">
+                <div class="chapter-badge">EPILOGUE</div>
+                <h1 class="story-title" style="color: #00ff00;">CHAMPION!</h1>
+                <div class="story-image"
+                    style="border-color: #00ff00; box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);">👑</div>
+                <p class="story-text">
+                    The Dark Champion lies defeated. The crowd erupts in
+                    thunderous applause.
+                    <br><br>
+                    You have done it. Against all odds, you have risen to become
+                    the
+                    <strong style="color: #ffcc00;">ULTIMATE CHAMPION</strong>!
+                    <br><br>
+                    Your legend will be told for generations. Warriors will
+                    speak your name
+                    with reverence. This is not the end of your journey... it is
+                    only the beginning.
+                </p>
+                <p id="final-score"
+                    style="font-size: 1.5rem; color: #ff9900; margin-top: 20px;"></p>
+                <button class="continue-btn"
+                    onclick="window.location.href='home.html'">🏠 RETURN TO
+                    MENU</button>
+            </div>
         </div>
-        <script src="js/ui/map.js"></script>
+
+        <!-- Fight Container (loads game) -->
+        <div id="fight-container">
+            <div id="game"></div>
+        </div>
+
+        <script type="module">
+            import { Engine } from "./js/core/engine.js";
+            import { Input } from "./js/core/input.js";
+            import { Player } from "./js/entities/player.js";
+            import { Enemy } from "./js/entities/enemy.js";
+            import { SpritePlayer } from "./js/entities/sprite-player.js";
+            import { SpriteEnemy } from "./js/entities/sprite-enemy.js";
+            
+            let currentScene = 1;
+            let currentFight = 0;
+            let totalScore = 0;
+            let engine, input, player, enemy;
+            let gameState = "playing";
+            
+            // Game elements
+            let root, bgLayer, entitiesLayer, uiLayer;
+            let playerEl, enemyEl;
+            let playerHealthBar, enemyHealthBar;
+            
+            const BASE_WIDTH = 960;
+            const BASE_HEIGHT = 540;
+            
+            // Character types
+            const CHARACTER_TYPES = {
+                1: { type: 'warrior', useSprite: false },
+                2: { type: 'ninja', useSprite: false },
+                3: { type: 'samurai', useSprite: true },
+            };
+            
+            // Fight configurations
+            const fights = [
+                null, // index 0 unused
+                {
+                    name: "Shadow Guardian",
+                    type: "enemy",
+                    strength: 50,
+                    speed: 45,
+                    defense: 40,
+                    difficulty: "easy",
+                    aggressiveness: 0.4,
+                    useSprite: false
+                },
+                {
+                    name: "Pixel Shogun",
+                    type: "boss",
+                    strength: 85,
+                    speed: 75,
+                    defense: 70,
+                    difficulty: "hard",
+                    aggressiveness: 0.7,
+                    useSprite: true
+                }
+            ];
+            
+            // Load game config
+            function loadGameConfig() {
+                try {
+                    const configStr = sessionStorage.getItem("gameConfig");
+                    if (configStr) {
+                        return JSON.parse(configStr);
+                    }
+                } catch (e) {
+                    console.error("Error loading config:", e);
+                }
+                return null;
+            }
+            
+            // Initialize story with character info
+            const gameConfig = loadGameConfig();
+            if (gameConfig && gameConfig.character) {
+                const playerName = gameConfig.character.name || "Thunder Warrior";
+                document.getElementById("player-name-display").textContent = playerName;
+                document.getElementById("player-name-card").textContent = playerName;
+                document.getElementById("player-name-final").textContent = playerName;
+            }
+            
+            // Scene navigation
+            window.nextScene = function() {
+                const current = document.getElementById(`scene-${currentScene}`);
+                if (current) current.classList.remove('active');
+                currentScene++;
+                const next = document.getElementById(`scene-${currentScene}`);
+                if (next) next.classList.add('active');
+            };
+            
+            // Start a fight
+            window.startFight = function(fightNum) {
+                currentFight = fightNum;
+                document.getElementById('story-container').style.display = 'none';
+                document.getElementById('fight-container').classList.add('active');
+                initFight(fightNum);
+            };
+            
+            function initFight(fightNum) {
+                const fightConfig = fights[fightNum];
+                const config = loadGameConfig();
+                
+                // Setup game container
+                root = document.getElementById("game");
+                root.innerHTML = '';
+                
+                Object.assign(root.style, {
+                    position: "relative",
+                    width: "100%",
+                    height: "100%",
+                    overflow: "hidden",
+                    background: "#1a1a1a",
+                });
+                
+                // Create layers
+                bgLayer = document.createElement("div");
+                entitiesLayer = document.createElement("div");
+                uiLayer = document.createElement("div");
+                
+                [bgLayer, entitiesLayer, uiLayer].forEach(l => {
+                    Object.assign(l.style, {
+                        position: "absolute",
+                        inset: "0",
+                        width: BASE_WIDTH + "px",
+                        height: BASE_HEIGHT + "px",
+                        transformOrigin: "top left",
+                    });
+                });
+                
+                bgLayer.style.backgroundImage = "url('assets/backgroond.png')";
+                bgLayer.style.backgroundSize = "cover";
+                
+                root.appendChild(bgLayer);
+                root.appendChild(entitiesLayer);
+                root.appendChild(uiLayer);
+                
+                addFighterStyles();
+                updateScale();
+                window.addEventListener("resize", updateScale);
+                
+                input = new Input();
+                
+                // Get character type info
+                const charId = config?.character?.id || '1';
+                const charType = CHARACTER_TYPES[charId] || CHARACTER_TYPES[1];
+                
+                // Create player - sprite or CSS based
+                if (charType.useSprite) {
+                    player = new SpritePlayer({
+                        name: config?.character?.name || "Player",
+                        x: 150,
+                        y: 280,
+                        strength: parseInt(config?.character?.strength) || 75,
+                        speed: parseInt(config?.character?.speed) || 80,
+                        defense: parseInt(config?.character?.defense) || 65,
+                        facing: 1,
+                        scale: 2.5,
+                    });
+                } else {
+                    player = new Player({
+                        name: config?.character?.name || "Player",
+                        x: 150,
+                        y: 300,
+                        characterType: charType.type,
+                        strength: parseInt(config?.character?.strength) || 70,
+                        speed: parseInt(config?.character?.speed) || 70,
+                        defense: parseInt(config?.character?.defense) || 70,
+                        facing: 1,
+                    });
+                }
+                
+                // Create enemy based on fight - sprite or CSS based
+                if (fightConfig.useSprite) {
+                    enemy = new SpriteEnemy({
+                        name: fightConfig.name,
+                        x: 650,
+                        y: 280,
+                        strength: fightConfig.strength,
+                        speed: fightConfig.speed,
+                        defense: fightConfig.defense,
+                        facing: -1,
+                        difficulty: fightConfig.difficulty,
+                        scale: 2.5,
+                    });
+                } else {
+                    enemy = new Enemy({
+                        name: fightConfig.name,
+                        x: 680,
+                        y: 300,
+                        characterType: fightConfig.type,
+                        strength: fightConfig.strength,
+                        speed: fightConfig.speed,
+                        defense: fightConfig.defense,
+                        facing: -1,
+                        difficulty: fightConfig.difficulty,
+                        aggressiveness: fightConfig.aggressiveness,
+                    });
+                }
+                
+                // Create fighter elements
+                playerEl = document.createElement("div");
+                playerEl.className = "fighter player";
+                enemyEl = document.createElement("div");
+                enemyEl.className = "fighter enemy";
+                
+                entitiesLayer.appendChild(playerEl);
+                entitiesLayer.appendChild(enemyEl);
+                
+                player.attach(playerEl);
+                enemy.attach(enemyEl);
+                
+                createHealthBars(fightConfig.name);
+                createFightHUD(fightNum);
+                
+                engine = new Engine(update, render);
+                
+                // Show fight intro
+                showFightIntro(fightNum, fightConfig.name, () => {
+                    gameState = "playing";
+                    engine.start();
+                });
+            }
+            
+            function addFighterStyles() {
+                if (document.getElementById('fighter-styles')) return;
+                
+                const style = document.createElement("style");
+                style.id = 'fighter-styles';
+                style.textContent = `
+                    .fighter { position: absolute; }
+                    .fighter-body {
+                        width: 100%;
+                        height: 100%;
+                        position: relative;
+                        transition: filter 0.1s;
+                    }
+                    .fighter-body.warrior {
+                        background: linear-gradient(180deg, #00aaff 0%, #0066aa 50%, #003366 100%);
+                        border-radius: 10px 10px 5px 5px;
+                    }
+                    .fighter-body.ninja {
+                        background: linear-gradient(180deg, #9900ff 0%, #6600aa 50%, #330066 100%);
+                        border-radius: 10px 10px 5px 5px;
+                    }
+                    .fighter-body.enemy {
+                        background: linear-gradient(180deg, #ff4400 0%, #aa2200 50%, #661100 100%);
+                        border-radius: 10px 10px 5px 5px;
+                    }
+                    .fighter-body.boss {
+                        background: linear-gradient(180deg, #990000 0%, #660000 50%, #330000 100%);
+                        border-radius: 10px 10px 5px 5px;
+                        box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+                    }
+                    .fighter-body::before {
+                        content: '';
+                        position: absolute;
+                        top: 10%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        width: 50%;
+                        height: 25%;
+                        background: radial-gradient(ellipse, #ffcc99 0%, #cc9966 100%);
+                        border-radius: 50%;
+                    }
+                    .fighter-body.state-idle { animation: idle-bob 0.8s ease-in-out infinite; }
+                    .fighter-body.state-running { animation: run-bounce 0.2s ease-in-out infinite; }
+                    .fighter-body.state-attacking { animation: attack-punch 0.15s ease-out; }
+                    .fighter-body.state-hurt { animation: hurt-shake 0.15s ease-out; filter: brightness(2); }
+                    .fighter-body.state-blocking { transform: scaleX(0.9); filter: brightness(0.8); }
+                    
+                    @keyframes idle-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+                    @keyframes run-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+                    @keyframes attack-punch { 0% { transform: translateX(0); } 50% { transform: translateX(20px); } 100% { transform: translateX(0); } }
+                    @keyframes hurt-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            function createHealthBars(enemyName) {
+                // Player health
+                const playerContainer = document.createElement("div");
+                Object.assign(playerContainer.style, {
+                    position: "absolute",
+                    top: "20px",
+                    left: "20px",
+                    width: "300px",
+                });
+                
+                const playerLabel = document.createElement("div");
+                playerLabel.textContent = loadGameConfig()?.character?.name || "PLAYER";
+                playerLabel.style.cssText = "color: #fff; font-size: 0.8rem; margin-bottom: 5px;";
+                
+                const playerBarBg = document.createElement("div");
+                playerBarBg.style.cssText = "width: 100%; height: 25px; background: #333; border: 2px solid #fff; border-radius: 5px; overflow: hidden;";
+                
+                playerHealthBar = document.createElement("div");
+                playerHealthBar.style.cssText = "width: 100%; height: 100%; background: linear-gradient(90deg, #00ff00, #88ff00); transition: width 0.3s;";
+                
+                playerBarBg.appendChild(playerHealthBar);
+                playerContainer.appendChild(playerLabel);
+                playerContainer.appendChild(playerBarBg);
+                uiLayer.appendChild(playerContainer);
+                
+                // Enemy health
+                const enemyContainer = document.createElement("div");
+                Object.assign(enemyContainer.style, {
+                    position: "absolute",
+                    top: "20px",
+                    right: "20px",
+                    width: "300px",
+                    textAlign: "right",
+                });
+                
+                const enemyLabel = document.createElement("div");
+                enemyLabel.textContent = enemyName.toUpperCase();
+                enemyLabel.style.cssText = "color: #fff; font-size: 0.8rem; margin-bottom: 5px;";
+                
+                const enemyBarBg = document.createElement("div");
+                enemyBarBg.style.cssText = "width: 100%; height: 25px; background: #333; border: 2px solid #fff; border-radius: 5px; overflow: hidden;";
+                
+                enemyHealthBar = document.createElement("div");
+                enemyHealthBar.style.cssText = "width: 100%; height: 100%; background: linear-gradient(90deg, #ff4400, #ff0000); transition: width 0.3s; margin-left: auto;";
+                
+                enemyBarBg.appendChild(enemyHealthBar);
+                enemyContainer.appendChild(enemyLabel);
+                enemyContainer.appendChild(enemyBarBg);
+                uiLayer.appendChild(enemyContainer);
+            }
+            
+            function createFightHUD(fightNum) {
+                const hud = document.createElement("div");
+                Object.assign(hud.style, {
+                    position: "absolute",
+                    top: "10px",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    color: "#ff9900",
+                    fontSize: "1.5rem",
+                    fontFamily: "'Arial Black', sans-serif",
+                    textShadow: "0 0 10px rgba(255,153,0,0.8)",
+                });
+                hud.textContent = fightNum === 2 ? "FINAL BATTLE" : `FIGHT ${fightNum}`;
+                uiLayer.appendChild(hud);
+            }
+            
+            function showFightIntro(fightNum, enemyName, callback) {
+                const overlay = document.createElement("div");
+                Object.assign(overlay.style, {
+                    position: "fixed",
+                    inset: "0",
+                    background: "rgba(0,0,0,0.9)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: "9999",
+                });
+                
+                const vs = document.createElement("div");
+                vs.innerHTML = `
+                    <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${loadGameConfig()?.character?.name || 'PLAYER'}</div>
+                    <div style="font-size: 4rem; color: #ff0000; animation: pulse 0.5s infinite;">VS</div>
+                    <div style="font-size: 2rem; color: #ff4400; margin-top: 20px;">${enemyName.toUpperCase()}</div>
+                `;
+                vs.style.textAlign = "center";
+                vs.style.fontFamily = "'Arial Black', sans-serif";
+                
+                overlay.appendChild(vs);
+                document.body.appendChild(overlay);
+                
+                setTimeout(() => {
+                    overlay.style.transition = "opacity 0.5s";
+                    overlay.style.opacity = "0";
+                    setTimeout(() => {
+                        overlay.remove();
+                        callback();
+                    }, 500);
+                }, 2000);
+            }
+            
+            function updateScale() {
+                if (!root) return;
+                const scaleX = root.offsetWidth / BASE_WIDTH;
+                const scaleY = root.offsetHeight / BASE_HEIGHT;
+                const scale = Math.min(scaleX, scaleY);
+                [bgLayer, entitiesLayer, uiLayer].forEach(l => {
+                    if (l) l.style.transform = `scale(${scale})`;
+                });
+            }
+            
+            function update(dt) {
+                if (gameState !== "playing") return;
+                
+                input.update();
+                player.update(dt, input, enemy);
+                enemy.update(dt, input, player);
+                
+                // Combat
+                if (player.isAttackHitting(enemy)) {
+                    const dmg = enemy.takeDamage(player.attackBox.damage, player);
+                    if (dmg > 0) totalScore += dmg * 10;
+                }
+                
+                if (enemy.isAttackHitting(player)) {
+                    player.takeDamage(enemy.attackBox.damage, enemy);
+                }
+                
+                // Update health bars
+                if (playerHealthBar) {
+                    playerHealthBar.style.width = Math.max(0, player.health) + "%";
+                }
+                if (enemyHealthBar) {
+                    enemyHealthBar.style.width = Math.max(0, enemy.health) + "%";
+                }
+                
+                // Check win/lose
+                if (player.health <= 0) {
+                    gameState = "ended";
+                    engine.pause();
+                    showDefeat();
+                } else if (enemy.health <= 0) {
+                    gameState = "ended";
+                    engine.pause();
+                    totalScore += 1000;
+                    showVictory();
+                }
+            }
+            
+            function render() {
+                player.render(false);
+                enemy.render(false);
+            }
+            
+            function showVictory() {
+                setTimeout(() => {
+                    document.getElementById('fight-container').classList.remove('active');
+                    document.getElementById('story-container').style.display = 'flex';
+                    
+                    if (currentFight === 1) {
+                        // After first fight, go to scene 4
+                        currentScene = 4;
+                        document.querySelectorAll('.story-scene').forEach(s => s.classList.remove('active'));
+                        document.getElementById('scene-4').classList.add('active');
+                    } else {
+                        // After final fight, go to ending
+                        currentScene = 6;
+                        document.querySelectorAll('.story-scene').forEach(s => s.classList.remove('active'));
+                        document.getElementById('scene-6').classList.add('active');
+                        document.getElementById('final-score').textContent = `FINAL SCORE: ${totalScore}`;
+                    }
+                }, 1500);
+            }
+            
+            function showDefeat() {
+                const overlay = document.createElement("div");
+                Object.assign(overlay.style, {
+                    position: "fixed",
+                    inset: "0",
+                    background: "rgba(0,0,0,0.9)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: "9999",
+                    fontFamily: "'Arial Black', sans-serif",
+                });
+                
+                overlay.innerHTML = `
+                    <div style="font-size: 4rem; color: #ff0000; margin-bottom: 20px;">DEFEAT</div>
+                    <div style="color: #fff; margin-bottom: 30px;">Your journey ends here...</div>
+                    <button onclick="location.reload()" style="padding: 15px 40px; font-size: 1.2rem; cursor: pointer; background: #ff9900; border: none; border-radius: 8px; font-weight: bold;">TRY AGAIN</button>
+                    <button onclick="location.href='home.html'" style="padding: 15px 40px; font-size: 1.2rem; cursor: pointer; background: #333; color: #fff; border: 2px solid #ff9900; border-radius: 8px; margin-top: 15px;">MAIN MENU</button>
+                `;
+                
+                document.body.appendChild(overlay);
+            }
+        </script>
     </body>
 </html>

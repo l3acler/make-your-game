@@ -233,16 +233,28 @@ class CharacterSelect {
     // Transition to game after loading animation
     setTimeout(() => {
       if (this.selectedMode === "arcade") {
-        // Redirect to the game page
         window.location.href = "index.html";
+      } else if (this.selectedMode === "story") {
+        window.location.href = "story.html";
+      } else if (this.selectedMode === "training") {
+        // Training mode - go to game with easy settings
+        gameConfig.difficulty = "easy";
+        gameConfig.mode = "training";
+        sessionStorage.setItem("gameConfig", JSON.stringify(gameConfig));
+        window.location.href = "index.html";
+      } else if (this.selectedMode === "versus") {
+        // Versus mode coming soon
+        loadingMessage.textContent = "VERSUS MODE COMING SOON!";
+        setTimeout(() => {
+          loadingMessage.remove();
+        }, 2000);
       } else {
-        // Other modes coming soon
         loadingMessage.textContent = `${this.selectedMode.toUpperCase()} MODE COMING SOON!`;
         setTimeout(() => {
           loadingMessage.remove();
         }, 2000);
       }
-    }, 1500);
+    }, 1000);
   }
 }
 
