@@ -118,6 +118,37 @@ export class SpriteFighter {
       },
     };
 
+    // Add dead animation only if configured (sprits2 characters have it)
+    if (animConfig.dead) {
+      this.animations.dead = {
+        src: basePath + animConfig.dead.src,
+        frames: animConfig.dead.frames || 3,
+        frameDuration: animConfig.dead.frameDuration || 0.15,
+        loop: false,
+      };
+    }
+
+    // Add additional attack animations if configured (sprits2 characters have them)
+    if (animConfig.attacking2) {
+      this.animations.attacking2 = {
+        src: basePath + animConfig.attacking2.src,
+        frames: animConfig.attacking2.frames || 3,
+        frameDuration: animConfig.attacking2.frameDuration || 0.1,
+        loop: false,
+      };
+    }
+    if (animConfig.attacking3) {
+      this.animations.attacking3 = {
+        src: basePath + animConfig.attacking3.src,
+        frames: animConfig.attacking3.frames || 4,
+        frameDuration: animConfig.attacking3.frameDuration || 0.08,
+        loop: false,
+      };
+    }
+
+    // Track current attack animation for combo variety
+    this.currentAttackAnim = "attacking";
+
     this.currentFrame = 0;
     this.frameTime = 0;
     this.animationComplete = false;
@@ -170,6 +201,12 @@ export class SpriteFighter {
   }
 
   update(dt, input, opponent) {
+    // If dead, only update animation and stop everything else
+    if (this.state === SPRITE_FIGHTER_STATES.DEAD) {
+      this.updateAnimation(dt);
+      return;
+    }
+
     // Update timers
     if (this.attackCooldown > 0) this.attackCooldown -= dt;
     if (this.hurtCooldown > 0) this.hurtCooldown -= dt;
@@ -318,7 +355,12 @@ export class SpriteFighter {
   }
 
   updateAnimation(dt) {
-    const anim = this.animations[this.state];
+    // Use currentAttackAnim for attacking state, otherwise use state name
+    const animKey =
+      this.state === SPRITE_FIGHTER_STATES.ATTACKING
+        ? this.currentAttackAnim
+        : this.state;
+    const anim = this.animations[animKey];
     if (!anim) return;
 
     this.frameTime += dt;
@@ -373,15 +415,30 @@ export class SpriteFighter {
     switch (attackType) {
       case ATTACK_TYPE.LIGHT:
         this.attackBox.damage *= 0.6;
+        this.currentAttackAnim = "attacking"; // Attack_1 for light
         break;
       case ATTACK_TYPE.HEAVY:
         this.attackBox.damage *= 1.5;
+        this.currentAttackAnim = this.animations.attacking3
+          ? "attacking3"
+          : "attacking"; // Attack_3 for heavy
         break;
       case ATTACK_TYPE.SPECIAL:
         this.attackBox.damage *= 1.8;
         this.attackBox.isSpecial = true;
+        this.currentAttackAnim = this.animations.attacking3
+          ? "attacking3"
+          : "attacking";
         break;
       default:
+        // Medium attack - cycle through attack animations for variety
+        if (this.animations.attacking2 && this.animations.attacking3) {
+          const attackAnims = ["attacking", "attacking2", "attacking3"];
+          this.currentAttackAnim =
+            attackAnims[Math.floor(Math.random() * attackAnims.length)];
+        } else {
+          this.currentAttackAnim = "attacking";
+        }
         this.attackBox.isSpecial = false;
     }
 
@@ -533,6 +590,14 @@ export class SpriteFighter {
 
     this.health = Math.max(0, this.health - actualDamage);
 
+    // Trigger death animation if health reaches 0 and dead animation exists
+    if (this.health <= 0 && this.animations.dead) {
+      this.isHurt = false;
+      this.currentFrame = 0;
+      this.animationComplete = false;
+      this.setState(SPRITE_FIGHTER_STATES.DEAD);
+    }
+
     return {
       damage: actualDamage,
       blocked: false,
@@ -598,8 +663,12 @@ export class SpriteFighter {
       this.position.x
     )}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
 
-    // Update sprite
-    const anim = this.animations[this.state];
+    // Update sprite - use currentAttackAnim for attacking state
+    const animKey =
+      this.state === SPRITE_FIGHTER_STATES.ATTACKING
+        ? this.currentAttackAnim
+        : this.state;
+    const anim = this.animations[animKey];
     if (anim) {
       const frameX = this.currentFrame * this.spriteWidth;
       this.spriteEl.style.backgroundImage = `url('${anim.src}')`;
