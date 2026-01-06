@@ -5,6 +5,7 @@ import { Player } from "./entities/player.js";
 import { Enemy } from "./entities/enemy.js";
 import { SpritePlayer } from "./entities/sprite-player.js";
 import { SpriteEnemy } from "./entities/sprite-enemy.js";
+import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
 
 let engine, input, player, enemy;
 let gameState = "playing"; // or "paused", "ko", "round_end"
@@ -13,6 +14,9 @@ let maxRounds = 3;
 let playerWins = 0;
 let enemyWins = 0;
 let hitRegistered = { player: false, enemy: false };
+
+// Defense HUD elements
+let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
 
 // DOM rendering elements
 let root, bgLayer, entitiesLayer, uiLayer;
@@ -233,11 +237,18 @@ function init() {
     });
   }
 
-  // Create enemy - randomly use sprite enemy sometimes for variety
-  const useSpritEnemy = Math.random() < 0.3; // 30% chance of sprite enemy
-  if (useSpritEnemy) {
+  // Create enemy - randomly pick a sprite-based enemy from available characters
+  const spriteEnemyTypes = [3, 4, 5, 6]; // Characters with sprites
+  const randomEnemyId =
+    spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
+  const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
+
+  // 70% chance of sprite enemy, 30% CSS enemy
+  const useSpriteEnemy = Math.random() < 0.7;
+
+  if (useSpriteEnemy && enemyCharInfo?.useSprite) {
     enemy = new SpriteEnemy({
-      name: "Pixel Champion",
+      name: enemyCharInfo.name + " (Enemy)",
       x: 650,
       y: 280,
       strength: 70,
@@ -245,7 +256,8 @@ function init() {
       defense: 60,
       facing: -1,
       difficulty: difficulty,
-      scale: 2.5,
+      scale: enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5,
+      spriteConfig: enemyCharInfo.spriteConfig,
     });
   } else {
     enemy = new Enemy({
@@ -276,6 +288,7 @@ function init() {
   // Create HUD
   createHUD();
   createHealthBars();
+  createDefenseHUD();
   createPauseOverlay();
 
   engine = new Engine(update, render);
@@ -588,25 +601,74 @@ function update(dt) {
 
   // Check player attack hitting enemy
   if (player.isAttackHitting(enemy) && !hitRegistered.player) {
-    const damage = enemy.takeDamage(player.attackBox.damage, player);
+    const damageResult = enemy.takeDamage(player.attackBox.damage, player);
+    const damage =
+      typeof damageResult === "object" ? damageResult.damage : damageResult;
+
+    // Always register the hit to prevent multi-hit on same attack
+    hitRegistered.player = true;
+
     if (damage > 0) {
       score += damage * 10;
-      hitRegistered.player = true;
       showHitEffect(enemy);
+    }
+
+    // Handle defense feedback
+    if (typeof damageResult === "object") {
+      if (damageResult.blocked) {
+        showBlockEffect(enemy, damageResult.perfectBlock);
+        if (damageResult.perfectBlock && defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("perfect_block");
+        }
+        if (damageResult.guardBroken && defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("guard_break");
+        }
+      }
+      if (damageResult.parried) {
+        showParryEffect(enemy);
+        if (defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("parry");
+        }
+      }
     }
   }
 
   // Check enemy attack hitting player
   if (enemy.isAttackHitting(player) && !hitRegistered.enemy) {
-    const damage = player.takeDamage(enemy.attackBox.damage, enemy);
+    const damageResult = player.takeDamage(enemy.attackBox.damage, enemy);
+    const damage =
+      typeof damageResult === "object" ? damageResult.damage : damageResult;
+
+    // Always register the hit to prevent multi-hit on same attack
+    hitRegistered.enemy = true;
+
     if (damage > 0) {
-      hitRegistered.enemy = true;
       showHitEffect(player);
+    }
+
+    // Handle defense feedback
+    if (typeof damageResult === "object") {
+      if (damageResult.blocked) {
+        showBlockEffect(player, damageResult.perfectBlock);
+        if (damageResult.perfectBlock && defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("perfect_block");
+        }
+        if (damageResult.guardBroken && defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("guard_break");
+        }
+      }
+      if (damageResult.parried) {
+        showParryEffect(player);
+        if (defenseScreenEffects) {
+          defenseScreenEffects.triggerEffect("parry");
+        }
+      }
     }
   }
 
   // Update displays
   updateHealthBars();
+  updateDefenseHUD();
   updateHUD();
 
   // Check for round end
@@ -622,6 +684,21 @@ function showHitEffect(fighter) {
       body.classList.add("hit-flash");
       setTimeout(() => body.classList.remove("hit-flash"), 300);
     }
+  }
+}
+
+function showBlockEffect(fighter, isPerfect) {
+  if (fighter.el) {
+    const effectClass = isPerfect ? "perfect-block-flash" : "block-flash";
+    fighter.el.classList.add(effectClass);
+    setTimeout(() => fighter.el.classList.remove(effectClass), 150);
+  }
+}
+
+function showParryEffect(fighter) {
+  if (fighter.el) {
+    fighter.el.classList.add("parry-flash");
+    setTimeout(() => fighter.el.classList.remove("parry-flash"), 200);
   }
 }
 
@@ -1054,6 +1131,56 @@ function updateHealthBars() {
   if (enemyHealthBar) {
     const enemyHealthPercent = Math.max(0, (enemy.health / 100) * 100);
     enemyHealthBar.style.width = enemyHealthPercent + "%";
+  }
+}
+
+// ============================================================================
+// DEFENSE HUD FUNCTIONS
+// ============================================================================
+
+function createDefenseHUD() {
+  // Create defense HUD for player (left side)
+  playerDefenseHUD = new DefenseHUD(uiLayer, true);
+
+  // Create defense HUD for enemy (right side)
+  enemyDefenseHUD = new DefenseHUD(uiLayer, false);
+
+  // Create screen effects overlay
+  defenseScreenEffects = new DefenseScreenEffects(root);
+}
+
+function updateDefenseHUD() {
+  // Update player defense HUD
+  if (playerDefenseHUD && player.defenseSystem) {
+    playerDefenseHUD.update(player.defenseSystem);
+
+    // Update fighter visual based on defense state
+    updateFighterDefenseVisuals(player);
+  }
+
+  // Update enemy defense HUD
+  if (enemyDefenseHUD && enemy.defenseSystem) {
+    enemyDefenseHUD.update(enemy.defenseSystem);
+
+    // Update fighter visual based on defense state
+    updateFighterDefenseVisuals(enemy);
+  }
+}
+
+function updateFighterDefenseVisuals(fighter) {
+  if (!fighter || !fighter.el || !fighter.defenseSystem) return;
+
+  const ds = fighter.defenseSystem;
+
+  // Toggle visual classes based on defense state
+  fighter.el.classList.toggle("invincible", ds.isInvincible);
+  fighter.el.classList.toggle("guard-broken", ds.isGuardBroken);
+
+  // Perfect block flash
+  if (ds.perfectBlockFlashTimer > 0) {
+    fighter.el.classList.add("perfect-block-flash");
+  } else {
+    fighter.el.classList.remove("perfect-block-flash");
   }
 }
 

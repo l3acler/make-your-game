@@ -1,5 +1,6 @@
 // js/entities/sprite-player.js
 import { SpriteFighter, SPRITE_FIGHTER_STATES } from "./sprite-fighter.js";
+import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/defense-system.js";
 
 export class SpritePlayer extends SpriteFighter {
   constructor(config) {
@@ -12,11 +13,21 @@ export class SpritePlayer extends SpriteFighter {
     if (this.health <= 0) return;
     if (this.isHurt) return;
 
-    // Can't do much while attacking
-    if (this.isAttacking) {
+    // Can't do much while attacking or in escape states
+    if (this.isAttacking || this.defenseSystem.isInEscapeState()) {
       this.isMoving = false;
       return;
     }
+
+    // Can't act if guard broken
+    if (this.defenseSystem.isGuardBroken) {
+      this.isMoving = false;
+      return;
+    }
+
+    // Crouch check
+    const crouching = input.isDown("KeyS") || input.isDown("ArrowDown");
+    this.isCrouching = crouching;
 
     // Blocking
     if (
@@ -24,11 +35,29 @@ export class SpritePlayer extends SpriteFighter {
       input.isDown("ShiftRight") ||
       input.isDown("KeyK")
     ) {
-      this.block(true);
+      this.block(true, crouching);
       this.isMoving = false;
       return;
     } else {
       this.block(false);
+    }
+
+    // Defense options (before movement)
+    if (input.justPressed("KeyL")) {
+      this.parry();
+      return;
+    }
+    if (input.justPressed("KeyQ")) {
+      this.backdash();
+      return;
+    }
+    if (input.justPressed("KeyE")) {
+      this.roll();
+      return;
+    }
+    if (input.justPressed("KeyR")) {
+      this.spotDodge();
+      return;
     }
 
     // Movement - use dt for frame-independent movement
@@ -49,19 +78,32 @@ export class SpritePlayer extends SpriteFighter {
 
     this.isMoving = moving;
 
-    // Jump
+    // Jump (can't jump while crouching)
     if (
       (input.isDown("KeyW") || input.isDown("ArrowUp")) &&
-      this.is_on_ground
+      this.is_on_ground &&
+      !crouching
     ) {
       this.velocity.y = this.jump_strength;
       this.is_on_ground = false;
     }
 
     // Attack - use J key or Space when not jumping
-    if (input.isDown("KeyJ") || input.isDown("Space")) {
+    if (input.justPressed("KeyJ") || input.justPressed("Space")) {
       if (this.is_on_ground) {
-        this.attack();
+        // Determine attack type based on context
+        if (crouching) {
+          this.attack(ATTACK_TYPE.LIGHT, ATTACK_HEIGHT.LOW);
+        } else {
+          this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
+        }
+      }
+    }
+
+    // Heavy attack
+    if (input.justPressed("KeyU")) {
+      if (this.is_on_ground) {
+        this.attack(ATTACK_TYPE.HEAVY, ATTACK_HEIGHT.OVERHEAD);
       }
     }
   }
