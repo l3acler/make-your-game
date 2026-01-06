@@ -51,6 +51,72 @@ const CHARACTER_TYPES = {
     name: "Pixel Samurai",
     color: "#ff6600",
     useSprite: true,
+    spriteConfig: {
+      spriteWidth: 96,
+      spriteHeight: 96,
+      basePath: "assets/Sprites/",
+      animations: {
+        idle: { src: "IDLE.png", frames: 10, frameDuration: 0.1 },
+        running: { src: "RUN.png", frames: 16, frameDuration: 0.05 },
+        attacking: { src: "ATTACK 1.png", frames: 7, frameDuration: 0.06 },
+        hurt: { src: "HURT.png", frames: 4, frameDuration: 0.1 },
+        blocking: { src: "IDLE.png", frames: 1, frameDuration: 0.1 },
+      },
+    },
+  },
+  4: {
+    type: "dark-samurai",
+    name: "Dark Samurai",
+    color: "#6600aa",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits2/Samurai/",
+      animations: {
+        idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 8, frameDuration: 0.06 },
+        attacking: { src: "Attack_1.png", frames: 6, frameDuration: 0.07 },
+        hurt: { src: "Hurt.png", frames: 2, frameDuration: 0.15 },
+        blocking: { src: "Shield.png", frames: 2, frameDuration: 0.1 },
+      },
+    },
+  },
+  5: {
+    type: "shinobi",
+    name: "Shinobi",
+    color: "#0066aa",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits2/Shinobi/",
+      animations: {
+        idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 8, frameDuration: 0.05 },
+        attacking: { src: "Attack_1.png", frames: 5, frameDuration: 0.06 },
+        hurt: { src: "Hurt.png", frames: 2, frameDuration: 0.15 },
+        blocking: { src: "Shield.png", frames: 4, frameDuration: 0.08 },
+      },
+    },
+  },
+  6: {
+    type: "street-fighter",
+    name: "Street Fighter",
+    color: "#aa6600",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits2/Fighter/",
+      animations: {
+        idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 8, frameDuration: 0.06 },
+        attacking: { src: "Attack_1.png", frames: 4, frameDuration: 0.07 },
+        hurt: { src: "Hurt.png", frames: 3, frameDuration: 0.12 },
+        blocking: { src: "Shield.png", frames: 2, frameDuration: 0.1 },
+      },
+    },
   },
 };
 
@@ -150,7 +216,8 @@ function init() {
       speed: parseInt(gameConfig?.character?.speed) || 80,
       defense: parseInt(gameConfig?.character?.defense) || 65,
       facing: 1,
-      scale: 2.5,
+      scale: charInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5,
+      spriteConfig: charInfo.spriteConfig,
     });
   } else {
     player = new Player({

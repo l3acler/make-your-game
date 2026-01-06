@@ -493,6 +493,129 @@ body {
   100% { background-position: -672px 0; }
 }
 
+/* Dark Samurai character from sprits2 */
+.character-placeholder.dark-samurai {
+  background: linear-gradient(135deg, #1a0a2a 0%, #0a0518 100%);
+}
+
+.sprite-idle-samurai {
+  width: 128px;
+  height: 128px;
+  background-image: url('../assets/sprits2/Samurai/Idle.png');
+  background-repeat: no-repeat;
+  background-size: 768px 128px;
+  image-rendering: pixelated;
+  transform: scale(0.7);
+  animation: sprite-idle-samurai 0.6s steps(6) infinite;
+}
+
+@keyframes sprite-idle-samurai {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
+.character-slot:hover .sprite-idle-samurai {
+  background-image: url('../assets/sprits2/Samurai/Run.png');
+  animation: sprite-run-samurai 0.5s steps(8) infinite;
+}
+
+@keyframes sprite-run-samurai {
+  0% { background-position: 0 0; }
+  100% { background-position: -1024px 0; }
+}
+
+.character-slot.selected .sprite-idle-samurai {
+  background-image: url('../assets/sprits2/Samurai/Attack_1.png');
+  animation: sprite-attack-samurai 0.4s steps(6) infinite;
+}
+
+@keyframes sprite-attack-samurai {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
+/* Shinobi character from sprits2 */
+.character-placeholder.shinobi {
+  background: linear-gradient(135deg, #0a1a2a 0%, #050a18 100%);
+}
+
+.sprite-idle-shinobi {
+  width: 128px;
+  height: 128px;
+  background-image: url('../assets/sprits2/Shinobi/Idle.png');
+  background-repeat: no-repeat;
+  background-size: 768px 128px;
+  image-rendering: pixelated;
+  transform: scale(0.7);
+  animation: sprite-idle-shinobi 0.6s steps(6) infinite;
+}
+
+@keyframes sprite-idle-shinobi {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
+.character-slot:hover .sprite-idle-shinobi {
+  background-image: url('../assets/sprits2/Shinobi/Run.png');
+  animation: sprite-run-shinobi 0.5s steps(8) infinite;
+}
+
+@keyframes sprite-run-shinobi {
+  0% { background-position: 0 0; }
+  100% { background-position: -1024px 0; }
+}
+
+.character-slot.selected .sprite-idle-shinobi {
+  background-image: url('../assets/sprits2/Shinobi/Attack_1.png');
+  animation: sprite-attack-shinobi 0.4s steps(6) infinite;
+}
+
+@keyframes sprite-attack-shinobi {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
+/* Street Fighter character from sprits2 */
+.character-placeholder.street-fighter {
+  background: linear-gradient(135deg, #2a1a0a 0%, #180a05 100%);
+}
+
+.sprite-idle-fighter {
+  width: 128px;
+  height: 128px;
+  background-image: url('../assets/sprits2/Fighter/Idle.png');
+  background-repeat: no-repeat;
+  background-size: 768px 128px;
+  image-rendering: pixelated;
+  transform: scale(0.7);
+  animation: sprite-idle-fighter 0.6s steps(6) infinite;
+}
+
+@keyframes sprite-idle-fighter {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
+.character-slot:hover .sprite-idle-fighter {
+  background-image: url('../assets/sprits2/Fighter/Run.png');
+  animation: sprite-run-fighter 0.5s steps(8) infinite;
+}
+
+@keyframes sprite-run-fighter {
+  0% { background-position: 0 0; }
+  100% { background-position: -1024px 0; }
+}
+
+.character-slot.selected .sprite-idle-fighter {
+  background-image: url('../assets/sprits2/Fighter/Attack_1.png');
+  animation: sprite-attack-fighter 0.4s steps(6) infinite;
+}
+
+@keyframes sprite-attack-fighter {
+  0% { background-position: 0 0; }
+  100% { background-position: -768px 0; }
+}
+
 /* Controls help */
 .controls-help {
   position: fixed;

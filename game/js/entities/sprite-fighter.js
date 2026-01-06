@@ -17,9 +17,14 @@ export class SpriteFighter {
     this.position = { x: config.x ?? 100, y: config.y ?? 300 };
     this.velocity = { x: 0, y: 0 };
 
-    // Sprite dimensions (original sprite is 96x96)
-    this.spriteWidth = 96;
-    this.spriteHeight = 96;
+    // Get sprite config from config or use defaults
+    const spriteConfig = config.spriteConfig || {};
+    const basePath = spriteConfig.basePath || "assets/Sprites/";
+    const animConfig = spriteConfig.animations || {};
+
+    // Sprite dimensions (configurable per character)
+    this.spriteWidth = spriteConfig.spriteWidth || 96;
+    this.spriteHeight = spriteConfig.spriteHeight || 96;
 
     // Display scale (how big to render on screen)
     this.scale = config.scale || 2.5;
@@ -47,36 +52,36 @@ export class SpriteFighter {
     this.attackCooldown = 0;
     this.hurtCooldown = 0;
 
-    // Animation system
+    // Animation system - use custom config or defaults
     this.animations = {
       idle: {
-        src: "assets/Sprites/IDLE.png",
-        frames: 10,
-        frameDuration: 0.1,
+        src: basePath + (animConfig.idle?.src || "IDLE.png"),
+        frames: animConfig.idle?.frames || 10,
+        frameDuration: animConfig.idle?.frameDuration || 0.1,
         loop: true,
       },
       running: {
-        src: "assets/Sprites/RUN.png",
-        frames: 16,
-        frameDuration: 0.05,
+        src: basePath + (animConfig.running?.src || "RUN.png"),
+        frames: animConfig.running?.frames || 16,
+        frameDuration: animConfig.running?.frameDuration || 0.05,
         loop: true,
       },
       attacking: {
-        src: "assets/Sprites/ATTACK 1.png",
-        frames: 7,
-        frameDuration: 0.06,
+        src: basePath + (animConfig.attacking?.src || "ATTACK 1.png"),
+        frames: animConfig.attacking?.frames || 7,
+        frameDuration: animConfig.attacking?.frameDuration || 0.06,
         loop: false,
       },
       hurt: {
-        src: "assets/Sprites/HURT.png",
-        frames: 4,
-        frameDuration: 0.1,
+        src: basePath + (animConfig.hurt?.src || "HURT.png"),
+        frames: animConfig.hurt?.frames || 4,
+        frameDuration: animConfig.hurt?.frameDuration || 0.1,
         loop: false,
       },
       blocking: {
-        src: "assets/Sprites/IDLE.png",
-        frames: 1,
-        frameDuration: 0.1,
+        src: basePath + (animConfig.blocking?.src || "IDLE.png"),
+        frames: animConfig.blocking?.frames || 1,
+        frameDuration: animConfig.blocking?.frameDuration || 0.1,
         loop: true,
       },
     };
@@ -215,10 +220,10 @@ export class SpriteFighter {
       if (this.currentFrame < anim.frames - 1) {
         this.currentFrame++;
 
-        // Activate attack hitbox at the right frame
+        // Activate attack hitbox at the right frame (middle of animation)
         if (
           this.state === SPRITE_FIGHTER_STATES.ATTACKING &&
-          this.currentFrame === 3
+          this.currentFrame === Math.floor(anim.frames / 2)
         ) {
           this.attackBox.active = true;
           setTimeout(() => {
