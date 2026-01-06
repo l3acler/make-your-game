@@ -131,6 +131,77 @@ const CHARACTER_TYPES = {
       },
     },
   },
+  7: {
+    type: "gotoku",
+    name: "Gotoku",
+    color: "#ff3300",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits3/Gotoku/",
+      animations: {
+        idle: { src: "Idle.png", frames: 5, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 7, frameDuration: 0.06 },
+        attacking: { src: "Attack_1.png", frames: 4, frameDuration: 0.07 },
+        attacking2: { src: "Attack_2.png", frames: 4, frameDuration: 0.08 },
+        attacking3: { src: "Attack_3.png", frames: 4, frameDuration: 0.08 },
+        hurt: { src: "Hurt.png", frames: 3, frameDuration: 0.15 },
+        blocking: { src: "Shield.png", frames: 4, frameDuration: 0.08 },
+        dead: { src: "Dead.png", frames: 5, frameDuration: 0.15 },
+        scream: { src: "Scream.png", frames: 4, frameDuration: 0.1 },
+        jump: { src: "Jump.png", frames: 8, frameDuration: 0.08 },
+      },
+    },
+  },
+  8: {
+    type: "onre",
+    name: "Onre",
+    color: "#00ff66",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits3/Onre/",
+      animations: {
+        idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 7, frameDuration: 0.06 },
+        attacking: { src: "Attack_1.png", frames: 5, frameDuration: 0.07 },
+        attacking2: { src: "Attack_2.png", frames: 4, frameDuration: 0.08 },
+        attacking3: { src: "Attack_3.png", frames: 4, frameDuration: 0.08 },
+        hurt: { src: "Hurt.png", frames: 3, frameDuration: 0.15 },
+        blocking: { src: "Shield.png", frames: 7, frameDuration: 0.08 },
+        dead: { src: "Dead.png", frames: 6, frameDuration: 0.15 },
+        flight: { src: "Flight.png", frames: 6, frameDuration: 0.08 },
+        scream: { src: "Scream.png", frames: 7, frameDuration: 0.1 },
+      },
+    },
+  },
+  9: {
+    type: "yurei",
+    name: "Yurei",
+    color: "#9933ff",
+    useSprite: true,
+    spriteConfig: {
+      spriteWidth: 128,
+      spriteHeight: 128,
+      basePath: "assets/sprits3/Yurei/",
+      animations: {
+        idle: { src: "Idle.png", frames: 5, frameDuration: 0.1 },
+        running: { src: "Run.png", frames: 5, frameDuration: 0.06 },
+        attacking: { src: "Attack_1.png", frames: 4, frameDuration: 0.07 },
+        attacking2: { src: "Attack_2.png", frames: 4, frameDuration: 0.08 },
+        attacking3: { src: "Attack_3.png", frames: 7, frameDuration: 0.08 },
+        attacking4: { src: "Attack_4.png", frames: 7, frameDuration: 0.08 },
+        hurt: { src: "Hurt.png", frames: 3, frameDuration: 0.15 },
+        blocking: { src: "Shield.png", frames: 4, frameDuration: 0.08 },
+        dead: { src: "Dead.png", frames: 4, frameDuration: 0.15 },
+        charge1: { src: "Charge_1.png", frames: 4, frameDuration: 0.1 },
+        charge2: { src: "Charge_2.png", frames: 4, frameDuration: 0.1 },
+        scream: { src: "Scream.png", frames: 4, frameDuration: 0.1 },
+      },
+    },
+  },
 };
 
 // Load game configuration from sessionStorage
@@ -247,7 +318,7 @@ function init() {
   }
 
   // Create enemy - randomly pick a sprite-based enemy from available characters
-  const spriteEnemyTypes = [3, 4, 5, 6]; // Characters with sprites
+  const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9]; // Characters with sprites (including Gotoku, Onre, Yurei)
   const randomEnemyId =
     spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
   const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];

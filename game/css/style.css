@@ -462,6 +462,28 @@ body {
   image-rendering: pixelated;
 }
 
+/* Sprite sheet images - show only the first frame */
+.character-placeholder .char-img.sprite-sheet {
+  width: auto;
+  height: 80%;
+  object-fit: none;
+  object-position: left center;
+  clip-path: inset(0 calc(100% - 128px) 0 0);
+  transform: scale(1.5);
+}
+
+/* Character-specific backgrounds */
+.character-placeholder.gotoku {
+  background: linear-gradient(135deg, #3a0a0a 0%, #2a0808 100%);
+}
+
+.character-placeholder.onre {
+  background: linear-gradient(135deg, #0a3a1a 0%, #082a10 100%);
+}
+
+.character-placeholder.yurei {
+  background: linear-gradient(135deg, #2a0a3a 0%, #1a0828 100%);
+}
 
 .character-placeholder.ninja {
   background: linear-gradient(135deg, #2a0a3a 0%, #1a0a2a 100%);
