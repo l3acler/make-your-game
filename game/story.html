@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Story Mode - Rise of the Champion</title>
+        <title>Story Mode - REBOOT</title>
         <link rel="stylesheet" href="css/style.css">
         <style>
             * {
@@ -53,6 +53,21 @@
                 letter-spacing: 5px;
             }
             
+            .story-title.danger {
+                color: #ff0000;
+                text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            }
+            
+            .story-title.success {
+                color: #00ff00;
+                text-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+            }
+            
+            .story-title.blood {
+                color: #8B0000;
+                text-shadow: 0 0 30px rgba(139, 0, 0, 0.8);
+            }
+            
             .story-text {
                 font-size: 1.3rem;
                 line-height: 1.8;
@@ -60,6 +75,15 @@
                 margin-bottom: 30px;
                 font-family: Georgia, serif;
                 font-weight: normal;
+            }
+            
+            .story-text strong {
+                color: #ff9900;
+            }
+            
+            .story-text em {
+                color: #ff6666;
+                font-style: normal;
             }
             
             .story-image {
@@ -75,6 +99,11 @@
                 font-size: 8rem;
             }
             
+            .story-image.boss {
+                border-color: #ff0000;
+                box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            }
+            
             .character-intro {
                 display: flex;
                 gap: 40px;
@@ -87,6 +116,7 @@
                 border-radius: 10px;
                 padding: 20px;
                 text-align: center;
+                min-width: 150px;
             }
             
             .character-card.player {
@@ -94,9 +124,19 @@
                 box-shadow: 0 0 20px rgba(0, 170, 255, 0.4);
             }
             
+            .character-card.npc {
+                border-color: #ff9900;
+                box-shadow: 0 0 20px rgba(255, 153, 0, 0.4);
+            }
+            
             .character-card.enemy {
                 border-color: #ff4400;
                 box-shadow: 0 0 20px rgba(255, 68, 0, 0.4);
+            }
+            
+            .character-card.boss-card {
+                border-color: #8B0000;
+                box-shadow: 0 0 30px rgba(139, 0, 0, 0.6);
             }
             
             .character-card .icon {
@@ -107,6 +147,24 @@
             .character-card .name {
                 font-size: 1.2rem;
                 color: #ff9900;
+            }
+            
+            .character-card .name.boss-name {
+                color: #ff0000;
+            }
+            
+            /* Button Styles */
+            .btn-container {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+                margin-top: 20px;
+            }
+            
+            .btn-row {
+                display: flex;
+                gap: 20px;
+                justify-content: center;
             }
             
             .continue-btn {
@@ -120,12 +178,47 @@
                 cursor: pointer;
                 letter-spacing: 2px;
                 transition: all 0.3s ease;
-                margin-top: 20px;
             }
             
             .continue-btn:hover {
                 transform: translateY(-3px);
                 box-shadow: 0 8px 25px rgba(255, 153, 0, 0.6);
+            }
+            
+            .continue-btn.withdraw {
+                background: linear-gradient(135deg, #444 0%, #222 100%);
+                border-color: #666;
+                color: #ccc;
+            }
+            
+            .continue-btn.withdraw:hover {
+                box-shadow: 0 8px 25px rgba(100, 100, 100, 0.4);
+            }
+            
+            .continue-btn.danger {
+                background: linear-gradient(135deg, #ff0000 0%, #990000 100%);
+                border-color: #ff0000;
+                color: #fff;
+            }
+            
+            .continue-btn.danger:hover {
+                box-shadow: 0 8px 25px rgba(255, 0, 0, 0.6);
+            }
+            
+            .continue-btn.blood {
+                background: linear-gradient(135deg, #8B0000 0%, #4a0000 100%);
+                border-color: #8B0000;
+                color: #fff;
+                animation: bloodPulse 1.5s ease-in-out infinite;
+            }
+            
+            .continue-btn.blood:hover {
+                box-shadow: 0 8px 40px rgba(139, 0, 0, 0.8);
+            }
+            
+            @keyframes bloodPulse {
+                0%, 100% { box-shadow: 0 0 20px rgba(139, 0, 0, 0.5); }
+                50% { box-shadow: 0 0 40px rgba(139, 0, 0, 0.9); }
             }
             
             /* Fight Scene */
@@ -137,12 +230,6 @@
             
             #fight-container.active {
                 display: block;
-            }
-            
-            #game-frame {
-                width: 100%;
-                height: 100%;
-                border: none;
             }
             
             /* Chapter indicator */
@@ -157,29 +244,9 @@
                 color: #ff9900;
             }
             
-            /* VS Screen */
-            .vs-screen {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 50px;
-            }
-            
-            .vs-text {
-                font-size: 5rem;
+            .chapter-badge.danger {
+                border-color: #ff0000;
                 color: #ff0000;
-                text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
-                animation: pulse 0.5s ease-in-out infinite;
-            }
-            
-            @keyframes fadeIn {
-                from { opacity: 0; transform: translateY(20px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-            
-            @keyframes pulse {
-                0%, 100% { transform: scale(1); }
-                50% { transform: scale(1.1); }
             }
             
             /* Dialog box */
@@ -190,6 +257,15 @@
                 padding: 30px;
                 margin: 20px 0;
                 position: relative;
+                max-width: 700px;
+            }
+            
+            .dialog-box.enemy-dialog {
+                border-color: #ff0000;
+            }
+            
+            .dialog-box.boss-dialog {
+                border-color: #8B0000;
             }
             
             .dialog-speaker {
@@ -203,150 +279,407 @@
                 font-size: 0.9rem;
                 font-weight: bold;
             }
+            
+            .dialog-speaker.enemy-speaker {
+                background: #ff0000;
+                color: #fff;
+            }
+            
+            .dialog-speaker.boss-speaker {
+                background: #8B0000;
+                color: #fff;
+            }
+            
+            /* Result screens */
+            .result-screen {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.95);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                font-family: 'Arial Black', sans-serif;
+            }
+            
+            .result-title {
+                font-size: 5rem;
+                margin-bottom: 20px;
+                letter-spacing: 10px;
+            }
+            
+            .result-title.failed {
+                color: #ff0000;
+                text-shadow: 0 0 50px rgba(255, 0, 0, 0.8);
+            }
+            
+            .result-title.success {
+                color: #00ff00;
+                text-shadow: 0 0 50px rgba(0, 255, 0, 0.8);
+            }
+            
+            .result-subtitle {
+                font-size: 1.5rem;
+                color: #888;
+                margin-bottom: 40px;
+            }
+            
+            /* Coming Soon screen */
+            .coming-soon-screen {
+                position: fixed;
+                inset: 0;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+            }
+            
+            .coming-soon-title {
+                font-size: 4rem;
+                color: #ff9900;
+                text-shadow: 0 0 30px rgba(255, 153, 0, 0.6);
+                letter-spacing: 15px;
+                margin-bottom: 30px;
+                animation: comingSoonPulse 2s ease-in-out infinite;
+            }
+            
+            @keyframes comingSoonPulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.7; transform: scale(1.02); }
+            }
+            
+            .coming-soon-text {
+                font-size: 1.2rem;
+                color: #666;
+                margin-bottom: 50px;
+            }
+            
+            /* Animations */
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+            
+            .vs-text {
+                font-size: 5rem;
+                color: #ff0000;
+                text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+                animation: pulse 0.5s ease-in-out infinite;
+            }
         </style>
     </head>
     <body>
         <div id="story-container">
-            <!-- Scene 1: Prologue -->
-            <div class="story-scene active" id="scene-1">
-                <div class="chapter-badge">CHAPTER 1</div>
-                <h1 class="story-title">RISE OF THE CHAMPION</h1>
-                <div class="story-image">⚔️</div>
+
+            <!-- ==================== PROLOGUE ==================== -->
+            <div class="story-scene active" id="scene-prologue">
+                <div class="chapter-badge">PROLOGUE</div>
+                <h1 class="story-title">REBOOT</h1>
+                <div class="story-image">💻</div>
                 <p class="story-text">
-                    In a world where strength determines destiny, warriors from
-                    all corners
-                    gather to compete in the legendary <strong>Grand
-                        Tournament</strong>.
-                    Victory promises glory, wealth, and the title of
-                    <em>Ultimate Champion</em>.
+                    In a world where <strong>programming decides your
+                        future</strong>,
+                    only the strongest minds are allowed to move forward.
+                    <br><br>
+                    You are a student who dreams of joining
+                    <strong>Reboot</strong>,
+                    a place where coders are forged through pressure,
+                    discipline, and challenge.
+                    <br><br>
+                    After a long journey, you finally arrive…
+                    <br><br>
+                    <em>Late.</em>
                 </p>
-                <button class="continue-btn" onclick="nextScene()">BEGIN JOURNEY
-                    →</button>
+                <button class="continue-btn"
+                    onclick="goToScene('scene-malfis-intro')">ENTER →</button>
             </div>
 
-            <!-- Scene 2: Character Introduction -->
-            <div class="story-scene" id="scene-2">
-                <div class="chapter-badge">YOUR DESTINY</div>
-                <h1 class="story-title">THE CHOSEN WARRIOR</h1>
-                <div class="story-image" id="player-icon">🦸</div>
-                <p class="story-text" id="player-story">
-                    You are <strong id="player-name-display">Thunder
-                        Warrior</strong>,
-                    a fierce fighter trained in the ancient arts of combat.
-                    Years of dedication have prepared you for this moment.
-                    The tournament awaits, and only the strongest will survive.
-                </p>
-                <button class="continue-btn" onclick="nextScene()">ACCEPT YOUR
-                    FATE →</button>
-            </div>
-
-            <!-- Scene 3: First Enemy Introduction -->
-            <div class="story-scene" id="scene-3">
-                <div class="chapter-badge">FIRST CHALLENGE</div>
-                <h1 class="story-title">THE SHADOW GUARDIAN</h1>
-                <div class="character-intro">
-                    <div class="character-card player">
-                        <div class="icon" id="player-icon-small">🦸</div>
-                        <div class="name" id="player-name-card">You</div>
-                    </div>
-                    <div class="character-card enemy">
-                        <div class="icon">👹</div>
-                        <div class="name">Shadow Guardian</div>
-                    </div>
+            <!-- ==================== MALFIS INTRODUCTION ==================== -->
+            <div class="story-scene" id="scene-malfis-intro">
+                <div class="chapter-badge">THE GATEKEEPER</div>
+                <h1 class="story-title">MALFIS</h1>
+                <div class="character-card npc" style="margin-bottom: 20px;">
+                    <div class="icon">🗿</div>
+                    <div class="name">MALFIS</div>
                 </div>
                 <div class="dialog-box">
-                    <span class="dialog-speaker">SHADOW GUARDIAN</span>
-                    <p class="story-text" style="margin: 0;">
-                        "So, another hopeful arrives... Many have tried to pass
-                        through these gates.
-                        All have failed. Prepare yourself, young warrior.
-                        This is where your journey ends!"
+                    <span class="dialog-speaker">MALFIS</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "So… you are the new student."
+                        <br><br>
+                        <em>"You are late for the selection pool."</em>
                     </p>
                 </div>
-                <button class="continue-btn" onclick="startFight(1)">⚔️ FIGHT!
-                    ⚔️</button>
-            </div>
-
-            <!-- Scene 4: After First Fight Victory -->
-            <div class="story-scene" id="scene-4">
-                <div class="chapter-badge">VICTORY</div>
-                <h1 class="story-title">THE PATH OPENS</h1>
-                <div class="story-image">🏆</div>
-                <p class="story-text">
-                    The Shadow Guardian falls to his knees, defeated.
-                    <br><br>
-                    "Impressive... You are stronger than I thought. Go, warrior.
-                    But beware... the true challenge awaits you in the
-                    <strong>Dark Arena</strong>."
-                    <br><br>
-                    With renewed determination, you advance deeper into the
-                    tournament grounds.
-                </p>
-                <button class="continue-btn" onclick="nextScene()">CONTINUE
+                <button class="continue-btn"
+                    onclick="goToScene('scene-malfis-choice')">CONTINUE
                     →</button>
             </div>
 
-            <!-- Scene 5: Final Boss Introduction -->
-            <div class="story-scene" id="scene-5">
-                <div class="chapter-badge">FINAL CHAPTER</div>
-                <h1 class="story-title">THE PIXEL SHOGUN</h1>
-                <div class="character-intro">
-                    <div class="character-card player">
-                        <div class="icon" id="player-icon-final">🦸</div>
-                        <div class="name" id="player-name-final">You</div>
-                    </div>
-                    <div class="character-card enemy"
-                        style="border-color: #990000; box-shadow: 0 0 30px rgba(150, 0, 0, 0.6);">
-                        <div class="icon">⚔️</div>
-                        <div class="name" style="color: #ff0000;">PIXEL
-                            SHOGUN</div>
+            <!-- ==================== MALFIS GIVES CHOICE ==================== -->
+            <div class="story-scene" id="scene-malfis-choice">
+                <div class="chapter-badge">YOUR FATE</div>
+                <h1 class="story-title">THE CHOICE</h1>
+                <div class="dialog-box">
+                    <span class="dialog-speaker">MALFIS</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "You have two choices."
+                        <br><br>
+                        "Either you <strong>wait and study for four long
+                            months</strong>…"
+                        <br><br>
+                        "Or you face <strong>three brutal challenges</strong>
+                        and defeat
+                        <strong>three powerful fighters</strong> to prove your
+                        worth
+                        and enter without the admission test."
+                    </p>
+                </div>
+                <div class="btn-container">
+                    <div class="btn-row">
+                        <button class="continue-btn withdraw"
+                            onclick="withdrawStory()">WITHDRAW</button>
+                        <button class="continue-btn danger"
+                            onclick="goToScene('scene-malfis-warning')">ACCEPT
+                            THE CHALLENGE</button>
                     </div>
                 </div>
-                <div class="dialog-box" style="border-color: #990000;">
-                    <span class="dialog-speaker"
-                        style="background: #990000; color: #fff;">PIXEL
-                        SHOGUN</span>
-                    <p class="story-text" style="margin: 0;">
-                        "So you have defeated my guardian... Impressive, but
-                        meaningless.
-                        I am the Pixel Shogun, master of the ancient blade arts!
+            </div>
+
+            <!-- ==================== MALFIS WARNING ==================== -->
+            <div class="story-scene" id="scene-malfis-warning">
+                <div class="chapter-badge">PATH OF CHALLENGE</div>
+                <h1 class="story-title">NO TURNING BACK</h1>
+                <div class="dialog-box">
+                    <span class="dialog-speaker">MALFIS</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "You have chosen the path of challenge."
                         <br><br>
-                        My ancestors forged this fighting style through
-                        countless battles.
-                        You face not just me, but a thousand years of warrior
-                        tradition!"
+                        <em>"What awaits you will not be easy."</em>
+                        <br><br>
+                        "I wish you luck…"
+                        <br><br>
+                        <strong>"You will need it."</strong>
                     </p>
                 </div>
                 <button class="continue-btn"
-                    style="background: linear-gradient(135deg, #ff0000 0%, #990000 100%); border-color: #ff0000;"
-                    onclick="startFight(2)">⚔️ FINAL BATTLE ⚔️</button>
+                    onclick="goToScene('scene-jifa-training')">CONTINUE
+                    →</button>
             </div>
 
-            <!-- Scene 6: Victory Ending -->
-            <div class="story-scene" id="scene-6">
-                <div class="chapter-badge">EPILOGUE</div>
-                <h1 class="story-title" style="color: #00ff00;">CHAMPION!</h1>
-                <div class="story-image"
-                    style="border-color: #00ff00; box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);">👑</div>
-                <p class="story-text">
-                    The Dark Champion lies defeated. The crowd erupts in
-                    thunderous applause.
-                    <br><br>
-                    You have done it. Against all odds, you have risen to become
-                    the
-                    <strong style="color: #ffcc00;">ULTIMATE CHAMPION</strong>!
-                    <br><br>
-                    Your legend will be told for generations. Warriors will
-                    speak your name
-                    with reverence. This is not the end of your journey... it is
-                    only the beginning.
-                </p>
-                <p id="final-score"
-                    style="font-size: 1.5rem; color: #ff9900; margin-top: 20px;"></p>
+            <!-- ==================== JIFA TRAINING ==================== -->
+            <div class="story-scene" id="scene-jifa-training">
+                <div class="chapter-badge">PREPARATION</div>
+                <h1 class="story-title">JIFA</h1>
+                <div class="character-card npc" style="margin-bottom: 20px;">
+                    <div class="icon">🥋</div>
+                    <div class="name">JIFA</div>
+                </div>
+                <div class="dialog-box">
+                    <span class="dialog-speaker">JIFA</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "I am Jifa. I will teach you the basics of combat."
+                        <br><br>
+                        <strong>CONTROLS:</strong>
+                        <br>
+                        • <strong>A / D</strong> — Move Left / Right
+                        <br>
+                        • <strong>W</strong> — Jump
+                        <br>
+                        • <strong>SPACE</strong> — Attack
+                        <br>
+                        • <strong>S</strong> — Block
+                        <br><br>
+                        "Remember these well. Your life depends on them."
+                    </p>
+                </div>
                 <button class="continue-btn"
-                    onclick="window.location.href='home.html'">🏠 RETURN TO
-                    MENU</button>
+                    onclick="goToScene('scene-jifa-send')">I UNDERSTAND
+                    →</button>
             </div>
+
+            <!-- ==================== JIFA SENDS PLAYER ==================== -->
+            <div class="story-scene" id="scene-jifa-send">
+                <div class="chapter-badge">FIRST CHALLENGE</div>
+                <h1 class="story-title">THE TRIAL BEGINS</h1>
+                <div class="dialog-box">
+                    <span class="dialog-speaker">JIFA</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "Prepare yourself."
+                        <br><br>
+                        <strong>"Go to the first challenge."</strong>
+                    </p>
+                </div>
+                <button class="continue-btn danger"
+                    onclick="goToScene('scene-hitler-bot-intro')">PROCEED
+                    →</button>
+            </div>
+
+            <!-- ==================== STAGE 1: HITLER BOT INTRODUCTION ==================== -->
+            <div class="story-scene" id="scene-hitler-bot-intro">
+                <div class="chapter-badge danger">STAGE 1</div>
+                <h1 class="story-title danger">HITLER BOT</h1>
+                <div class="story-image boss">🤖</div>
+                <p class="story-text">
+                    The first arena opens.
+                    <br><br>
+                    A mechanical warrior steps forward.
+                    <br><br>
+                    <em>A deadly enforcer sent by the Supreme Authority.</em>
+                </p>
+                <button class="continue-btn danger"
+                    onclick="goToScene('scene-hitler-bot-dialogue')">FACE YOUR
+                    ENEMY →</button>
+            </div>
+
+            <!-- ==================== HITLER BOT DIALOGUE ==================== -->
+            <div class="story-scene" id="scene-hitler-bot-dialogue">
+                <div class="chapter-badge danger">STAGE 1</div>
+                <h1 class="story-title danger">HITLER BOT</h1>
+                <div class="dialog-box enemy-dialog">
+                    <span class="dialog-speaker enemy-speaker">HITLER BOT</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "You will regret this choice."
+                        <br><br>
+                        "You will die like all the others who chose this path."
+                        <br><br>
+                        <em>"Your programming life will end here, just like theirs."</em>
+                    </p>
+                </div>
+                <button class="continue-btn danger"
+                    onclick="goToScene('scene-hitler-bot-taunt')">...</button>
+            </div>
+
+            <!-- ==================== HITLER BOT TAUNT ==================== -->
+            <div class="story-scene" id="scene-hitler-bot-taunt">
+                <div class="chapter-badge danger">STAGE 1</div>
+                <h1 class="story-title danger">HITLER BOT</h1>
+                <div class="dialog-box enemy-dialog">
+                    <span class="dialog-speaker enemy-speaker">HITLER BOT</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        *mechanical laughter*
+                        <br><br>
+                        "Wouldn't it be better to <strong>retreat</strong> and
+                        return
+                        to the safety of the selection pool?"
+                    </p>
+                </div>
+                <div class="btn-container">
+                    <div class="btn-row">
+                        <button class="continue-btn withdraw"
+                            onclick="retreatToMenu()">RETREAT</button>
+                        <button class="continue-btn danger"
+                            onclick="startFight(1)">REFUSE TO RETREAT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== HITLER BOT VICTORY ==================== -->
+            <div class="story-scene" id="scene-hitler-bot-victory">
+                <div class="chapter-badge"
+                    style="border-color: #00ff00; color: #00ff00;">VICTORY</div>
+                <h1 class="story-title success">CONGRATULATIONS</h1>
+                <div class="story-image" style="border-color: #00ff00;">🏆</div>
+                <p class="story-text">
+                    <em>Proceeding to the next stage…</em>
+                </p>
+                <button class="continue-btn"
+                    onclick="goToScene('scene-hitler-bot-death')">CONTINUE
+                    →</button>
+            </div>
+
+            <!-- ==================== HITLER BOT DEATH DIALOGUE ==================== -->
+            <div class="story-scene" id="scene-hitler-bot-death">
+                <div class="chapter-badge danger">STAGE 1 COMPLETE</div>
+                <h1 class="story-title danger">FINAL WORDS</h1>
+                <div class="dialog-box enemy-dialog">
+                    <span class="dialog-speaker enemy-speaker">HITLER BOT</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "I… ah…"
+                        <br><br>
+                        "I warn you… b-be careful of the—"
+                        <br><br>
+                        <em>*system shutdown*</em>
+                    </p>
+                </div>
+                <p class="story-text" style="color: #666; font-size: 1rem;">
+                    His system shuts down forever.
+                </p>
+                <button class="continue-btn"
+                    onclick="goToScene('scene-yaman-intro')">PROCEED TO STAGE 2
+                    →</button>
+            </div>
+
+            <!-- ==================== STAGE 2: YAMAN INTRODUCTION ==================== -->
+            <div class="story-scene" id="scene-yaman-intro">
+                <div class="chapter-badge danger">STAGE 2</div>
+                <h1 class="story-title blood">YAMAN</h1>
+                <div class="story-image boss"
+                    style="border-color: #8B0000;">👹</div>
+                <p class="story-text">
+                    The second arena opens.
+                    <br><br>
+                    A massive figure blocks your path.
+                    <br><br>
+                    <em>There is no escape.</em>
+                </p>
+                <button class="continue-btn blood"
+                    onclick="goToScene('scene-yaman-dialogue')">FACE YOUR
+                    DESTINY →</button>
+            </div>
+
+            <!-- ==================== YAMAN DIALOGUE ==================== -->
+            <div class="story-scene" id="scene-yaman-dialogue">
+                <div class="chapter-badge danger">STAGE 2</div>
+                <h1 class="story-title blood">YAMAN</h1>
+                <div class="dialog-box boss-dialog">
+                    <span class="dialog-speaker boss-speaker">YAMAN</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "Impressive."
+                        <br><br>
+                        "I did not expect Hitler Bot to fall so easily."
+                    </p>
+                </div>
+                <button class="continue-btn blood"
+                    onclick="goToScene('scene-yaman-threat')">...</button>
+            </div>
+
+            <!-- ==================== YAMAN THREAT ==================== -->
+            <div class="story-scene" id="scene-yaman-threat">
+                <div class="chapter-badge danger">STAGE 2</div>
+                <h1 class="story-title blood">NO ESCAPE</h1>
+                <div class="dialog-box boss-dialog">
+                    <span class="dialog-speaker boss-speaker">YAMAN</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        *clenches fists*
+                        <br><br>
+                        "But now there is <strong>no turning back</strong>."
+                        <br><br>
+                        <em>"Your programming life will end here…"</em>
+                        <br><br>
+                        <strong>"With my deepest regret."</strong>
+                    </p>
+                </div>
+                <div class="btn-container">
+                    <button class="continue-btn blood" onclick="startFight(2)"
+                        style="padding: 20px 80px; font-size: 1.5rem;">
+                        ⚔️ CONTINUE ⚔️
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== YAMAN VICTORY - COMING SOON ==================== -->
+            <div class="story-scene" id="scene-coming-soon">
+                <!-- This will be replaced by the coming soon screen -->
+            </div>
+
         </div>
 
         <!-- Fight Container (loads game) -->
@@ -362,7 +695,7 @@
             import { SpritePlayer } from "./js/entities/sprite-player.js";
             import { SpriteEnemy } from "./js/entities/sprite-enemy.js";
             
-            let currentScene = 1;
+            let currentScene = 'scene-prologue';
             let currentFight = 0;
             let totalScore = 0;
             let engine, input, player, enemy;
@@ -383,28 +716,32 @@
                 3: { type: 'samurai', useSprite: true },
             };
             
-            // Fight configurations
+            // Fight configurations - REBOOT Story Bosses
             const fights = [
                 null, // index 0 unused
                 {
-                    name: "Shadow Guardian",
+                    name: "Hitler Bot",
                     type: "enemy",
-                    strength: 50,
-                    speed: 45,
-                    defense: 40,
-                    difficulty: "easy",
-                    aggressiveness: 0.4,
-                    useSprite: false
+                    strength: 60,
+                    speed: 50,
+                    defense: 45,
+                    difficulty: "medium",
+                    aggressiveness: 0.5,
+                    useSprite: false,
+                    victoryScene: 'scene-hitler-bot-victory',
+                    defeatMessage: "I wish I had seen you in the selection pool… instead of watching your programming life die here."
                 },
                 {
-                    name: "Pixel Shogun",
+                    name: "Yaman",
                     type: "boss",
-                    strength: 85,
-                    speed: 75,
-                    defense: 70,
+                    strength: 90,
+                    speed: 70,
+                    defense: 80,
                     difficulty: "hard",
-                    aggressiveness: 0.7,
-                    useSprite: true
+                    aggressiveness: 0.75,
+                    useSprite: true,
+                    victoryScene: 'coming-soon',
+                    defeatMessage: "Your programming life has ended here… as I warned."
                 }
             ];
             
@@ -421,22 +758,26 @@
                 return null;
             }
             
-            // Initialize story with character info
-            const gameConfig = loadGameConfig();
-            if (gameConfig && gameConfig.character) {
-                const playerName = gameConfig.character.name || "Thunder Warrior";
-                document.getElementById("player-name-display").textContent = playerName;
-                document.getElementById("player-name-card").textContent = playerName;
-                document.getElementById("player-name-final").textContent = playerName;
-            }
-            
             // Scene navigation
-            window.nextScene = function() {
-                const current = document.getElementById(`scene-${currentScene}`);
-                if (current) current.classList.remove('active');
-                currentScene++;
-                const next = document.getElementById(`scene-${currentScene}`);
-                if (next) next.classList.add('active');
+            window.goToScene = function(sceneId) {
+                // Hide current scene
+                document.querySelectorAll('.story-scene').forEach(s => s.classList.remove('active'));
+                // Show new scene
+                const nextScene = document.getElementById(sceneId);
+                if (nextScene) {
+                    nextScene.classList.add('active');
+                    currentScene = sceneId;
+                }
+            };
+            
+            // Withdraw - return to home page
+            window.withdrawStory = function() {
+                window.location.href = 'home.html';
+            };
+            
+            // Retreat - return to main menu
+            window.retreatToMenu = function() {
+                window.location.href = 'home.html';
             };
             
             // Start a fight
@@ -561,7 +902,7 @@
                 enemy.attach(enemyEl);
                 
                 createHealthBars(fightConfig.name);
-                createFightHUD(fightNum);
+                createFightHUD(fightNum, fightConfig.name);
                 
                 engine = new Engine(update, render);
                 
@@ -678,19 +1019,19 @@
                 uiLayer.appendChild(enemyContainer);
             }
             
-            function createFightHUD(fightNum) {
+            function createFightHUD(fightNum, bossName) {
                 const hud = document.createElement("div");
                 Object.assign(hud.style, {
                     position: "absolute",
                     top: "10px",
                     left: "50%",
                     transform: "translateX(-50%)",
-                    color: "#ff9900",
+                    color: fightNum === 2 ? "#8B0000" : "#ff0000",
                     fontSize: "1.5rem",
                     fontFamily: "'Arial Black', sans-serif",
-                    textShadow: "0 0 10px rgba(255,153,0,0.8)",
+                    textShadow: fightNum === 2 ? "0 0 10px rgba(139,0,0,0.8)" : "0 0 10px rgba(255,0,0,0.8)",
                 });
-                hud.textContent = fightNum === 2 ? "FINAL BATTLE" : `FIGHT ${fightNum}`;
+                hud.textContent = `STAGE ${fightNum} — ${bossName.toUpperCase()}`;
                 uiLayer.appendChild(hud);
             }
             
@@ -699,7 +1040,7 @@
                 Object.assign(overlay.style, {
                     position: "fixed",
                     inset: "0",
-                    background: "rgba(0,0,0,0.9)",
+                    background: "rgba(0,0,0,0.95)",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
@@ -707,11 +1048,13 @@
                     zIndex: "9999",
                 });
                 
+                const stageColor = fightNum === 2 ? "#8B0000" : "#ff0000";
                 const vs = document.createElement("div");
                 vs.innerHTML = `
+                    <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">STAGE ${fightNum}</div>
                     <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${loadGameConfig()?.character?.name || 'PLAYER'}</div>
-                    <div style="font-size: 4rem; color: #ff0000; animation: pulse 0.5s infinite;">VS</div>
-                    <div style="font-size: 2rem; color: #ff4400; margin-top: 20px;">${enemyName.toUpperCase()}</div>
+                    <div style="font-size: 4rem; color: ${stageColor}; animation: pulse 0.5s infinite;" class="vs-text">VS</div>
+                    <div style="font-size: 2rem; color: ${stageColor}; margin-top: 20px;">${enemyName.toUpperCase()}</div>
                 `;
                 vs.style.textAlign = "center";
                 vs.style.fontFamily = "'Arial Black', sans-serif";
@@ -726,7 +1069,7 @@
                         overlay.remove();
                         callback();
                     }, 500);
-                }, 2000);
+                }, 2500);
             }
             
             function updateScale() {
@@ -783,48 +1126,65 @@
             }
             
             function showVictory() {
+                const fightConfig = fights[currentFight];
+                
                 setTimeout(() => {
-                    document.getElementById('fight-container').classList.remove('active');
-                    document.getElementById('story-container').style.display = 'flex';
-                    
-                    if (currentFight === 1) {
-                        // After first fight, go to scene 4
-                        currentScene = 4;
-                        document.querySelectorAll('.story-scene').forEach(s => s.classList.remove('active'));
-                        document.getElementById('scene-4').classList.add('active');
+                    if (fightConfig.victoryScene === 'coming-soon') {
+                        // Show Coming Soon screen for Stage 2 victory
+                        showComingSoon();
                     } else {
-                        // After final fight, go to ending
-                        currentScene = 6;
-                        document.querySelectorAll('.story-scene').forEach(s => s.classList.remove('active'));
-                        document.getElementById('scene-6').classList.add('active');
-                        document.getElementById('final-score').textContent = `FINAL SCORE: ${totalScore}`;
+                        // Return to story scenes
+                        document.getElementById('fight-container').classList.remove('active');
+                        document.getElementById('story-container').style.display = 'flex';
+                        goToScene(fightConfig.victoryScene);
                     }
                 }, 1500);
             }
             
-            function showDefeat() {
+            function showComingSoon() {
                 const overlay = document.createElement("div");
-                Object.assign(overlay.style, {
-                    position: "fixed",
-                    inset: "0",
-                    background: "rgba(0,0,0,0.9)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: "9999",
-                    fontFamily: "'Arial Black', sans-serif",
-                });
+                overlay.className = "coming-soon-screen";
                 
                 overlay.innerHTML = `
-                    <div style="font-size: 4rem; color: #ff0000; margin-bottom: 20px;">DEFEAT</div>
-                    <div style="color: #fff; margin-bottom: 30px;">Your journey ends here...</div>
-                    <button onclick="location.reload()" style="padding: 15px 40px; font-size: 1.2rem; cursor: pointer; background: #ff9900; border: none; border-radius: 8px; font-weight: bold;">TRY AGAIN</button>
-                    <button onclick="location.href='home.html'" style="padding: 15px 40px; font-size: 1.2rem; cursor: pointer; background: #333; color: #fff; border: 2px solid #ff9900; border-radius: 8px; margin-top: 15px;">MAIN MENU</button>
+                    <h1 class="coming-soon-title">COMING SOON</h1>
+                    <p class="coming-soon-text">The story continues...</p>
+                    <p style="color: #444; font-size: 0.9rem; margin-bottom: 40px;">Stage 3 and the final chapter are under development.</p>
+                    <button class="continue-btn" onclick="window.location.href='home.html'" style="margin-top: 20px;">
+                        🏠 RETURN TO MENU
+                    </button>
                 `;
                 
                 document.body.appendChild(overlay);
             }
+            
+            function showDefeat() {
+                const fightConfig = fights[currentFight];
+                
+                const overlay = document.createElement("div");
+                overlay.className = "result-screen";
+                
+                overlay.innerHTML = `
+                    <div class="result-title failed">FAILED</div>
+                    <div class="result-subtitle">Your programming life has ended.</div>
+                    <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
+                        <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
+                        <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
+                            "${fightConfig.defeatMessage}"
+                        </p>
+                    </div>
+                    <button class="continue-btn danger" onclick="location.reload()" style="margin-bottom: 15px;">
+                        TRY AGAIN
+                    </button>
+                    <button class="continue-btn withdraw" onclick="location.href='home.html'">
+                        MAIN MENU
+                    </button>
+                `;
+                
+                document.body.appendChild(overlay);
+            }
+            
+            // Make goToScene globally available
+            window.goToScene = goToScene;
         </script>
     </body>
 </html>
