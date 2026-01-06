@@ -40,7 +40,7 @@ const BASE_HEIGHT = 540;
 const CHARACTER_TYPES = {
   1: {
     type: "warrior",
-    name: "Thunder Warrior",
+    name: "melvis",
     color: "#00aaff",
     useSprite: false,
   },
