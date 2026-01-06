@@ -636,3 +636,24 @@ body {
   color: #ff9900;
   font-weight: bold;
 }
+
+/* Red Aura Effect for Enemy */
+.fighter.enemy {
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) 
+          drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) 
+          drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
+  animation: enemy-red-aura 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes enemy-red-aura {
+  0% {
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) 
+            drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) 
+            drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
+  }
+  100% {
+    filter: drop-shadow(0 0 12px rgba(255, 0, 0, 1)) 
+            drop-shadow(0 0 20px rgba(255, 0, 0, 0.8)) 
+            drop-shadow(0 0 35px rgba(255, 0, 0, 0.5));
+  }
+}
