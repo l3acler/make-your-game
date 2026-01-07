@@ -51,6 +51,13 @@ export class SpriteEnemy extends SpriteFighter {
         this.strength = Math.floor(this.strength * 1.2);
         this.defense = Math.floor(this.defense * 1.2);
         break;
+      case "expert":
+        this.aggressiveness = 0.85;
+        this.reactionTime = 0.1;
+        this.decisionInterval = 0.15;
+        this.strength = Math.floor(this.strength * 1.3);
+        this.defense = Math.floor(this.defense * 1.3);
+        break;
       case "boss":
         this.aggressiveness = 0.85;
         this.reactionTime = 0.1;

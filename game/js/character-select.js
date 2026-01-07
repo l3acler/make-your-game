@@ -236,6 +236,9 @@ class CharacterSelect {
         window.location.href = "index.html";
       } else if (this.selectedMode === "story") {
         window.location.href = "story.html";
+      } else if (this.selectedMode === "tower") {
+        // Tower mode - climb the tower!
+        window.location.href = "tower.html";
       } else if (this.selectedMode === "training") {
         // Training mode - go to game with easy settings
         gameConfig.difficulty = "easy";
