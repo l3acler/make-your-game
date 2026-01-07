@@ -12,7 +12,7 @@ import { addFighterStyles } from "./ui/fighter-styles.js";
 // ==================== TOWER CONFIGURATION ====================
 
 // Available character IDs for tower enemies (all playable characters with sprites)
-const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei
+const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9, 10]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei, Graffiti Artist
 
 // Enemy name prefixes for variety
 const ENEMY_TITLES = [
@@ -486,6 +486,7 @@ class TowerModeController {
 
     // Create player
     if (playerCharType.useSprite) {
+      const playerScale = playerCharType.customScale || 2.5;
       this.player = new SpritePlayer({
         name: config?.character?.name || playerCharType.name || "Player",
         x: 150,
@@ -494,7 +495,7 @@ class TowerModeController {
         speed: parseInt(config?.character?.speed) || 80,
         defense: parseInt(config?.character?.defense) || 65,
         facing: 1,
-        scale: 2.5,
+        scale: playerScale,
         spriteConfig: playerCharType.spriteConfig,
       });
     } else {
@@ -512,6 +513,7 @@ class TowerModeController {
 
     // Create enemy with scaled stats
     if (charType && charType.useSprite) {
+      const enemyScale = charType.customScale || 2.5;
       this.enemy = new SpriteEnemy({
         name: enemyConfig.name,
         x: 650,
@@ -522,7 +524,7 @@ class TowerModeController {
         facing: -1,
         difficulty: enemyConfig.difficulty,
         aggressiveness: enemyConfig.aggressiveness,
-        scale: 2.5,
+        scale: enemyScale,
         spriteConfig: charType.spriteConfig,
       });
     } else {

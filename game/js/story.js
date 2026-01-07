@@ -165,6 +165,7 @@ function initFight(fightNum) {
 
   // Create player - sprite or CSS based
   if (charType.useSprite) {
+    const playerScale = charType.customScale || 2.5;
     player = new SpritePlayer({
       name: config?.character?.name || charType.name || "Player",
       x: 150,
@@ -173,7 +174,7 @@ function initFight(fightNum) {
       speed: parseInt(config?.character?.speed) || 80,
       defense: parseInt(config?.character?.defense) || 65,
       facing: 1,
-      scale: 2.5,
+      scale: playerScale,
       spriteConfig: charType.spriteConfig,
     });
   } else {

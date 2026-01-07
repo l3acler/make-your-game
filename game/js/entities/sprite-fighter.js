@@ -673,8 +673,19 @@ export class SpriteFighter {
       const frameX = this.currentFrame * this.spriteWidth;
       this.spriteEl.style.backgroundImage = `url('${anim.src}')`;
       this.spriteEl.style.backgroundPosition = `-${frameX * this.scale}px 0`;
+
+      // For blocking with 1 frame using idle sprite, use idle's full sheet size
+      // This fixes characters that don't have a dedicated shield animation
+      let sheetFrames = anim.frames;
+      if (animKey === "blocking" && anim.frames === 1 && this.animations.idle) {
+        // Check if blocking uses the same sprite as idle
+        if (anim.src === this.animations.idle.src) {
+          sheetFrames = this.animations.idle.frames;
+        }
+      }
+
       this.spriteEl.style.backgroundSize = `${
-        anim.frames * this.spriteWidth * this.scale
+        sheetFrames * this.spriteWidth * this.scale
       }px ${this.height}px`;
     }
 

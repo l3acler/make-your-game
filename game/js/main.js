@@ -126,6 +126,10 @@ function init() {
 
   // Create player - use sprite-based or CSS-based depending on character
   if (charInfo.useSprite) {
+    // Use customScale if defined, otherwise calculate based on sprite size
+    const playerScale =
+      charInfo.customScale ||
+      (charInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);
     player = new SpritePlayer({
       name: gameConfig?.character?.name || charInfo.name,
       x: 150,
@@ -134,7 +138,7 @@ function init() {
       speed: parseInt(gameConfig?.character?.speed) || 80,
       defense: parseInt(gameConfig?.character?.defense) || 65,
       facing: 1,
-      scale: charInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5,
+      scale: playerScale,
       spriteConfig: charInfo.spriteConfig,
     });
   } else {
@@ -152,7 +156,7 @@ function init() {
   }
 
   // Create enemy - randomly pick a sprite-based enemy from available characters
-  const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9]; // Characters with sprites (including Gotoku, Onre, Yurei)
+  const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
   const randomEnemyId =
     spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
   const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
@@ -161,6 +165,10 @@ function init() {
   const useSpriteEnemy = Math.random() < 0.7;
 
   if (useSpriteEnemy && enemyCharInfo?.useSprite) {
+    // Use customScale if defined, otherwise calculate based on sprite size
+    const enemyScale =
+      enemyCharInfo.customScale ||
+      (enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);
     enemy = new SpriteEnemy({
       name: enemyCharInfo.name + " (Enemy)",
       x: 650,
@@ -170,7 +178,7 @@ function init() {
       defense: 60,
       facing: -1,
       difficulty: difficulty,
-      scale: enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5,
+      scale: enemyScale,
       spriteConfig: enemyCharInfo.spriteConfig,
     });
   } else {

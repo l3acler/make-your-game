@@ -636,6 +636,50 @@ body {
   100% { background-position: -768px 0; }
 }
 
+/* Graffiti Artist character */
+.character-placeholder.graffiti-artist {
+  background: linear-gradient(135deg, #ff00aa 0%, #aa0066 100%);
+}
+
+.sprite-idle-graffiti {
+  width: 256px;
+  height: 256px;
+  background-image: url('../assets/Graffiti_Artist_3/Idle.png');
+  background-repeat: no-repeat;
+  background-size: 1792px 256px;
+  image-rendering: pixelated;
+  transform: scale(0.35);
+  transform-origin: center center;
+  animation: sprite-idle-graffiti 0.7s steps(7) infinite;
+}
+
+@keyframes sprite-idle-graffiti {
+  0% { background-position: 0 0; }
+  100% { background-position: -1792px 0; }
+}
+
+.character-slot:hover .sprite-idle-graffiti {
+  background-image: url('../assets/Graffiti_Artist_3/Walk.png');
+  background-size: 2560px 256px;
+  animation: sprite-run-graffiti 0.6s steps(10) infinite;
+}
+
+@keyframes sprite-run-graffiti {
+  0% { background-position: 0 0; }
+  100% { background-position: -2560px 0; }
+}
+
+.character-slot.selected .sprite-idle-graffiti {
+  background-image: url('../assets/Graffiti_Artist_3/Attack_1.png');
+  background-size: 1536px 256px;
+  animation: sprite-attack-graffiti 0.42s steps(6) infinite;
+}
+
+@keyframes sprite-attack-graffiti {
+  0% { background-position: 0 0; }
+  100% { background-position: -1536px 0; }
+}
+
 /* Controls help */
 .controls-help {
   position: fixed;
