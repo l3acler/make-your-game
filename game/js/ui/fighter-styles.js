@@ -29,7 +29,7 @@ export function addFighterStyles() {
     }
     
     .fighter-body.enemy {
-      background: linear-gradient(180deg, #ff4400 0%, #aa2200 50%, #661100 100%);
+      background: linear-gradient(180deg, hsl(355, 79%, 48%) 0%, hsl(355, 79%, 35%) 50%, hsl(355, 79%, 22%) 100%);
       border-radius: 10px 10px 5px 5px;
     }
     
@@ -63,6 +63,20 @@ export function addFighterStyles() {
       height: 90%;
       background: url('assets/characters/hitler-bot-head.png') no-repeat center center;
       background-size: cover;
+      border-radius: 0;
+    }
+    
+    /* Hitler Bot body - nazia symbol in middle */
+    .fighter-body.enemy::after {
+      content: '';
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 40%;
+      background: url('assets/characters/nazia.png') no-repeat center center;
+      background-size: contain;
       border-radius: 0;
     }
     
