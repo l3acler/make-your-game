@@ -1,0 +1,370 @@
+/* Story Mode Styles */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+    color: #fff;
+    font-family: 'Arial Black', 'Impact', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+#story-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Story Scene Styles */
+.story-scene {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    max-width: 900px;
+    animation: fadeIn 1s ease-out;
+}
+
+.story-scene.active {
+    display: flex;
+}
+
+.story-title {
+    font-size: 3rem;
+    color: #ff9900;
+    text-shadow: 0 0 30px rgba(255, 153, 0, 0.8);
+    margin-bottom: 30px;
+    letter-spacing: 5px;
+}
+
+.story-title.danger {
+    color: #ff0000;
+    text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+.story-title.success {
+    color: #00ff00;
+    text-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+}
+
+.story-title.blood {
+    color: #8B0000;
+    text-shadow: 0 0 30px rgba(139, 0, 0, 0.8);
+}
+
+.story-text {
+    font-size: 1.3rem;
+    line-height: 1.8;
+    color: #ccc;
+    margin-bottom: 30px;
+    font-family: Georgia, serif;
+    font-weight: normal;
+}
+
+.story-text strong {
+    color: #ff9900;
+}
+
+.story-text em {
+    color: #ff6666;
+    font-style: normal;
+}
+
+.story-image {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, #2a2a2a 0%, #0a0a0a 100%);
+    border: 3px solid #ff9900;
+    border-radius: 10px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+}
+
+.story-image.boss {
+    border-color: #ff0000;
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+}
+
+.character-intro {
+    display: flex;
+    gap: 40px;
+    margin: 30px 0;
+}
+
+.character-card {
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid #444;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    min-width: 150px;
+}
+
+.character-card.player {
+    border-color: #00aaff;
+    box-shadow: 0 0 20px rgba(0, 170, 255, 0.4);
+}
+
+.character-card.npc {
+    border-color: #ff9900;
+    box-shadow: 0 0 20px rgba(255, 153, 0, 0.4);
+}
+
+.character-card.enemy {
+    border-color: #ff4400;
+    box-shadow: 0 0 20px rgba(255, 68, 0, 0.4);
+}
+
+.character-card.boss-card {
+    border-color: #8B0000;
+    box-shadow: 0 0 30px rgba(139, 0, 0, 0.6);
+}
+
+.character-card .icon {
+    font-size: 4rem;
+    margin-bottom: 10px;
+}
+
+.character-card .name {
+    font-size: 1.2rem;
+    color: #ff9900;
+}
+
+.character-card .name.boss-name {
+    color: #ff0000;
+}
+
+/* Button Styles */
+.btn-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.btn-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+}
+
+.continue-btn {
+    padding: 15px 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);
+    color: #000;
+    border: 3px solid #ffcc00;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+}
+
+.continue-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 153, 0, 0.6);
+}
+
+.continue-btn.withdraw {
+    background: linear-gradient(135deg, #444 0%, #222 100%);
+    border-color: #666;
+    color: #ccc;
+}
+
+.continue-btn.withdraw:hover {
+    box-shadow: 0 8px 25px rgba(100, 100, 100, 0.4);
+}
+
+.continue-btn.danger {
+    background: linear-gradient(135deg, #ff0000 0%, #990000 100%);
+    border-color: #ff0000;
+    color: #fff;
+}
+
+.continue-btn.danger:hover {
+    box-shadow: 0 8px 25px rgba(255, 0, 0, 0.6);
+}
+
+.continue-btn.blood {
+    background: linear-gradient(135deg, #8B0000 0%, #4a0000 100%);
+    border-color: #8B0000;
+    color: #fff;
+    animation: bloodPulse 1.5s ease-in-out infinite;
+}
+
+.continue-btn.blood:hover {
+    box-shadow: 0 8px 40px rgba(139, 0, 0, 0.8);
+}
+
+@keyframes bloodPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(139, 0, 0, 0.5); }
+    50% { box-shadow: 0 0 40px rgba(139, 0, 0, 0.9); }
+}
+
+/* Fight Scene */
+#fight-container {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+}
+
+#fight-container.active {
+    display: block;
+}
+
+/* Chapter indicator */
+.chapter-badge {
+    background: linear-gradient(135deg, #333 0%, #111 100%);
+    border: 2px solid #ff9900;
+    padding: 10px 30px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    color: #ff9900;
+}
+
+.chapter-badge.danger {
+    border-color: #ff0000;
+    color: #ff0000;
+}
+
+/* Dialog box */
+.dialog-box {
+    background: rgba(0, 0, 0, 0.9);
+    border: 3px solid #ff9900;
+    border-radius: 10px;
+    padding: 30px;
+    margin: 20px 0;
+    position: relative;
+    max-width: 700px;
+}
+
+.dialog-box.enemy-dialog {
+    border-color: #ff0000;
+}
+
+.dialog-box.boss-dialog {
+    border-color: #8B0000;
+}
+
+.dialog-speaker {
+    position: absolute;
+    top: -15px;
+    left: 20px;
+    background: #ff9900;
+    color: #000;
+    padding: 5px 15px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.dialog-speaker.enemy-speaker {
+    background: #ff0000;
+    color: #fff;
+}
+
+.dialog-speaker.boss-speaker {
+    background: #8B0000;
+    color: #fff;
+}
+
+/* Result screens */
+.result-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    font-family: 'Arial Black', sans-serif;
+}
+
+.result-title {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    letter-spacing: 10px;
+}
+
+.result-title.failed {
+    color: #ff0000;
+    text-shadow: 0 0 50px rgba(255, 0, 0, 0.8);
+}
+
+.result-title.success {
+    color: #00ff00;
+    text-shadow: 0 0 50px rgba(0, 255, 0, 0.8);
+}
+
+.result-subtitle {
+    font-size: 1.5rem;
+    color: #888;
+    margin-bottom: 40px;
+}
+
+/* Coming Soon screen */
+.coming-soon-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.coming-soon-title {
+    font-size: 4rem;
+    color: #ff9900;
+    text-shadow: 0 0 30px rgba(255, 153, 0, 0.6);
+    letter-spacing: 15px;
+    margin-bottom: 30px;
+    animation: comingSoonPulse 2s ease-in-out infinite;
+}
+
+@keyframes comingSoonPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.02); }
+}
+
+.coming-soon-text {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 50px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.vs-text {
+    font-size: 5rem;
+    color: #ff0000;
+    text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+    animation: pulse 0.5s ease-in-out infinite;
+}
