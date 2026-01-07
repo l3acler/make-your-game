@@ -631,7 +631,7 @@ export class Fighter {
   reset(x) {
     this.health = 100;
     this.position.x = x || this.position.x;
-    this.position.y = 300;
+    this.position.y = 400; // Will snap to ground on next update
     this.velocity = { x: 0, y: 0 };
     this.isAttacking = false;
     this.isBlocking = false;

@@ -52,6 +52,20 @@ export function addFighterStyles() {
       border-radius: 50%;
     }
     
+    /* Hitler Bot head - use actual character head image */
+    .fighter-body.enemy::before {
+      content: '';
+      position: absolute;
+      top: -80%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      height: 90%;
+      background: url('assets/characters/hitler-bot-head.png') no-repeat center center;
+      background-size: cover;
+      border-radius: 0;
+    }
+    
     .fighter-body::after {
       content: '';
       position: absolute;

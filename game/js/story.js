@@ -15,6 +15,12 @@ let totalScore = 0;
 let engine, input, player, enemy;
 let gameState = "idle"; // idle, playing, paused, ended
 
+// Round system
+let currentRound = 1;
+let maxRounds = 3;
+let playerWins = 0;
+let enemyWins = 0;
+
 // Hit registration to prevent multi-hit
 let hitRegistered = { player: false, enemy: false };
 
@@ -99,6 +105,9 @@ function retreatToMenu() {
 // Start a fight
 function startFight(fightNum) {
   currentFight = fightNum;
+  currentRound = 1;
+  playerWins = 0;
+  enemyWins = 0;
   document.getElementById("story-container").style.display = "none";
   document.getElementById("fight-container").classList.add("active");
   initFight(fightNum);
@@ -136,7 +145,9 @@ function initFight(fightNum) {
   });
 
   bgLayer.style.backgroundImage = "url('assets/backgroond.png')";
-  bgLayer.style.backgroundSize = "cover";
+  bgLayer.style.backgroundSize = "100% 100%";
+  bgLayer.style.backgroundPosition = "center";
+  bgLayer.style.backgroundRepeat = "no-repeat";
 
   root.appendChild(bgLayer);
   root.appendChild(entitiesLayer);
@@ -157,7 +168,7 @@ function initFight(fightNum) {
     player = new SpritePlayer({
       name: config?.character?.name || charType.name || "Player",
       x: 150,
-      y: 280,
+      y: 300,
       strength: parseInt(config?.character?.strength) || 75,
       speed: parseInt(config?.character?.speed) || 80,
       defense: parseInt(config?.character?.defense) || 65,
@@ -169,7 +180,7 @@ function initFight(fightNum) {
     player = new Player({
       name: config?.character?.name || charType.name || "Player",
       x: 150,
-      y: 300,
+      y: 400,
       characterType: charType.type,
       strength: parseInt(config?.character?.strength) || 70,
       speed: parseInt(config?.character?.speed) || 70,
@@ -183,7 +194,7 @@ function initFight(fightNum) {
     enemy = new SpriteEnemy({
       name: fightConfig.name,
       x: 650,
-      y: 280,
+      y: 300,
       strength: fightConfig.strength,
       speed: fightConfig.speed,
       defense: fightConfig.defense,
@@ -195,7 +206,7 @@ function initFight(fightNum) {
     enemy = new Enemy({
       name: fightConfig.name,
       x: 680,
-      y: 300,
+      y: 400,
       characterType: fightConfig.type,
       strength: fightConfig.strength,
       speed: fightConfig.speed,
@@ -428,20 +439,28 @@ function createDefenseHUD() {
 
 function createFightHUD(fightNum, bossName) {
   const hud = document.createElement("div");
+  hud.id = "fight-hud";
   Object.assign(hud.style, {
     position: "absolute",
     top: "10px",
     left: "50%",
     transform: "translateX(-50%)",
     color: fightNum === 2 ? "#8B0000" : "#ff0000",
-    fontSize: "1.5rem",
+    fontSize: "1.2rem",
     fontFamily: "'Arial Black', sans-serif",
     textShadow:
       fightNum === 2
         ? "0 0 10px rgba(139,0,0,0.8)"
         : "0 0 10px rgba(255,0,0,0.8)",
+    textAlign: "center",
   });
-  hud.textContent = `STAGE ${fightNum} — ${bossName.toUpperCase()}`;
+  hud.innerHTML = `
+    <div>STAGE ${fightNum} — ${bossName.toUpperCase()}</div>
+    <div style="font-size: 0.9rem; margin-top: 5px; color: #ff9900;">ROUND ${currentRound}/${maxRounds}</div>
+    <div id="round-wins" style="font-size: 0.8rem; margin-top: 5px;">
+      <span style="color: #00aaff;">●</span> ${playerWins} - ${enemyWins} <span style="color: #ff4400;">●</span>
+    </div>
+  `;
   uiLayer.appendChild(hud);
 }
 
@@ -584,12 +603,105 @@ function update(dt) {
   if (player.health <= 0) {
     gameState = "ended";
     engine.pause();
-    showDefeat();
+    enemyWins++;
+    handleRoundEnd(false);
   } else if (enemy.health <= 0) {
     gameState = "ended";
     engine.pause();
+    playerWins++;
+    totalScore += 500;
+    handleRoundEnd(true);
+  }
+}
+
+// Handle round end - check if fight is over or continue to next round
+function handleRoundEnd(playerWon) {
+  const winsNeeded = Math.ceil(maxRounds / 2); // Need 2 wins in best of 3
+
+  if (playerWins >= winsNeeded) {
+    // Player wins the fight
     totalScore += 1000;
     showVictory();
+  } else if (enemyWins >= winsNeeded) {
+    // Enemy wins the fight
+    showDefeat();
+  } else {
+    // Continue to next round
+    currentRound++;
+    showRoundEnd(playerWon);
+  }
+}
+
+// Show round end screen and start next round
+function showRoundEnd(playerWon) {
+  const overlay = document.createElement("div");
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    background: "rgba(0,0,0,0.9)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: "9999",
+  });
+
+  const resultColor = playerWon ? "#00ff00" : "#ff0000";
+  const resultText = playerWon ? "YOU WIN" : "YOU LOSE";
+
+  overlay.innerHTML = `
+    <div style="font-size: 3rem; color: ${resultColor}; font-family: 'Arial Black', sans-serif; margin-bottom: 20px; text-shadow: 0 0 20px ${resultColor};">
+      ${resultText}
+    </div>
+    <div style="font-size: 1.5rem; color: #fff; font-family: 'Arial Black', sans-serif; margin-bottom: 10px;">
+      ROUND ${currentRound - 1}
+    </div>
+    <div style="font-size: 1.2rem; color: #ff9900; font-family: 'Arial', sans-serif;">
+      Score: ${playerWins} - ${enemyWins}
+    </div>
+    <div style="font-size: 1rem; color: #888; margin-top: 20px;">
+      Next round starting...
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  setTimeout(() => {
+    overlay.style.transition = "opacity 0.5s";
+    overlay.style.opacity = "0";
+    setTimeout(() => {
+      overlay.remove();
+      startNextRound();
+    }, 500);
+  }, 2000);
+}
+
+// Start the next round
+function startNextRound() {
+  // Reset fighters
+  player.reset(150);
+  enemy.reset(680);
+
+  // Update HUD
+  updateRoundHUD();
+
+  // Resume game
+  gameState = "playing";
+  engine.resume();
+}
+
+// Update the round display in HUD
+function updateRoundHUD() {
+  const roundWins = document.getElementById("round-wins");
+  if (roundWins) {
+    roundWins.innerHTML = `<span style="color: #00aaff;">●</span> ${playerWins} - ${enemyWins} <span style="color: #ff4400;">●</span>`;
+  }
+  const hud = document.getElementById("fight-hud");
+  if (hud) {
+    const roundDiv = hud.querySelector("div:nth-child(2)");
+    if (roundDiv) {
+      roundDiv.textContent = `ROUND ${currentRound}/${maxRounds}`;
+    }
   }
 }
 
@@ -716,25 +828,59 @@ function showDefeat() {
 
   const overlay = document.createElement("div");
   overlay.className = "result-screen";
+  overlay.id = "defeat-overlay";
 
   overlay.innerHTML = `
-    <div class="result-title failed">FAILED</div>
+    <div class="result-title failed">DEFEATED</div>
     <div class="result-subtitle">Your programming life has ended.</div>
+    <div style="font-size: 1.2rem; color: #888; margin-bottom: 20px;">
+      Final Score: ${playerWins} - ${enemyWins}
+    </div>
     <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
       <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
       <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
         "${fightConfig.defeatMessage}"
       </p>
     </div>
-    <button class="continue-btn danger" onclick="location.reload()" style="margin-bottom: 15px;">
-      TRY AGAIN
+    <button class="continue-btn danger" id="retry-fight-btn" style="margin-bottom: 15px;">
+      ⚔️ RETRY FIGHT
     </button>
-    <button class="continue-btn withdraw" onclick="location.href='home.html'">
-      MAIN MENU
+    <button class="continue-btn withdraw" id="back-to-menu-btn">
+      🏠 MAIN MENU
     </button>
   `;
 
   document.body.appendChild(overlay);
+
+  // Add event listeners
+  document
+    .getElementById("retry-fight-btn")
+    .addEventListener("click", retryFight);
+  document.getElementById("back-to-menu-btn").addEventListener("click", () => {
+    window.location.href = "home.html";
+  });
+}
+
+// Retry the current fight from the beginning
+function retryFight() {
+  // Remove defeat overlay
+  const overlay = document.getElementById("defeat-overlay");
+  if (overlay) overlay.remove();
+
+  // Reset round counters
+  currentRound = 1;
+  playerWins = 0;
+  enemyWins = 0;
+
+  // Clear the game container
+  const gameEl = document.getElementById("game");
+  if (gameEl) gameEl.innerHTML = "";
+
+  // Remove event listeners
+  window.removeEventListener("keydown", handleKeyDown);
+
+  // Reinitialize the fight
+  initFight(currentFight);
 }
 
 // Export functions for global access

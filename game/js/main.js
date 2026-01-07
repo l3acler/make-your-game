@@ -102,7 +102,7 @@ function init() {
   // Background
   Object.assign(bgLayer.style, {
     backgroundImage: "url('assets/backgroond.png')",
-    backgroundSize: "cover",
+    backgroundSize: "100% 100%",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
   });
@@ -129,7 +129,7 @@ function init() {
     player = new SpritePlayer({
       name: gameConfig?.character?.name || charInfo.name,
       x: 150,
-      y: 280,
+      y: 300,
       strength: parseInt(gameConfig?.character?.strength) || 75,
       speed: parseInt(gameConfig?.character?.speed) || 80,
       defense: parseInt(gameConfig?.character?.defense) || 65,
@@ -141,7 +141,7 @@ function init() {
     player = new Player({
       name: gameConfig?.character?.name || "Player",
       x: 150,
-      y: 300,
+      y: 400,
       characterType: charInfo.type,
       color: charInfo.color,
       strength: parseInt(gameConfig?.character?.strength) || 70,
@@ -164,7 +164,7 @@ function init() {
     enemy = new SpriteEnemy({
       name: enemyCharInfo.name + " (Enemy)",
       x: 650,
-      y: 280,
+      y: 300,
       strength: 70,
       speed: 65,
       defense: 60,
@@ -177,7 +177,7 @@ function init() {
     enemy = new Enemy({
       name: "Dark Fighter",
       x: 680,
-      y: 300,
+      y: 400,
       characterType: "enemy",
       color: "#ff4400",
       strength: 65,

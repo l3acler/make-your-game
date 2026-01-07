@@ -223,8 +223,8 @@ export class SpriteFighter {
     // Apply vertical velocity (gravity/jumping)
     this.position.y += this.velocity.y;
 
-    // Ground collision
-    const groundY = 280;
+    // Ground collision - place at bottom of visible screen
+    const groundY = 540 - this.height - 20; // Bottom of screen with small margin
     if (this.position.y >= groundY) {
       this.position.y = groundY;
       this.velocity.y = 0;
@@ -735,7 +735,7 @@ export class SpriteFighter {
   reset(x) {
     this.health = this.maxHealth;
     this.position.x = x || this.position.x;
-    this.position.y = 280;
+    this.position.y = 300; // Will snap to ground on next update
     this.velocity = { x: 0, y: 0 };
     this.isAttacking = false;
     this.isBlocking = false;
