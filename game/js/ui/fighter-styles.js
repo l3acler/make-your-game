@@ -212,6 +212,43 @@ export function addFighterStyles() {
       opacity: 0.7;
       filter: brightness(1.2);
     }
+
+    /* Training dummy (punching bag style) */
+    .fighter-body.dummy {
+      background: linear-gradient(180deg, #555 0%, #333 60%, #1a1a1a 100%);
+      border-radius: 60px 60px 18px 18px;
+      border: 2px solid #666;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+    .fighter-body.dummy::before {
+      content: '';
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: 18%;
+      background: repeating-linear-gradient(
+        90deg,
+        #ff9900,
+        #ff9900 10px,
+        #333 10px,
+        #333 20px
+      );
+      border-radius: 10px;
+      opacity: 0.9;
+    }
+    .fighter-body.dummy::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 18%;
+      width: 64%;
+      height: 16%;
+      background: #333;
+      border-radius: 0 0 18px 18px;
+      opacity: 0.9;
+    }
     
     /* Intro/round animations */
     @keyframes scaleIn {

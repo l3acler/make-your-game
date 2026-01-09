@@ -5,6 +5,7 @@ import { Player } from "./entities/player.js";
 import { Enemy } from "./entities/enemy.js";
 import { SpritePlayer } from "./entities/sprite-player.js";
 import { SpriteEnemy } from "./entities/sprite-enemy.js";
+import { TrainingDummy } from "./entities/training-dummy.js";
 import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
@@ -27,6 +28,13 @@ let overlayEl, btnContinue, btnRestart;
 let hudEl, roundEl, scoreEl;
 let playerHealthBar, enemyHealthBar;
 let playerWinsDisplay, enemyWinsDisplay;
+
+// Training mode UI
+let trainingMode = false;
+let trainingDamageEl = null;
+let trainingDamageHideTimer = null;
+let trainingHitEvents = [];
+const TRAINING_DPS_WINDOW_S = 1.0;
 
 // Metrics
 let startTime = 0;
@@ -55,6 +63,8 @@ function loadGameConfig() {
 
 function init() {
   const gameConfig = loadGameConfig();
+
+  trainingMode = gameConfig?.mode === "training";
 
   // Set rounds from config
   if (gameConfig && gameConfig.rounds) {
@@ -156,46 +166,57 @@ function init() {
   }
 
   // Create enemy - randomly pick a sprite-based enemy from available characters
-  const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
-  const randomEnemyId =
-    spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
-  const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
-
-  // 70% chance of sprite enemy, 30% CSS enemy
-  const useSpriteEnemy = Math.random() < 0.7;
-
-  if (useSpriteEnemy && enemyCharInfo?.useSprite) {
-    // Use customScale if defined, otherwise calculate based on sprite size
-    const enemyScale =
-      enemyCharInfo.customScale ||
-      (enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);
-    enemy = new SpriteEnemy({
-      name: enemyCharInfo.name + " (Enemy)",
-      x: 650,
-      y: 300,
-      strength: 70,
-      speed: 65,
-      defense: 60,
+  if (trainingMode) {
+    // Training mode: stationary dummy in the middle
+    enemy = new TrainingDummy({
+      name: "Training Dummy",
+      x: BASE_WIDTH / 2 - 64,
+      y: 400,
+      characterType: "dummy",
       facing: -1,
-      difficulty: difficulty,
-      scale: enemyScale,
-      spriteConfig: enemyCharInfo.spriteConfig,
     });
   } else {
-    enemy = new Enemy({
-      name: "Dark Fighter",
-      x: 680,
-      y: 400,
-      characterType: "enemy",
-      color: "#ff4400",
-      strength: 65,
-      speed: 60,
-      defense: 60,
-      facing: -1,
-      difficulty: difficulty,
-      aggressiveness:
-        difficulty === "easy" ? 0.3 : difficulty === "hard" ? 0.7 : 0.5,
-    });
+    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
+    const randomEnemyId =
+      spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
+    const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
+
+    // 70% chance of sprite enemy, 30% CSS enemy
+    const useSpriteEnemy = Math.random() < 0.7;
+
+    if (useSpriteEnemy && enemyCharInfo?.useSprite) {
+      // Use customScale if defined, otherwise calculate based on sprite size
+      const enemyScale =
+        enemyCharInfo.customScale ||
+        (enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);
+      enemy = new SpriteEnemy({
+        name: enemyCharInfo.name + " (Enemy)",
+        x: 650,
+        y: 300,
+        strength: 70,
+        speed: 65,
+        defense: 60,
+        facing: -1,
+        difficulty: difficulty,
+        scale: enemyScale,
+        spriteConfig: enemyCharInfo.spriteConfig,
+      });
+    } else {
+      enemy = new Enemy({
+        name: "Dark Fighter",
+        x: 680,
+        y: 400,
+        characterType: "enemy",
+        color: "#ff4400",
+        strength: 65,
+        speed: 60,
+        defense: 60,
+        facing: -1,
+        difficulty: difficulty,
+        aggressiveness:
+          difficulty === "easy" ? 0.3 : difficulty === "hard" ? 0.7 : 0.5,
+      });
+    }
   }
 
   // Create fighter elements
@@ -212,6 +233,10 @@ function init() {
   createHealthBars();
   createDefenseHUD();
   createPauseOverlay();
+
+  if (trainingMode) {
+    createTrainingDamageUI();
+  }
 
   engine = new Engine(update, render);
 
@@ -403,6 +428,10 @@ function update(dt) {
       showHitEffect(enemy);
     }
 
+    if (trainingMode) {
+      showTrainingDps(damage);
+    }
+
     // Handle defense feedback
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
@@ -462,9 +491,58 @@ function update(dt) {
   updateHUD();
 
   // Check for round end
-  if (player.health <= 0 || enemy.health <= 0) {
+  if (!trainingMode && (player.health <= 0 || enemy.health <= 0)) {
     endRound(player.health > 0);
   }
+}
+
+function createTrainingDamageUI() {
+  if (trainingDamageEl) return;
+
+  trainingDamageEl = document.createElement("div");
+  trainingDamageEl.id = "training-damage";
+  Object.assign(trainingDamageEl.style, {
+    position: "absolute",
+    top: "140px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    color: "#ff9900",
+    fontSize: "2.2rem",
+    fontFamily: "'Arial Black', sans-serif",
+    textShadow: "0 0 14px rgba(255,153,0,0.8)",
+    opacity: "0",
+    transition: "opacity 0.15s ease",
+    zIndex: "10",
+    pointerEvents: "none",
+    userSelect: "none",
+  });
+  trainingDamageEl.textContent = "";
+  uiLayer.appendChild(trainingDamageEl);
+}
+
+function showTrainingDps(damage) {
+  if (!trainingDamageEl) return;
+
+  const nowS = performance.now() / 1000;
+  const dmg = Number.isFinite(damage) ? Math.max(0, Math.floor(damage)) : 0;
+
+  trainingHitEvents.push({ t: nowS, damage: dmg });
+  const cutoff = nowS - TRAINING_DPS_WINDOW_S;
+  while (trainingHitEvents.length && trainingHitEvents[0].t < cutoff) {
+    trainingHitEvents.shift();
+  }
+
+  const total = trainingHitEvents.reduce((sum, e) => sum + e.damage, 0);
+  const dps = total / TRAINING_DPS_WINDOW_S;
+  trainingDamageEl.textContent = `DPS: ${Math.round(dps)}`;
+  trainingDamageEl.style.opacity = "1";
+
+  if (trainingDamageHideTimer) {
+    clearTimeout(trainingDamageHideTimer);
+  }
+  trainingDamageHideTimer = setTimeout(() => {
+    if (trainingDamageEl) trainingDamageEl.style.opacity = "0";
+  }, 900);
 }
 
 function showHitEffect(fighter) {
