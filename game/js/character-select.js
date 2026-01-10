@@ -1,11 +1,16 @@
 // Character Selection System
 class CharacterSelect {
+
+  //* Initialize character select system
   constructor() {
+    // Selected character and mode
     this.selectedCharacter = null;
     this.selectedMode = null;
+    // DOM elements
     this.characterSlots = document.querySelectorAll(".character-slot");
     this.modeOptions = document.querySelectorAll(".mode-option");
     this.startButton = document.getElementById("start-game");
+    // Preview elements
     this.previewImg = document.getElementById("preview-img");
     this.characterTitle = document.getElementById("character-title");
     this.placeholderText = document.querySelector(".placeholder-text");
@@ -15,16 +20,20 @@ class CharacterSelect {
     this.statSpeed = document.getElementById("stat-speed");
     this.statDefense = document.getElementById("stat-defense");
 
+    // Initialize event listeners
     this.init();
   }
 
+
+  // Set up event listeners (initialization)
   init() {
-    // Add click listeners to character slots
+
+    //? Add click listeners to character slots
     this.characterSlots.forEach((slot) => {
       slot.addEventListener("click", () => this.selectCharacter(slot));
     });
 
-    // Add click listeners to game modes
+    //? Add click listeners to game modes
     this.modeOptions.forEach((option) => {
       option.addEventListener("click", () => this.selectMode(option));
     });
@@ -36,6 +45,7 @@ class CharacterSelect {
     this.addHoverEffects();
   }
 
+  //* Handle character selection
   selectCharacter(slot) {
     const characterId = slot.getAttribute("data-character");
 
@@ -59,6 +69,7 @@ class CharacterSelect {
     this.updateStartButton();
   }
 
+  //* Handle game mode selection *//
   selectMode(option) {
     const mode = option.getAttribute("data-mode");
 
@@ -73,7 +84,10 @@ class CharacterSelect {
     this.updateStartButton();
   }
 
+
+  //* Update character preview panel
   updatePreview(slot) {
+    // Get character data from slot
     const characterId = slot.getAttribute("data-character");
     const characterName =
       slot.getAttribute("data-name") || `CHARACTER ${characterId}`;
@@ -87,7 +101,10 @@ class CharacterSelect {
       this.previewImg.src = characterImg.src;
       this.previewImg.style.display = "block";
       this.placeholderText.style.display = "none";
+
+      
     } else {
+      // No image - show placeholder text
       this.previewImg.style.display = "none";
       this.placeholderText.style.display = "block";
       this.placeholderText.textContent = characterId;
@@ -104,17 +121,19 @@ class CharacterSelect {
       parseInt(slot.getAttribute("data-defense")) ||
       Math.floor(Math.random() * 50) + 50;
 
+    // Animate stats bars
     this.animateStat(this.statStrength, strength);
     this.animateStat(this.statSpeed, speed);
     this.animateStat(this.statDefense, defense);
   }
-
+// Animate stat bar to new value
   animateStat(element, value) {
     setTimeout(() => {
       element.style.width = value + "%";
     }, 100);
   }
 
+  //* Enable or disable start button based on selections
   updateStartButton() {
     // Enable start button only if both character and mode are selected
     if (this.selectedCharacter && this.selectedMode) {
@@ -122,12 +141,15 @@ class CharacterSelect {
       this.startButton.querySelector(".button-subtitle").textContent =
         "PRESS TO BEGIN";
     } else {
+      // Disable start button if selections are incomplete
       this.startButton.disabled = true;
       this.startButton.querySelector(".button-subtitle").textContent =
         "(Select character and mode)";
     }
   }
 
+
+  //* Display locked character message
   showLockedMessage() {
     // Create a temporary message
     const message = document.createElement("div");
@@ -149,8 +171,10 @@ class CharacterSelect {
             animation: pulse 0.5s ease-in-out;
         `;
 
+        // Append message to body
     document.body.appendChild(message);
 
+    // Remove message after 2 seconds
     setTimeout(() => {
       message.remove();
     }, 2000);
@@ -166,14 +190,19 @@ class CharacterSelect {
       });
     });
 
+    const hoverSound = new Audio("./assets/audio/rollover1.mp3");
     this.modeOptions.forEach((option) => {
       option.addEventListener("mouseenter", () => {
-        // Add hover sound effect here
+        //? Add hover sound effect here
+        hoverSound.currentTime = 0;
+        hoverSound.play();
       });
     });
   }
 
+  //! Start the game with selected options
   startGame() {
+    // Ensure both character and mode are selected
     if (!this.selectedCharacter || !this.selectedMode) return;
 
     // Get difficulty and rounds settings
@@ -184,6 +213,8 @@ class CharacterSelect {
     const selectedSlot = document.querySelector(
       `.character-slot[data-character="${this.selectedCharacter}"]`
     );
+    
+    // Prepare character data
     const characterData = {
       id: this.selectedCharacter,
       name:
@@ -204,6 +235,7 @@ class CharacterSelect {
       timestamp: Date.now(),
     };
 
+    // Save to sessionStorage
     sessionStorage.setItem("gameConfig", JSON.stringify(gameConfig));
 
     console.log("Starting game with:", gameConfig);
