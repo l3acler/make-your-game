@@ -188,16 +188,6 @@ export const CHARACTER_TYPES = {
         dead: { src: "K.O..png", frames: 9, frameDuration: 0.15 },
         jump: { src: "Jump.png", frames: 9, frameDuration: 0.08 },
         jumpShot: { src: "Jump_shot.png", frames: 18, frameDuration: 0.05 },
-        special1: {
-          src: "Special_Blow_1.png",
-          frames: 10,
-          frameDuration: 0.07,
-        },
-        special2: {
-          src: "Special_Blow_2.png",
-          frames: 10,
-          frameDuration: 0.07,
-        },
       },
     },
   },

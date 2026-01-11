@@ -9,7 +9,6 @@ export class Player extends Fighter {
       left: ["ArrowLeft", "KeyA"],
       right: ["ArrowRight", "KeyD"],
       jump: ["ArrowUp", "KeyW"],
-      crouch: ["ArrowDown", "KeyS"],
       attack: ["Space", "KeyJ"],
       heavyAttack: ["KeyU"],
       block: ["ShiftLeft", "KeyK", "ShiftRight"],
@@ -42,29 +41,20 @@ export class Player extends Fighter {
         this.isMoving = true;
       }
 
-      // Crouch
-      const crouching = this.isKeyDown(input, "crouch");
-      this.isCrouching = crouching;
-
-      // Jump (can't jump while crouching)
-      if (this.isKeyDown(input, "jump") && this.is_on_ground && !crouching) {
+      // Jump
+      if (this.isKeyDown(input, "jump") && this.is_on_ground) {
         this.velocity.y = this.jump_strength;
         this.is_on_ground = false;
       }
 
-      // Block (hold) - includes crouch blocking
+      // Block (hold)
       const blocking = this.isKeyDown(input, "block");
-      this.block(blocking, crouching);
+      this.block(blocking);
 
       // Attack (different attack types)
       if (!this.isBlocking) {
         if (this.isKeyJustPressed(input, "attack")) {
-          // Determine attack type based on context
-          if (crouching) {
-            this.attack(ATTACK_TYPE.LIGHT, ATTACK_HEIGHT.LOW);
-          } else {
-            this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
-          }
+          this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
         } else if (this.isKeyJustPressed(input, "heavyAttack")) {
           // Heavy overhead attack
           this.attack(ATTACK_TYPE.HEAVY, ATTACK_HEIGHT.OVERHEAD);

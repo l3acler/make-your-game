@@ -16,7 +16,6 @@ export const FIGHTER_STATES = {
   ATTACKING: "attacking",
   HURT: "hurt",
   BLOCKING: "blocking",
-  CROUCHING: "crouching",
   PERFECT_BLOCK: "perfect_block",
   PARRY: "parry",
   GUARD_BROKEN: "guard_broken",
@@ -45,7 +44,7 @@ export class Fighter {
     // Direction: 1 = facing right, -1 = facing left
     this.facing = config.facing || 1;
 
-    // Fighter stats (affects gameplay)
+    // Fighter stats (affects gameplay) // Default values
     this.strength = config.strength || 70;
     this.speed = config.speed || 70;
     this.defense = config.defense || 70;
@@ -53,28 +52,23 @@ export class Fighter {
     // Character type for different sprites
     this.characterType = config.characterType || "warrior";
 
-    // State machine
+    // State machine / movement flags
     this.state = FIGHTER_STATES.IDLE;
     this.stateTimer = 0;
     this.isMoving = false;
-    this.isCrouching = false;
 
     // Combat
     this.isAttacking = false;
-    this.isBlocking = false;
+    this.isBlocking = false; // Is currently blocking
     this.isHurt = false;
-    this.attackCooldown = 0;
+    this.attackCooldown = 0.01;
     this.hurtCooldown = 0;
-    this.blockHeld = false;
+    this.blockHeld = false; // Is block button held down
 
     // =========================================================================
     // DEFENSE SYSTEM INTEGRATION
     // =========================================================================
-    this.defenseSystem = new DefenseSystem(this);
-
-    // Super/Special meter (rewards from perfect blocks and parries)
-    this.superMeter = 0;
-    this.maxSuperMeter = 100;
+    this.defenseSystem = new DefenseSystem(this); // Pass fighter reference
 
     // Stamina for escape options
     this.stamina = 100;
@@ -93,7 +87,6 @@ export class Fighter {
       attack: 4,
       hurt: 2,
       block: 1,
-      crouch: 2,
       perfect_block: 1,
       parry: 2,
       guard_broken: 3,
@@ -116,16 +109,17 @@ export class Fighter {
       width: 80,
       height: 60,
       active: false,
-      damage: 10,
+      damage: (10 * this.strength) / 100, // Base damage scaled by strength
       type: ATTACK_TYPE.MEDIUM,
       attackHeight: ATTACK_HEIGHT.MID,
-      isSpecial: false,
     };
 
     this.el = null;
   }
 
+  // Change fighter state
   setState(newState) {
+    // Only change if different
     if (this.state !== newState) {
       this.state = newState;
       this.stateTimer = 0;
@@ -134,9 +128,12 @@ export class Fighter {
     }
   }
 
+  // Update fighter state and behavior
   update(dt, input, opponent) {
     // Update timers
     this.stateTimer += dt;
+
+    // Update attack and hurt cooldowns
     if (this.attackCooldown > 0) this.attackCooldown -= dt;
     if (this.hurtCooldown > 0) this.hurtCooldown -= dt;
 
@@ -178,9 +175,9 @@ export class Fighter {
     this.syncDefenseState();
 
     // Auto-return from hurt state
-    if (this.isHurt && this.hurtCooldown <= 0) {
+    if (this.isHurt && this.hurtCooldown <= 0) { // End of hurt cooldown
       this.isHurt = false;
-      this.setState(FIGHTER_STATES.IDLE);
+      this.setState(FIGHTER_STATES.IDLE); // Return to idle
     }
 
     // Auto-return from attack state
@@ -203,13 +200,11 @@ export class Fighter {
     // Update state based on movement (only when in neutral defense state)
     const canUpdateState =
       !this.isAttacking &&
-      !this.isHurt &&
+      !this.isHurt && // Not hurt
       !this.isBlocking &&
       this.defenseSystem.state === DEFENSE_STATE.NEUTRAL;
     if (canUpdateState) {
-      if (this.isCrouching) {
-        this.setState(FIGHTER_STATES.CROUCHING);
-      } else if (this.isMoving) {
+      if (this.isMoving) {
         this.setState(FIGHTER_STATES.RUNNING);
       } else if (!this.is_on_ground) {
         this.setState(FIGHTER_STATES.JUMPING);
@@ -261,7 +256,7 @@ export class Fighter {
       case DEFENSE_STATE.SPOT_DODGE:
         this.setState(FIGHTER_STATES.DODGE);
         break;
-      // Don't override for NEUTRAL, STANDING_BLOCK, CROUCHING_BLOCK, BLOCKSTUN
+      // Don't override for NEUTRAL, STANDING_BLOCK, BLOCKSTUN
       // Those are handled by the block() method and normal state updates
     }
   }
@@ -290,7 +285,6 @@ export class Fighter {
       [FIGHTER_STATES.ATTACKING]: "attack",
       [FIGHTER_STATES.HURT]: "hurt",
       [FIGHTER_STATES.BLOCKING]: "block",
-      [FIGHTER_STATES.CROUCHING]: "crouch",
       [FIGHTER_STATES.PERFECT_BLOCK]: "perfect_block",
       [FIGHTER_STATES.PARRY]: "parry",
       [FIGHTER_STATES.GUARD_BROKEN]: "guard_broken",
@@ -344,12 +338,8 @@ export class Fighter {
           case ATTACK_TYPE.HEAVY:
             this.attackBox.damage *= 1.5;
             break;
-          case ATTACK_TYPE.SPECIAL:
-            this.attackBox.damage *= 1.8;
-            this.attackBox.isSpecial = true;
-            break;
           default:
-            this.attackBox.isSpecial = false;
+          // No special case needed
         }
 
         setTimeout(() => {
@@ -359,21 +349,16 @@ export class Fighter {
     }, 80);
   }
 
-  block(active, isCrouching = false) {
+  block(active) {
     if (this.isAttacking || this.isHurt) return;
 
     // Can't block if guard is broken
     if (active && this.defenseSystem.isGuardBroken) return;
 
     this.blockHeld = active;
-    this.isCrouching = isCrouching;
 
     if (active) {
-      if (isCrouching) {
-        this.defenseSystem.setState(DEFENSE_STATE.CROUCHING_BLOCK);
-      } else {
-        this.defenseSystem.setState(DEFENSE_STATE.STANDING_BLOCK);
-      }
+      this.defenseSystem.setState(DEFENSE_STATE.STANDING_BLOCK);
       this.isBlocking = true;
       this.setState(FIGHTER_STATES.BLOCKING);
     } else {
@@ -424,7 +409,6 @@ export class Fighter {
         damage: amount,
         type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
         height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID,
-        isSpecial: attacker?.attackBox?.isSpecial || false,
       });
 
     // Check for invincibility (from escapes)
@@ -435,7 +419,6 @@ export class Fighter {
     // Check for parry
     const parryResult = this.defenseSystem.checkParry(attack);
     if (parryResult && parryResult.success) {
-      this.addSuperMeter(parryResult.meterReward);
       return {
         damage: 0,
         blocked: false,
@@ -446,12 +429,7 @@ export class Fighter {
 
     // Check for block - use defense system state
     if (this.defenseSystem.isBlocking()) {
-      const isStanding = !this.isCrouching;
-      const blockResult = this.defenseSystem.attemptBlock(
-        attack,
-        isStanding,
-        this.isCrouching
-      );
+      const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
 
       if (blockResult.blocked) {
         // Apply chip damage
@@ -461,11 +439,6 @@ export class Fighter {
 
         // Apply pushback
         this.velocity.x = attacker.facing * blockResult.pushback;
-
-        // Award meter for perfect block
-        if (blockResult.perfectBlock && blockResult.feedback?.meterReward) {
-          this.addSuperMeter(blockResult.feedback.meterReward);
-        }
 
         // Check for guard break
         if (blockResult.guardBroken) {
@@ -508,10 +481,6 @@ export class Fighter {
       damage: actualDamage,
       blocked: false,
     };
-  }
-
-  addSuperMeter(amount) {
-    this.superMeter = Math.min(this.maxSuperMeter, this.superMeter + amount);
   }
 
   consumeStamina(amount) {
@@ -639,7 +608,6 @@ export class Fighter {
     this.isAttacking = false;
     this.isBlocking = false;
     this.isHurt = false;
-    this.isCrouching = false;
     this.attackCooldown = 0;
     this.hurtCooldown = 0;
     this.setState(FIGHTER_STATES.IDLE);
@@ -648,7 +616,6 @@ export class Fighter {
     this.defenseSystem.reset();
 
     // Reset meters
-    this.superMeter = 0;
     this.stamina = this.maxStamina;
   }
 

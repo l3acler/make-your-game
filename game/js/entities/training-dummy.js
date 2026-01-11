@@ -22,7 +22,6 @@ export class TrainingDummy extends Fighter {
   update(dt, input, opponent) {
     // Dummy should never act
     this.isMoving = false;
-    this.isCrouching = false;
     this.isBlocking = false;
     this.blockHeld = false;
 

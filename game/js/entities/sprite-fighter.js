@@ -16,7 +16,6 @@ export const SPRITE_FIGHTER_STATES = {
   ATTACKING: "attacking",
   HURT: "hurt",
   BLOCKING: "blocking",
-  CROUCHING: "crouching",
   PERFECT_BLOCK: "perfect_block",
   PARRY: "parry",
   GUARD_BROKEN: "guard_broken",
@@ -64,7 +63,6 @@ export class SpriteFighter {
     this.isAttacking = false;
     this.isBlocking = false;
     this.isHurt = false;
-    this.isCrouching = false;
     this.attackCooldown = 0;
     this.hurtCooldown = 0;
 
@@ -72,10 +70,6 @@ export class SpriteFighter {
     // DEFENSE SYSTEM INTEGRATION
     // =========================================================================
     this.defenseSystem = new DefenseSystem(this);
-
-    // Super/Special meter (rewards from perfect blocks and parries)
-    this.superMeter = 0;
-    this.maxSuperMeter = 100;
 
     // Stamina for escape options
     this.stamina = 100;
@@ -170,7 +164,6 @@ export class SpriteFighter {
       damage: 12,
       type: ATTACK_TYPE.MEDIUM,
       attackHeight: ATTACK_HEIGHT.MID,
-      isSpecial: false,
     };
 
     // DOM element
@@ -278,9 +271,7 @@ export class SpriteFighter {
       !this.isBlocking &&
       this.defenseSystem.state === DEFENSE_STATE.NEUTRAL;
     if (canUpdateState) {
-      if (this.isCrouching) {
-        this.setState(SPRITE_FIGHTER_STATES.CROUCHING);
-      } else if (this.isMoving) {
+      if (this.isMoving) {
         this.setState(SPRITE_FIGHTER_STATES.RUNNING);
       } else if (!this.is_on_ground) {
         this.setState(SPRITE_FIGHTER_STATES.IDLE);
@@ -332,7 +323,7 @@ export class SpriteFighter {
       case DEFENSE_STATE.SPOT_DODGE:
         this.setState(SPRITE_FIGHTER_STATES.DODGE);
         break;
-      // Don't override for NEUTRAL, STANDING_BLOCK, CROUCHING_BLOCK, BLOCKSTUN
+      // Don't override for NEUTRAL, STANDING_BLOCK, BLOCKSTUN
       // Those are handled by the block() method and normal state updates
     }
   }
@@ -423,13 +414,6 @@ export class SpriteFighter {
           ? "attacking3"
           : "attacking"; // Attack_3 for heavy
         break;
-      case ATTACK_TYPE.SPECIAL:
-        this.attackBox.damage *= 1.8;
-        this.attackBox.isSpecial = true;
-        this.currentAttackAnim = this.animations.attacking3
-          ? "attacking3"
-          : "attacking";
-        break;
       default:
         // Medium attack - cycle through attack animations for variety
         if (this.animations.attacking2 && this.animations.attacking3) {
@@ -439,26 +423,19 @@ export class SpriteFighter {
         } else {
           this.currentAttackAnim = "attacking";
         }
-        this.attackBox.isSpecial = false;
     }
 
     this.setState(SPRITE_FIGHTER_STATES.ATTACKING);
   }
 
-  block(active, isCrouching = false) {
+  block(active) {
     if (this.isAttacking || this.isHurt) return;
 
     // Can't block if guard is broken
     if (active && this.defenseSystem.isGuardBroken) return;
 
-    this.isCrouching = isCrouching;
-
     if (active) {
-      if (isCrouching) {
-        this.defenseSystem.setState(DEFENSE_STATE.CROUCHING_BLOCK);
-      } else {
-        this.defenseSystem.setState(DEFENSE_STATE.STANDING_BLOCK);
-      }
+      this.defenseSystem.setState(DEFENSE_STATE.STANDING_BLOCK);
       this.isBlocking = true;
       this.setState(SPRITE_FIGHTER_STATES.BLOCKING);
     } else {
@@ -509,18 +486,12 @@ export class SpriteFighter {
         damage: amount,
         type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
         height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID,
-        isSpecial: attacker?.attackBox?.isSpecial || false,
-      });
 
-    // Check for invincibility (from escapes)
-    if (this.defenseSystem.isInvincible) {
-      return { damage: 0, blocked: false, invincible: true };
-    }
+      });
 
     // Check for parry
     const parryResult = this.defenseSystem.checkParry(attack);
     if (parryResult && parryResult.success) {
-      this.addSuperMeter(parryResult.meterReward);
       return {
         damage: 0,
         blocked: false,
@@ -531,12 +502,7 @@ export class SpriteFighter {
 
     // Check for block - use defense system state
     if (this.defenseSystem.isBlocking()) {
-      const isStanding = !this.isCrouching;
-      const blockResult = this.defenseSystem.attemptBlock(
-        attack,
-        isStanding,
-        this.isCrouching
-      );
+      const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
 
       if (blockResult.blocked) {
         // Apply chip damage
@@ -546,11 +512,6 @@ export class SpriteFighter {
 
         // Apply pushback
         this.velocity.x = attacker.facing * blockResult.pushback;
-
-        // Award meter for perfect block
-        if (blockResult.perfectBlock && blockResult.feedback?.meterReward) {
-          this.addSuperMeter(blockResult.feedback.meterReward);
-        }
 
         // Check for guard break
         if (blockResult.guardBroken) {
@@ -602,10 +563,6 @@ export class SpriteFighter {
       damage: actualDamage,
       blocked: false,
     };
-  }
-
-  addSuperMeter(amount) {
-    this.superMeter = Math.min(this.maxSuperMeter, this.superMeter + amount);
   }
 
   consumeStamina(amount) {
@@ -751,7 +708,6 @@ export class SpriteFighter {
     this.isAttacking = false;
     this.isBlocking = false;
     this.isHurt = false;
-    this.isCrouching = false;
     this.attackCooldown = 0;
     this.hurtCooldown = 0;
     this.currentFrame = 0;
@@ -762,7 +718,6 @@ export class SpriteFighter {
     this.defenseSystem.reset();
 
     // Reset meters
-    this.superMeter = 0;
     this.stamina = this.maxStamina;
   }
 

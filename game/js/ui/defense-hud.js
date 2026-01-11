@@ -400,7 +400,6 @@ export class DefenseHUD {
 
     switch (ds.state) {
       case DEFENSE_STATE.STANDING_BLOCK:
-      case DEFENSE_STATE.CROUCHING_BLOCK:
         stateClass = "blocking";
         stateText = "BLOCKING";
         break;

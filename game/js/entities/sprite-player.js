@@ -25,17 +25,13 @@ export class SpritePlayer extends SpriteFighter {
       return;
     }
 
-    // Crouch check
-    const crouching = input.isDown("KeyS") || input.isDown("ArrowDown");
-    this.isCrouching = crouching;
-
     // Blocking
     if (
       input.isDown("ShiftLeft") ||
       input.isDown("ShiftRight") ||
       input.isDown("KeyK")
     ) {
-      this.block(true, crouching);
+      this.block(true);
       this.isMoving = false;
       return;
     } else {
@@ -78,11 +74,10 @@ export class SpritePlayer extends SpriteFighter {
 
     this.isMoving = moving;
 
-    // Jump (can't jump while crouching)
+    // Jump
     if (
       (input.isDown("KeyW") || input.isDown("ArrowUp")) &&
-      this.is_on_ground &&
-      !crouching
+      this.is_on_ground
     ) {
       this.velocity.y = this.jump_strength;
       this.is_on_ground = false;
@@ -91,12 +86,7 @@ export class SpritePlayer extends SpriteFighter {
     // Attack - use J key or Space when not jumping
     if (input.justPressed("KeyJ") || input.justPressed("Space")) {
       if (this.is_on_ground) {
-        // Determine attack type based on context
-        if (crouching) {
-          this.attack(ATTACK_TYPE.LIGHT, ATTACK_HEIGHT.LOW);
-        } else {
-          this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
-        }
+        this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
       }
     }
 

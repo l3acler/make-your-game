@@ -31,7 +31,6 @@ export const DEFENSE_CONFIG = {
       LIGHT_ATTACK: 5,
       MEDIUM_ATTACK: 10,
       HEAVY_ATTACK: 15,
-      SPECIAL_ATTACK: 20,
     },
     REGEN_RATE: 8, // Points per second when not blocking
     REGEN_DELAY: 1.5, // Seconds before regeneration starts
@@ -41,7 +40,7 @@ export const DEFENSE_CONFIG = {
 
   // Blocking Configuration
   BLOCKING: {
-    CHIP_DAMAGE_PERCENT: 0.15, // 15% chip damage on special moves
+    CHIP_DAMAGE_PERCENT: 0.15, // 15% chip damage
     PUSHBACK_NORMAL: 3, // Pushback distance for normal blocks
     PUSHBACK_HEAVY: 6, // Pushback for heavy attacks
     FRAME_ADVANTAGE_LIGHT: -2, // Frames after blocking light attack
@@ -59,7 +58,6 @@ export const DEFENSE_CONFIG = {
     CHIP_REDUCTION: 1.0, // 100% chip damage reduction
     GUARD_METER_REDUCTION: 0.5, // 50% less guard meter usage
     RECOVERY_BONUS_FRAMES: 4, // Faster recovery
-    METER_REWARD: 5, // Super meter reward
     FLASH_DURATION: 0.15, // Visual feedback duration
   },
 
@@ -70,7 +68,6 @@ export const DEFENSE_CONFIG = {
     RECOVERY_FRAMES_SUCCESS: 0, // Instant recovery on success
     RECOVERY_FRAMES_FAIL: 24, // Punishable on whiff (400ms)
     ADVANTAGE_ON_SUCCESS: 12, // +12 frame advantage
-    METER_REWARD: 10, // Super meter reward
     DAMAGE_NEGATION: 1.0, // 100% damage negation
   },
 
@@ -127,10 +124,10 @@ export const DEFENSE_CONFIG = {
 // =============================================================================
 
 export const ATTACK_HEIGHT = {
-  HIGH: "high", // Must stand block or duck under
-  MID: "mid", // Blocked standing or crouching
-  LOW: "low", // Must crouch block
-  OVERHEAD: "overhead", // Must stand block (unblockable crouching)
+  HIGH: "high", // Must stand block
+  MID: "mid", // Blocked while standing
+  LOW: "low", // Low attack
+  OVERHEAD: "overhead", // Must stand block
   UNBLOCKABLE: "unblockable",
 };
 
@@ -138,7 +135,6 @@ export const ATTACK_TYPE = {
   LIGHT: "light",
   MEDIUM: "medium",
   HEAVY: "heavy",
-  SPECIAL: "special",
 };
 
 // =============================================================================
@@ -148,7 +144,6 @@ export const ATTACK_TYPE = {
 export const DEFENSE_STATE = {
   NEUTRAL: "neutral",
   STANDING_BLOCK: "standing_block",
-  CROUCHING_BLOCK: "crouching_block",
   BLOCKSTUN: "blockstun",
   PERFECT_BLOCK: "perfect_block",
   PARRY_STARTUP: "parry_startup",
@@ -387,7 +382,7 @@ export class DefenseSystem {
    * Attempts to block an incoming attack
    * @returns {Object} Block result with damage, type, and feedback info
    */
-  attemptBlock(attack, isStanding, isCrouching) {
+  attemptBlock(attack, isStanding = true) {
     const result = {
       blocked: false,
       perfectBlock: false,
@@ -407,7 +402,7 @@ export class DefenseSystem {
     }
 
     // Check if block direction matches attack height
-    const canBlock = this.canBlockAttack(attack, isStanding, isCrouching);
+    const canBlock = this.canBlockAttack(attack, true, false);
     if (!canBlock) {
       result.feedback = { type: "wrong_guard", message: "WRONG GUARD!" };
       return result;
@@ -432,16 +427,13 @@ export class DefenseSystem {
       result.feedback = {
         type: "perfect_block",
         message: "PERFECT!",
-        meterReward: DEFENSE_CONFIG.PERFECT_BLOCK.METER_REWARD,
       };
       this.stats.perfectBlocks++;
       this.lastPerfectBlock = true;
       this.perfectBlockFlashTimer = DEFENSE_CONFIG.PERFECT_BLOCK.FLASH_DURATION;
     } else {
       result.damage = 0;
-      result.chipDamage = attack.isSpecial
-        ? attack.damage * DEFENSE_CONFIG.BLOCKING.CHIP_DAMAGE_PERCENT
-        : 0;
+      result.chipDamage = 0;
       result.guardDamage = this.calculateGuardDamage(attack);
       result.blockstun = this.getBlockstun(attack.type);
       result.frameAdvantage = this.getFrameAdvantage(attack.type);
@@ -483,20 +475,20 @@ export class DefenseSystem {
     return result;
   }
 
-  canBlockAttack(attack, isStanding, isCrouching) {
+  canBlockAttack(attack, isStanding = true) {
     switch (attack.height) {
       case ATTACK_HEIGHT.HIGH:
         return isStanding; // Must stand block
       case ATTACK_HEIGHT.MID:
-        return isStanding || isCrouching; // Either works
+        return isStanding; // Standing block works
       case ATTACK_HEIGHT.LOW:
-        return isCrouching; // Must crouch block
+        return isStanding; // Can block low attacks standing
       case ATTACK_HEIGHT.OVERHEAD:
         return isStanding; // Must stand block
       case ATTACK_HEIGHT.UNBLOCKABLE:
         return false; // Cannot be blocked
       default:
-        return isStanding || isCrouching;
+        return isStanding;
     }
   }
 
@@ -515,8 +507,6 @@ export class DefenseSystem {
         return baseGuardDamage.MEDIUM_ATTACK;
       case ATTACK_TYPE.HEAVY:
         return baseGuardDamage.HEAVY_ATTACK;
-      case ATTACK_TYPE.SPECIAL:
-        return baseGuardDamage.SPECIAL_ATTACK;
       default:
         return baseGuardDamage.MEDIUM_ATTACK;
     }
@@ -624,7 +614,6 @@ export class DefenseSystem {
         success: true,
         damageNegated: attack.damage * DEFENSE_CONFIG.PARRY.DAMAGE_NEGATION,
         advantageFrames: DEFENSE_CONFIG.PARRY.ADVANTAGE_ON_SUCCESS,
-        meterReward: DEFENSE_CONFIG.PARRY.METER_REWARD,
         feedback: { type: "parry", message: "PARRY!" },
       };
     }
@@ -736,7 +725,6 @@ export class DefenseSystem {
   isBlocking() {
     return (
       this.state === DEFENSE_STATE.STANDING_BLOCK ||
-      this.state === DEFENSE_STATE.CROUCHING_BLOCK ||
       this.state === DEFENSE_STATE.BLOCKSTUN ||
       this.state === DEFENSE_STATE.PERFECT_BLOCK
     );
@@ -851,7 +839,6 @@ export function createAttack(options = {}) {
     damage: options.damage || 10,
     type: options.type || ATTACK_TYPE.MEDIUM,
     height: options.height || ATTACK_HEIGHT.MID,
-    isSpecial: options.isSpecial || false,
     hitstun: options.hitstun || 0.2,
     blockstun: options.blockstun || null, // Uses default if null
     pushback: options.pushback || null,
@@ -910,29 +897,6 @@ export const ATTACK_TEMPLATES = {
     height: ATTACK_HEIGHT.OVERHEAD,
     name: "Overhead Slam",
   }),
-
-  // Special attacks
-  FIREBALL: createAttack({
-    damage: 15,
-    type: ATTACK_TYPE.SPECIAL,
-    height: ATTACK_HEIGHT.MID,
-    isSpecial: true,
-    name: "Fireball",
-  }),
-  DRAGON_PUNCH: createAttack({
-    damage: 20,
-    type: ATTACK_TYPE.SPECIAL,
-    height: ATTACK_HEIGHT.HIGH,
-    isSpecial: true,
-    name: "Dragon Punch",
-  }),
-  SPINNING_KICK: createAttack({
-    damage: 18,
-    type: ATTACK_TYPE.SPECIAL,
-    height: ATTACK_HEIGHT.MID,
-    isSpecial: true,
-    name: "Spinning Kick",
-  }),
 };
 
 // =============================================================================
@@ -971,8 +935,8 @@ export const ATTACK_TEMPLATES = {
  *
  * Scenario 2: Mixup Defense
  * - Attacker has frame advantage after blocked attack
- * - Attacker can go: overhead (must stand block) or low (must crouch block)
- * - Defender must guess correctly or take damage
+ * - Attacker can go: overhead or low attacks
+ * - Defender must block or take damage
  * - Option: Spot dodge on read (invincible, but punishable if read)
  *
  * Scenario 3: Guard Break Setup
