@@ -26,18 +26,21 @@ export const FIGHTER_STATES = {
   DEAD: "dead",
 };
 
+// Fighter entity
 export class Fighter {
+  //! Initialize fighter with config
   constructor(config) {
+    // Basic properties
     this.name = config.name;
-    this.position = { x: config.x ?? 0, y: config.y ?? 300 };
-    this.velocity = { x: 0, y: 10 };
+    this.position = { x: config.x ?? 0, y: config.y ?? 300 }; // Start above ground
+    this.velocity = { x: 0, y: 10 }; // Start with slight downward velocity
     this.width = 128;
     this.height = 200;
-    this.color = config.color || "red";
+    this.color = config.color || "red"; // For debug rendering
     this.health = 100;
     this.maxHealth = 100;
     this.jump_strength = -15;
-    this.is_on_ground = true;
+    this.is_on_ground = true; // Is the fighter on the ground?
 
     // Direction: 1 = facing right, -1 = facing left
     this.facing = config.facing || 1;

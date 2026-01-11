@@ -295,6 +295,7 @@ class CharacterSelect {
 
 // Initialize character select when page loads
 document.addEventListener("DOMContentLoaded", () => {
+  // Create character select instance
   new CharacterSelect();
 
   // Add CSS animation for pulse effect
