@@ -1,3 +1,5 @@
+// todo finsh js/entities/fighter.js
+
 import { applyGravity } from "../core/physics.js";
 import {
   DefenseSystem,
@@ -224,6 +226,8 @@ export class Fighter {
           this.stamina + this.staminaRegenRate * dt
         );
       }
+    } else {
+      this.staminaRegenTimer = 0;
     }
   }
 
@@ -379,16 +383,19 @@ export class Fighter {
   // Escape options
   backdash() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(20)) return false;
     return this.defenseSystem.executeBackdash();
   }
 
   roll() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(25)) return false;
     return this.defenseSystem.executeRoll();
   }
 
   spotDodge() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(15)) return false;
     return this.defenseSystem.executeSpotDodge();
   }
 
@@ -396,7 +403,6 @@ export class Fighter {
    * Enhanced takeDamage with full defense system integration
    */
   takeDamage(amount, attacker, attackInfo = null) {
-
     // Ignore damage if in hurt cooldown or already dead
     if (this.hurtCooldown > 0 || this.health <= 0)
       return { damage: 0, blocked: false };
@@ -406,7 +412,7 @@ export class Fighter {
       attackInfo ||
       createAttack({
         damage: amount,
-        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,  // Default to medium
+        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM, // Default to medium
         height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID, // Default to mid
       });
 
@@ -419,7 +425,7 @@ export class Fighter {
     if (this.defenseSystem.isBlocking()) {
       const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
 
-       // Successful block
+      // Successful block
       if (blockResult.blocked) {
         // Apply chip damage
         if (blockResult.chipDamage > 0) {
@@ -477,10 +483,10 @@ export class Fighter {
   consumeStamina(amount) {
     if (this.stamina >= amount) {
       this.stamina -= amount;
-      this.staminaRegenTimer = 0;
+      this.staminaRegenTimer = 0; // Reset regen timer when consuming
       return true;
     }
-    return false;
+    return false; // Not enough stamina
   }
 
   // Check if attack is hitting opponent

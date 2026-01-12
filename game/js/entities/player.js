@@ -1,8 +1,10 @@
-// js/entities/player.js
+//todo finsh js/entities/player.js
 import { Fighter, FIGHTER_STATES } from "./fighter.js";
 import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/defense-system.js";
 
+// Player class extending Fighter with input handling
 export class Player extends Fighter {
+  // js/entities/player.js
   constructor(config) {
     super(config);
     this.controls = config.controls || {
@@ -19,12 +21,19 @@ export class Player extends Fighter {
     this.moveSpeed = 250 + this.speed * 2; // Base speed + stat bonus
   }
 
+  // Update method to handle input and state changes
   update(dt, input, opponent) {
     this.isMoving = false;
 
+    // Check if stamina is depleted
+    const hasStamina = this.stamina > 0;
+
     // Don't allow actions during hurt, attacking, guard broken, or escape states
     const canAct =
-      !this.isHurt && !this.isAttacking && !this.defenseSystem.isGuardBroken;
+      !this.isHurt &&
+      !this.isAttacking &&
+      !this.defenseSystem.isGuardBroken &&
+      hasStamina;
     const canMove = canAct && !this.defenseSystem.isInEscapeState();
 
     if (canMove) {
@@ -76,6 +85,7 @@ export class Player extends Fighter {
     super.update(dt, input, opponent);
   }
 
+  // Helper methods to check key states
   isKeyDown(input, action) {
     if (!input) return false;
     const keys = this.controls[action];
@@ -83,6 +93,7 @@ export class Player extends Fighter {
     return keys.some((key) => input.isDown(key));
   }
 
+  // Check if any key for the action was just pressed
   isKeyJustPressed(input, action) {
     if (!input || !input.justPressed) return false;
     const keys = this.controls[action];

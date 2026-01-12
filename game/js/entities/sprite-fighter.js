@@ -449,16 +449,19 @@ export class SpriteFighter {
   // Escape options
   backdash() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(20)) return false;
     return this.defenseSystem.executeBackdash();
   }
 
   roll() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(25)) return false;
     return this.defenseSystem.executeRoll();
   }
 
   spotDodge() {
     if (this.isAttacking || this.isHurt) return false;
+    if (!this.consumeStamina(15)) return false;
     return this.defenseSystem.executeSpotDodge();
   }
 
