@@ -396,6 +396,8 @@ export class Fighter {
    * Enhanced takeDamage with full defense system integration
    */
   takeDamage(amount, attacker, attackInfo = null) {
+
+    // Ignore damage if in hurt cooldown or already dead
     if (this.hurtCooldown > 0 || this.health <= 0)
       return { damage: 0, blocked: false };
 
@@ -404,8 +406,8 @@ export class Fighter {
       attackInfo ||
       createAttack({
         damage: amount,
-        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
-        height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID,
+        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,  // Default to medium
+        height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID, // Default to mid
       });
 
     // Check for invincibility (from escapes)
@@ -417,6 +419,7 @@ export class Fighter {
     if (this.defenseSystem.isBlocking()) {
       const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
 
+       // Successful block
       if (blockResult.blocked) {
         // Apply chip damage
         if (blockResult.chipDamage > 0) {
@@ -434,6 +437,7 @@ export class Fighter {
           );
         }
 
+        // Successful block
         return {
           damage: blockResult.chipDamage,
           blocked: true,
@@ -463,6 +467,7 @@ export class Fighter {
 
     this.health = Math.max(0, this.health - actualDamage);
 
+    // Return damage info
     return {
       damage: actualDamage,
       blocked: false,
@@ -478,9 +483,11 @@ export class Fighter {
     return false;
   }
 
+  // Check if attack is hitting opponent
   isAttackHitting(opponent) {
     if (!this.attackBox.active) return false;
 
+    // AABB collision check
     return (
       this.attackBox.x < opponent.hitbox.x + opponent.hitbox.width &&
       this.attackBox.x + this.attackBox.width > opponent.hitbox.x &&
@@ -540,6 +547,7 @@ export class Fighter {
       }
     }
 
+    // Debug hitboxes
     if (debugHitboxes) {
       this.renderHitboxes();
     }
@@ -586,6 +594,7 @@ export class Fighter {
     }
   }
 
+  // Reset fighter to initial state
   reset(x) {
     this.health = 100;
     this.position.x = x || this.position.x;

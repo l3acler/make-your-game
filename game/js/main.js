@@ -109,9 +109,27 @@ function init() {
     });
   });
 
+  // Randomly select a background map
+  const maps =[
+    "assets/maps/map1.png",
+    "assets/maps/map2.png",
+    "assets/maps/map3.png",
+    "assets/maps/map4.png",
+    "assets/maps/map5.png",
+    "assets/maps/map6.png",
+    "assets/maps/map7.png",
+    "assets/maps/map8.png",
+    "assets/maps/map9.png",
+    "assets/maps/map10.png",
+    "assets/maps/map11.png",
+    "assets/maps/map12.png",
+    "assets/maps/map13.png",
+    "assets/maps/map14.png",
+  ]
+  const randomMap = maps[Math.floor(Math.random() * maps.length)];
   // Background
   Object.assign(bgLayer.style, {
-    backgroundImage: "url('assets/backgroond.png')",
+    backgroundImage: `url('${randomMap}')`,
     backgroundSize: "100% 100%",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
