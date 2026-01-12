@@ -443,12 +443,6 @@ function update(dt) {
           defenseScreenEffects.triggerEffect("guard_break");
         }
       }
-      if (damageResult.parried) {
-        showParryEffect(enemy);
-        if (defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("parry");
-        }
-      }
     }
   }
 
@@ -474,12 +468,6 @@ function update(dt) {
         }
         if (damageResult.guardBroken && defenseScreenEffects) {
           defenseScreenEffects.triggerEffect("guard_break");
-        }
-      }
-      if (damageResult.parried) {
-        showParryEffect(player);
-        if (defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("parry");
         }
       }
     }
@@ -560,13 +548,6 @@ function showBlockEffect(fighter, isPerfect) {
     const effectClass = isPerfect ? "perfect-block-flash" : "block-flash";
     fighter.el.classList.add(effectClass);
     setTimeout(() => fighter.el.classList.remove(effectClass), 150);
-  }
-}
-
-function showParryEffect(fighter) {
-  if (fighter.el) {
-    fighter.el.classList.add("parry-flash");
-    setTimeout(() => fighter.el.classList.remove("parry-flash"), 200);
   }
 }
 

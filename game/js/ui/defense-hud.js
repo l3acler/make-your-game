@@ -9,7 +9,7 @@ import { DEFENSE_CONFIG, DEFENSE_STATE } from "../core/defense-system.js";
  * Creates and manages the defense-related HUD elements
  * - Guard Meter bar
  * - Defense state indicators
- * - Perfect block / Parry feedback
+ * - Perfect block feedback
  */
 export class DefenseHUD {
   constructor(container, isPlayer = true) {
@@ -207,13 +207,6 @@ export class DefenseHUD {
         animation: perfect-glow 0.3s ease-out;
       }
       
-      .defense-state-indicator.parry {
-        background: rgba(0, 255, 255, 0.4);
-        color: #00ffff;
-        border: 1px solid #00ffff;
-        animation: parry-glow 0.4s ease-out;
-      }
-      
       .defense-state-indicator.guard-broken {
         background: rgba(255, 0, 0, 0.5);
         color: #ff4444;
@@ -229,11 +222,6 @@ export class DefenseHUD {
       
       @keyframes perfect-glow {
         0% { transform: scale(1.3); box-shadow: 0 0 20px #ffd700; }
-        100% { transform: scale(1); box-shadow: none; }
-      }
-      
-      @keyframes parry-glow {
-        0% { transform: scale(1.5); box-shadow: 0 0 30px #00ffff; }
         100% { transform: scale(1); box-shadow: none; }
       }
       
@@ -307,10 +295,6 @@ export class DefenseHUD {
         color: #ffd700;
       }
       
-      .defense-feedback.parry {
-        color: #00ffff;
-      }
-      
       .defense-feedback.guard-broken {
         color: #ff4444;
         font-size: 1.2rem;
@@ -339,10 +323,6 @@ export class DefenseHUD {
       /* Fighter visual effects */
       .fighter.perfect-block-flash {
         filter: brightness(2) saturate(1.5) !important;
-      }
-      
-      .fighter.parry-flash {
-        filter: brightness(2) hue-rotate(180deg) !important;
       }
       
       .fighter.guard-broken {
@@ -410,19 +390,6 @@ export class DefenseHUD {
       case DEFENSE_STATE.PERFECT_BLOCK:
         stateClass = "perfect-block";
         stateText = "PERFECT!";
-        break;
-      case DEFENSE_STATE.PARRY_SUCCESS:
-        stateClass = "parry";
-        stateText = "PARRY!";
-        break;
-      case DEFENSE_STATE.PARRY_STARTUP:
-      case DEFENSE_STATE.PARRY_ACTIVE:
-        stateClass = "parry";
-        stateText = "PARRYING...";
-        break;
-      case DEFENSE_STATE.PARRY_RECOVERY:
-        stateClass = "blocking";
-        stateText = "RECOVERY";
         break;
       case DEFENSE_STATE.GUARD_BROKEN:
         stateClass = "guard-broken";
@@ -545,21 +512,12 @@ export class DefenseScreenEffects {
           animation: screen-perfect-flash 0.15s ease-out;
         }
         
-        .defense-screen-overlay.parry-flash {
-          animation: screen-parry-flash 0.2s ease-out;
-        }
-        
         .defense-screen-overlay.guard-break-flash {
           animation: screen-guard-break 0.3s ease-out;
         }
         
         @keyframes screen-perfect-flash {
           0% { background: rgba(255, 215, 0, 0.4); }
-          100% { background: transparent; }
-        }
-        
-        @keyframes screen-parry-flash {
-          0% { background: rgba(0, 255, 255, 0.5); }
           100% { background: transparent; }
         }
         
@@ -593,9 +551,6 @@ export class DefenseScreenEffects {
     switch (type) {
       case "perfect_block":
         this.overlay.classList.add("perfect-flash");
-        break;
-      case "parry":
-        this.overlay.classList.add("parry-flash");
         break;
       case "guard_break":
         this.overlay.classList.add("guard-break-flash");

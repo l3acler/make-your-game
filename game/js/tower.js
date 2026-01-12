@@ -809,12 +809,6 @@ class TowerModeController {
             this.defenseScreenEffects.triggerEffect("guard_break");
           }
         }
-        if (damageResult.parried) {
-          this.showParryEffect(this.enemy);
-          if (this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("parry");
-          }
-        }
       }
     }
 
@@ -841,12 +835,6 @@ class TowerModeController {
           }
           if (damageResult.guardBroken && this.defenseScreenEffects) {
             this.defenseScreenEffects.triggerEffect("guard_break");
-          }
-        }
-        if (damageResult.parried) {
-          this.showParryEffect(this.player);
-          if (this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("parry");
           }
         }
       }
@@ -894,13 +882,6 @@ class TowerModeController {
       const effectClass = isPerfect ? "perfect-block-flash" : "block-flash";
       fighter.el.classList.add(effectClass);
       setTimeout(() => fighter.el.classList.remove(effectClass), 150);
-    }
-  }
-
-  showParryEffect(fighter) {
-    if (fighter.el) {
-      fighter.el.classList.add("parry-flash");
-      setTimeout(() => fighter.el.classList.remove("parry-flash"), 200);
     }
   }
 

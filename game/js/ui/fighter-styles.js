@@ -187,17 +187,6 @@ export function addFighterStyles() {
       100% { filter: brightness(1); }
     }
     
-    /* Parry effects */
-    .parry-flash {
-      animation: parryFlash 0.2s ease-out;
-      box-shadow: 0 0 40px rgba(255, 215, 0, 0.9) !important;
-    }
-    @keyframes parryFlash {
-      0% { filter: brightness(1); transform: scale(1); }
-      50% { filter: brightness(2.5) saturate(1.5); transform: scale(1.05); }
-      100% { filter: brightness(1); transform: scale(1); }
-    }
-    
     /* Guard broken state */
     .guard-broken {
       animation: guardBrokenPulse 0.5s ease-in-out infinite;

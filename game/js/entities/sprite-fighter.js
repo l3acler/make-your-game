@@ -17,7 +17,6 @@ export const SPRITE_FIGHTER_STATES = {
   HURT: "hurt",
   BLOCKING: "blocking",
   PERFECT_BLOCK: "perfect_block",
-  PARRY: "parry",
   GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
@@ -308,9 +307,6 @@ export class SpriteFighter {
       case DEFENSE_STATE.PERFECT_BLOCK:
         this.setState(SPRITE_FIGHTER_STATES.PERFECT_BLOCK);
         break;
-      case DEFENSE_STATE.PARRY_SUCCESS:
-        this.setState(SPRITE_FIGHTER_STATES.PARRY);
-        break;
       case DEFENSE_STATE.GUARD_BROKEN:
         this.setState(SPRITE_FIGHTER_STATES.GUARD_BROKEN);
         break;
@@ -450,12 +446,6 @@ export class SpriteFighter {
     }
   }
 
-  // Parry input
-  parry() {
-    if (this.isAttacking || this.isHurt) return false;
-    return this.defenseSystem.attemptParry();
-  }
-
   // Escape options
   backdash() {
     if (this.isAttacking || this.isHurt) return false;
@@ -486,19 +476,7 @@ export class SpriteFighter {
         damage: amount,
         type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
         height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID,
-
       });
-
-    // Check for parry
-    const parryResult = this.defenseSystem.checkParry(attack);
-    if (parryResult && parryResult.success) {
-      return {
-        damage: 0,
-        blocked: false,
-        parried: true,
-        result: parryResult,
-      };
-    }
 
     // Check for block - use defense system state
     if (this.defenseSystem.isBlocking()) {

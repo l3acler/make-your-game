@@ -17,7 +17,6 @@ export const FIGHTER_STATES = {
   HURT: "hurt",
   BLOCKING: "blocking",
   PERFECT_BLOCK: "perfect_block",
-  PARRY: "parry",
   GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
@@ -88,7 +87,6 @@ export class Fighter {
       hurt: 2,
       block: 1,
       perfect_block: 1,
-      parry: 2,
       guard_broken: 3,
       backdash: 3,
       roll: 4,
@@ -175,7 +173,8 @@ export class Fighter {
     this.syncDefenseState();
 
     // Auto-return from hurt state
-    if (this.isHurt && this.hurtCooldown <= 0) { // End of hurt cooldown
+    if (this.isHurt && this.hurtCooldown <= 0) {
+      // End of hurt cooldown
       this.isHurt = false;
       this.setState(FIGHTER_STATES.IDLE); // Return to idle
     }
@@ -203,6 +202,7 @@ export class Fighter {
       !this.isHurt && // Not hurt
       !this.isBlocking &&
       this.defenseSystem.state === DEFENSE_STATE.NEUTRAL;
+
     if (canUpdateState) {
       if (this.isMoving) {
         this.setState(FIGHTER_STATES.RUNNING);
@@ -214,6 +214,7 @@ export class Fighter {
     }
   }
 
+  // Stamina regeneration
   updateStamina(dt) {
     if (this.stamina < this.maxStamina) {
       this.staminaRegenTimer += dt;
@@ -226,6 +227,7 @@ export class Fighter {
     }
   }
 
+  // Sync defense system state to fighter state
   syncDefenseState() {
     const ds = this.defenseSystem;
 
@@ -240,9 +242,6 @@ export class Fighter {
     switch (ds.state) {
       case DEFENSE_STATE.PERFECT_BLOCK:
         this.setState(FIGHTER_STATES.PERFECT_BLOCK);
-        break;
-      case DEFENSE_STATE.PARRY_SUCCESS:
-        this.setState(FIGHTER_STATES.PARRY);
         break;
       case DEFENSE_STATE.GUARD_BROKEN:
         this.setState(FIGHTER_STATES.GUARD_BROKEN);
@@ -261,6 +260,7 @@ export class Fighter {
     }
   }
 
+  // Update hitbox positions
   updateHitbox() {
     // Center hitbox on fighter
     this.hitbox.x = this.position.x + (this.width - this.hitbox.width) / 2;
@@ -278,6 +278,7 @@ export class Fighter {
     }
   }
 
+  // Update animation frame based on state
   updateAnimation(dt) {
     const stateToAnim = {
       [FIGHTER_STATES.IDLE]: "idle",
@@ -285,17 +286,17 @@ export class Fighter {
       [FIGHTER_STATES.ATTACKING]: "attack",
       [FIGHTER_STATES.HURT]: "hurt",
       [FIGHTER_STATES.BLOCKING]: "block",
-      [FIGHTER_STATES.PERFECT_BLOCK]: "perfect_block",
-      [FIGHTER_STATES.PARRY]: "parry",
+      [FIGHTER_STATES.PERFECT_BLOCK]: "block",
       [FIGHTER_STATES.GUARD_BROKEN]: "guard_broken",
       [FIGHTER_STATES.BACKDASH]: "backdash",
       [FIGHTER_STATES.ROLL]: "roll",
       [FIGHTER_STATES.DODGE]: "dodge",
     };
 
-    const animName = stateToAnim[this.state] || "idle";
-    const frameCount = this.animationFrames[animName] || 4;
+    const animName = stateToAnim[this.state] || "idle"; // Fallback to idle
+    const frameCount = this.animationFrames[animName] || 4; // Fallback to 4 frames
 
+    // Advance frame based on frame duration
     this.frameTime += dt;
     if (this.frameTime >= this.frameDuration) {
       this.frameTime = 0;
@@ -303,6 +304,7 @@ export class Fighter {
     }
   }
 
+  // Perform an attack
   attack(attackType = ATTACK_TYPE.MEDIUM, attackHeight = ATTACK_HEIGHT.MID) {
     // Can't attack if already attacking, on cooldown, hurt, blocking, or guard broken
     if (
@@ -316,7 +318,7 @@ export class Fighter {
       return;
 
     this.isAttacking = true;
-    this.attackCooldown = 0.4;
+    this.attackCooldown = 0.5; // Half-second cooldown
     this.currentFrame = 0;
     this.setState(FIGHTER_STATES.ATTACKING);
 
@@ -349,6 +351,7 @@ export class Fighter {
     }, 80);
   }
 
+  // Block input
   block(active) {
     if (this.isAttacking || this.isHurt) return;
 
@@ -371,12 +374,6 @@ export class Fighter {
         this.setState(FIGHTER_STATES.IDLE);
       }
     }
-  }
-
-  // Parry input
-  parry() {
-    if (this.isAttacking || this.isHurt) return false;
-    return this.defenseSystem.attemptParry();
   }
 
   // Escape options
@@ -414,17 +411,6 @@ export class Fighter {
     // Check for invincibility (from escapes)
     if (this.defenseSystem.isInvincible) {
       return { damage: 0, blocked: false, invincible: true };
-    }
-
-    // Check for parry
-    const parryResult = this.defenseSystem.checkParry(attack);
-    if (parryResult && parryResult.success) {
-      return {
-        damage: 0,
-        blocked: false,
-        parried: true,
-        result: parryResult,
-      };
     }
 
     // Check for block - use defense system state

@@ -12,7 +12,6 @@ export class Player extends Fighter {
       attack: ["Space", "KeyJ"],
       heavyAttack: ["KeyU"],
       block: ["ShiftLeft", "KeyK", "ShiftRight"],
-      parry: ["KeyL"],
       backdash: ["KeyQ"],
       roll: ["KeyE"],
       dodge: ["KeyR"],
@@ -62,9 +61,6 @@ export class Player extends Fighter {
       }
 
       // Defense options
-      if (this.isKeyJustPressed(input, "parry")) {
-        this.parry();
-      }
       if (this.isKeyJustPressed(input, "backdash")) {
         this.backdash();
       }

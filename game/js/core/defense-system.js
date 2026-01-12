@@ -61,16 +61,6 @@ export const DEFENSE_CONFIG = {
     FLASH_DURATION: 0.15, // Visual feedback duration
   },
 
-  // Parry System Configuration
-  PARRY: {
-    WINDOW_FRAMES: 4, // Stricter than perfect block
-    WINDOW_MS: 66, // ~66ms window
-    RECOVERY_FRAMES_SUCCESS: 0, // Instant recovery on success
-    RECOVERY_FRAMES_FAIL: 24, // Punishable on whiff (400ms)
-    ADVANTAGE_ON_SUCCESS: 12, // +12 frame advantage
-    DAMAGE_NEGATION: 1.0, // 100% damage negation
-  },
-
   // Defensive Escape Options
   ESCAPE: {
     BACKDASH: {
@@ -146,10 +136,6 @@ export const DEFENSE_STATE = {
   STANDING_BLOCK: "standing_block",
   BLOCKSTUN: "blockstun",
   PERFECT_BLOCK: "perfect_block",
-  PARRY_STARTUP: "parry_startup",
-  PARRY_ACTIVE: "parry_active",
-  PARRY_SUCCESS: "parry_success",
-  PARRY_RECOVERY: "parry_recovery",
   GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
@@ -182,11 +168,6 @@ export class DefenseSystem {
     this.lastPerfectBlock = false;
     this.perfectBlockFlashTimer = 0;
 
-    // Parry
-    this.parryInputTime = 0;
-    this.parryActive = false;
-    this.parrySuccessTimer = 0;
-
     // Escape Options
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
@@ -202,8 +183,6 @@ export class DefenseSystem {
     this.stats = {
       blocksTotal: 0,
       perfectBlocks: 0,
-      parriesAttempted: 0,
-      parriesSuccessful: 0,
       guardBreaks: 0,
       escapesUsed: 0,
     };
@@ -231,7 +210,6 @@ export class DefenseSystem {
     if (this.spotDodgeCooldown > 0) this.spotDodgeCooldown -= dt;
     if (this.escapeTimer > 0) this.escapeTimer -= dt;
     if (this.guardBrokenTimer > 0) this.guardBrokenTimer -= dt;
-    if (this.parrySuccessTimer > 0) this.parrySuccessTimer -= dt;
     if (this.perfectBlockFlashTimer > 0) this.perfectBlockFlashTimer -= dt;
   }
 
@@ -266,25 +244,6 @@ export class DefenseSystem {
     switch (this.state) {
       case DEFENSE_STATE.BLOCKSTUN:
         if (this.blockstunRemaining <= 0) {
-          this.setState(DEFENSE_STATE.NEUTRAL);
-        }
-        break;
-
-      case DEFENSE_STATE.PARRY_STARTUP:
-        if (this.stateTimer >= DEFENSE_CONFIG.PARRY.WINDOW_MS / 1000) {
-          this.setState(DEFENSE_STATE.PARRY_RECOVERY);
-        }
-        break;
-
-      case DEFENSE_STATE.PARRY_SUCCESS:
-        if (this.parrySuccessTimer <= 0) {
-          this.setState(DEFENSE_STATE.NEUTRAL);
-        }
-        break;
-
-      case DEFENSE_STATE.PARRY_RECOVERY:
-        const recoveryTime = DEFENSE_CONFIG.PARRY.RECOVERY_FRAMES_FAIL / 60;
-        if (this.stateTimer >= recoveryTime) {
           this.setState(DEFENSE_STATE.NEUTRAL);
         }
         break;
@@ -355,11 +314,6 @@ export class DefenseSystem {
     // Track block input timing for perfect block
     if (input.justPressed && input.justPressed("block")) {
       this.blockInputTime = now;
-    }
-
-    // Track parry input
-    if (input.justPressed && input.justPressed("parry")) {
-      this.attemptParry();
     }
 
     // Escape options
@@ -568,60 +522,6 @@ export class DefenseSystem {
   }
 
   // ===========================================================================
-  // PARRY SYSTEM
-  // ===========================================================================
-
-  attemptParry() {
-    if (this.state !== DEFENSE_STATE.NEUTRAL) return false;
-    if (this.isInEscapeState() || this.isGuardBroken) return false;
-
-    this.parryInputTime = performance.now();
-    this.parryActive = true;
-    this.setState(DEFENSE_STATE.PARRY_STARTUP);
-    this.stats.parriesAttempted++;
-
-    return true;
-  }
-
-  /**
-   * Checks if a parry attempt is successful against an incoming attack
-   */
-  checkParry(attack) {
-    if (!this.parryActive) return null;
-    if (
-      this.state !== DEFENSE_STATE.PARRY_STARTUP &&
-      this.state !== DEFENSE_STATE.PARRY_ACTIVE
-    )
-      return null;
-
-    const now = performance.now();
-    const timeSinceParryInput = now - this.parryInputTime;
-
-    if (timeSinceParryInput <= DEFENSE_CONFIG.PARRY.WINDOW_MS) {
-      // Successful parry!
-      this.parryActive = false;
-      this.parrySuccessTimer = DEFENSE_CONFIG.PARRY.ADVANTAGE_ON_SUCCESS / 60;
-      this.setState(DEFENSE_STATE.PARRY_SUCCESS);
-      this.stats.parriesSuccessful++;
-
-      this.addVisualEffect({
-        type: "parry_success",
-        duration: 0.2,
-        flashColor: "#00ffff",
-      });
-
-      return {
-        success: true,
-        damageNegated: attack.damage * DEFENSE_CONFIG.PARRY.DAMAGE_NEGATION,
-        advantageFrames: DEFENSE_CONFIG.PARRY.ADVANTAGE_ON_SUCCESS,
-        feedback: { type: "parry", message: "PARRY!" },
-      };
-    }
-
-    return null;
-  }
-
-  // ===========================================================================
   // ESCAPE OPTIONS
   // ===========================================================================
 
@@ -759,7 +659,7 @@ export class DefenseSystem {
         return true;
       }
     }
-    return this.isGuardBroken || this.state === DEFENSE_STATE.PARRY_RECOVERY;
+    return this.isGuardBroken;
   }
 
   // ===========================================================================
@@ -814,9 +714,6 @@ export class DefenseSystem {
     this.blockInputTime = 0;
     this.lastPerfectBlock = false;
     this.perfectBlockFlashTimer = 0;
-    this.parryInputTime = 0;
-    this.parryActive = false;
-    this.parrySuccessTimer = 0;
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
     this.spotDodgeCooldown = 0;
@@ -908,18 +805,16 @@ export const ATTACK_TEMPLATES = {
  * ================
  * 1. Multi-layered defense creates depth without overwhelming complexity
  * 2. Perfect block rewards reaction time and game knowledge
- * 3. Parry system provides high-risk/high-reward option for skilled players
- * 4. Guard meter prevents infinite blocking and encourages offensive play
- * 5. Escape options provide counterplay against pressure
- * 6. Anti-turtle mechanics ensure matches stay dynamic
+ * 3. Guard meter prevents infinite blocking and encourages offensive play
+ * 4. Escape options provide counterplay against pressure
+ * 5. Anti-turtle mechanics ensure matches stay dynamic
  *
  * SYSTEM WEAKNESSES (By Design):
  * ==============================
  * 1. Blocking consumes guard meter - can't block forever
  * 2. Wrong block direction = full damage
- * 3. Failed parry = heavily punishable
- * 4. Escape options have cooldowns and vulnerable frames
- * 5. Guard break leads to free damage
+ * 3. Escape options have cooldowns and vulnerable frames
+ * 4. Guard break leads to free damage
  *
  * EXAMPLE COMBAT SCENARIOS:
  * ========================
@@ -930,8 +825,7 @@ export const ATTACK_TEMPLATES = {
  * - Defender must read the heavy kick and either:
  *   a) Continue blocking (takes chip + heavy guard damage)
  *   b) Perfect block (no chip, reduced guard damage, +frames)
- *   c) Parry (full punish opportunity, risky)
- *   d) Backdash (escape pressure, reset neutral)
+ *   c) Backdash (escape pressure, reset neutral)
  *
  * Scenario 2: Mixup Defense
  * - Attacker has frame advantage after blocked attack
@@ -944,9 +838,8 @@ export const ATTACK_TEMPLATES = {
  * - Attacker knows one more blocked special will break guard
  * - Defender options:
  *   a) Roll through attack (escape, but costs stamina + cooldown)
- *   b) Parry (risky, but resets situation if successful)
- *   c) Let guard break and accept the punish
- *   d) Try to interrupt with own attack (risky read)
+ *   b) Let guard break and accept the punish
+ *   c) Try to interrupt with own attack (risky read)
  *
  * BALANCING CONSIDERATIONS:
  * ========================
@@ -959,14 +852,12 @@ export const ATTACK_TEMPLATES = {
  *
  * For Competitive Players:
  * - Perfect block timing is tight but rewarding
- * - Parry timing is frame-tight, punishes whiffs heavily
  * - Anti-turtle mechanics prevent stalling
  * - Frame advantage system rewards knowledge
  *
  * Tuning Variables:
  * - PERFECT_BLOCK.WINDOW_MS: Increase for accessibility, decrease for depth
  * - GUARD_METER.REGEN_RATE: Lower = more offensive game
- * - PARRY.RECOVERY_FRAMES_FAIL: Higher = more risk for parry attempts
  * - ESCAPE cooldowns: Shorter = more defensive options
  * - ANTI_TURTLE thresholds: Tune based on average match pacing
  */

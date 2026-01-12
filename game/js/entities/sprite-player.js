@@ -39,10 +39,6 @@ export class SpritePlayer extends SpriteFighter {
     }
 
     // Defense options (before movement)
-    if (input.justPressed("KeyL")) {
-      this.parry();
-      return;
-    }
     if (input.justPressed("KeyQ")) {
       this.backdash();
       return;

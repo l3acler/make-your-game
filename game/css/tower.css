@@ -594,15 +594,6 @@ body {
     50% { filter: brightness(2) hue-rotate(90deg); }
 }
 
-.parry-flash {
-    animation: parryFlash 0.2s ease;
-}
-
-@keyframes parryFlash {
-    0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(2.5) saturate(2); }
-}
-
 /* VS Animation */
 @keyframes pulse {
     0%, 100% { transform: scale(1); }
