@@ -28,6 +28,8 @@ export class SpriteEnemy extends SpriteFighter {
     this.reactionTime = 0.2;
     this.preferredDistance = 150;
     this.dt = 0; // Store dt for AI movement
+    this.blockTimer = 0; // Timer for blocking duration
+    this.blockDuration = 0; // Duration to block
   }
 
   applyDifficulty() {
@@ -93,6 +95,7 @@ export class SpriteEnemy extends SpriteFighter {
     super.update(dt, input, opponent);
   }
 
+  // AI decision making based on opponent position and actions
   makeDecision(opponent) {
     if (this.isHurt || this.isAttacking) return;
 
@@ -110,6 +113,7 @@ export class SpriteEnemy extends SpriteFighter {
       Math.random() < 1 - this.reactionTime
     ) {
       this.aiState = AI_STATES.BLOCKING;
+      this.blockTimer = 0.5 + Math.random() * 0.3; // Set block duration
       return;
     }
 
@@ -122,6 +126,7 @@ export class SpriteEnemy extends SpriteFighter {
         this.aiState = AI_STATES.RETREATING;
       } else {
         this.aiState = AI_STATES.BLOCKING;
+        this.blockTimer = 0.5 + Math.random() * 0.3; // Set block duration
       }
     } else if (distToPlayer < 250) {
       // Medium range
@@ -132,6 +137,9 @@ export class SpriteEnemy extends SpriteFighter {
       } else {
         this.aiState =
           Math.random() < 0.5 ? AI_STATES.IDLE : AI_STATES.BLOCKING;
+        if (this.aiState === AI_STATES.BLOCKING) {
+          this.blockTimer = 0.5 + Math.random() * 0.3; // Set block duration
+        }
       }
     } else {
       // Far range
@@ -192,16 +200,17 @@ export class SpriteEnemy extends SpriteFighter {
         break;
 
       case AI_STATES.BLOCKING:
+        // Update block timer
+        if (this.blockTimer > 0) {
+          this.blockTimer -= this.dt;
+        } else {
+          this.block(false);
+          this.aiState = AI_STATES.IDLE;
+          return;
+        }
+
         this.block(true);
         this.isMoving = false;
-
-        // Stop blocking after a short time
-        setTimeout(() => {
-          if (this.aiState === AI_STATES.BLOCKING) {
-            this.block(false);
-            this.aiState = AI_STATES.IDLE;
-          }
-        }, 500 + Math.random() * 300);
         break;
 
       case AI_STATES.IDLE:
