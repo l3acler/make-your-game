@@ -1,4 +1,3 @@
-// js/entities/training-dummy.js
 import { Fighter } from "./fighter.js";
 
 export class TrainingDummy extends Fighter {
@@ -20,23 +19,18 @@ export class TrainingDummy extends Fighter {
   }
 
   update(dt, input, opponent) {
-    // Dummy should never act
     this.isMoving = false;
     this.isBlocking = false;
     this.blockHeld = false;
 
-    // Run base physics/animation (including hurt flashes)
     super.update(dt, input, opponent);
 
-    // Keep dummy planted in the middle (no pushback/knockback movement)
     this.position.x = this.fixedX;
     this.velocity.x = 0;
 
-    // Ensure dummy never attacks
     this.isAttacking = false;
     this.attackBox.active = false;
 
-    // Optionally keep facing fixed if provided
     if (typeof this.fixedFacing === "number") {
       this.facing = this.fixedFacing;
     }
@@ -44,8 +38,6 @@ export class TrainingDummy extends Fighter {
 
   takeDamage(amount, attacker, attackInfo = null) {
     const result = super.takeDamage(amount, attacker, attackInfo);
-
-    // Never lose health in training mode (avoid KO/round end)
     this.health = this.maxHealth;
 
     return result;

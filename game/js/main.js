@@ -1,4 +1,3 @@
-// js/main.js
 import { Engine } from "./core/engine.js";
 import { Input } from "./core/input.js";
 import { Player } from "./entities/player.js";
@@ -11,17 +10,15 @@ import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
 
 let engine, input, player, enemy;
-let gameState = "playing"; // or "paused", "ko", "round_end"
+let gameState = "playing";
 let currentRound = 1;
 let maxRounds = 3;
 let playerWins = 0;
 let enemyWins = 0;
 let hitRegistered = { player: false, enemy: false };
 
-// Defense HUD elements
 let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
 
-// DOM rendering elements
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
 let overlayEl, btnContinue, btnRestart;
@@ -29,24 +26,20 @@ let hudEl, roundEl, scoreEl;
 let playerHealthBar, enemyHealthBar;
 let playerWinsDisplay, enemyWinsDisplay;
 
-// Training mode UI
 let trainingMode = false;
 let trainingDamageEl = null;
 let trainingDamageHideTimer = null;
 let trainingHitEvents = [];
 const TRAINING_DPS_WINDOW_S = 1.0;
 
-// Metrics
 let startTime = 0;
 let pauseStartedAt = 0;
 let pausedDuration = 0;
 let score = 0;
 
-// Game dimensions
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 540;
 
-// Load game configuration from sessionStorage
 function loadGameConfig() {
   try {
     const configStr = sessionStorage.getItem("gameConfig");
@@ -66,12 +59,10 @@ function init() {
 
   trainingMode = gameConfig?.mode === "training";
 
-  // Set rounds from config
   if (gameConfig && gameConfig.rounds) {
     maxRounds = parseInt(gameConfig.rounds);
   }
 
-  // Setup game container
   const mount = document.getElementById("game");
   if (!mount) throw new Error("#game element not found");
 
@@ -94,7 +85,6 @@ function init() {
     touchAction: "none",
   });
 
-  // Create layers
   bgLayer = document.createElement("div");
   entitiesLayer = document.createElement("div");
   uiLayer = document.createElement("div");
@@ -109,8 +99,7 @@ function init() {
     });
   });
 
-  // Randomly select a background map
-  const maps =[
+  const maps = [
     "assets/maps/map1.png",
     "assets/maps/map2.png",
     "assets/maps/map3.png",
@@ -205,7 +194,7 @@ function init() {
       facing: -1,
     });
   } else {
-    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
+    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
     const randomEnemyId =
       spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
@@ -439,17 +428,14 @@ function update(dt) {
   // Update input state AFTER reading (for justPressed tracking)
   input.update();
 
-  // Reset hit flags each frame
   hitRegistered.player = false;
   hitRegistered.enemy = false;
 
-  // Check player attack hitting enemy
   if (player.isAttackHitting(enemy) && !hitRegistered.player) {
     const damageResult = enemy.takeDamage(player.attackBox.damage, player);
     const damage =
       typeof damageResult === "object" ? damageResult.damage : damageResult;
 
-    // Always register the hit to prevent multi-hit on same attack
     hitRegistered.player = true;
 
     if (damage > 0) {
@@ -461,7 +447,6 @@ function update(dt) {
       showTrainingDps(damage);
     }
 
-    // Handle defense feedback
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(enemy, damageResult.perfectBlock);
@@ -475,20 +460,17 @@ function update(dt) {
     }
   }
 
-  // Check enemy attack hitting player
   if (enemy.isAttackHitting(player) && !hitRegistered.enemy) {
     const damageResult = player.takeDamage(enemy.attackBox.damage, enemy);
     const damage =
       typeof damageResult === "object" ? damageResult.damage : damageResult;
 
-    // Always register the hit to prevent multi-hit on same attack
     hitRegistered.enemy = true;
 
     if (damage > 0) {
       showHitEffect(player);
     }
 
-    // Handle defense feedback
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(player, damageResult.perfectBlock);
@@ -502,12 +484,10 @@ function update(dt) {
     }
   }
 
-  // Update displays
   updateHealthBars();
   updateDefenseHUD();
   updateHUD();
 
-  // Check for round end
   if (!trainingMode && (player.health <= 0 || enemy.health <= 0)) {
     endRound(player.health > 0);
   }

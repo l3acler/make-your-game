@@ -1,6 +1,6 @@
 //todo finsh js/entities/player.js
 import { Fighter, FIGHTER_STATES } from "./fighter.js";
-import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/defense-system.js";
+import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/combat-system.js";
 
 // Player class extending Fighter with input handling
 export class Player extends Fighter {

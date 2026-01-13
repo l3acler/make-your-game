@@ -144,7 +144,7 @@ function initFight(fightNum) {
     });
   });
 
-  bgLayer.style.backgroundImage = "url('assets/backgroond.png')";
+  bgLayer.style.backgroundImage = "url('assets/background.png')";
   bgLayer.style.backgroundSize = "100% 100%";
   bgLayer.style.backgroundPosition = "center";
   bgLayer.style.backgroundRepeat = "no-repeat";
@@ -482,8 +482,7 @@ function showFightIntro(fightNum, enemyName, callback) {
   const vs = document.createElement("div");
   vs.innerHTML = `
     <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">STAGE ${fightNum}</div>
-    <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${
-      loadGameConfig()?.character?.name || "PLAYER"
+    <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${loadGameConfig()?.character?.name || "PLAYER"
     }</div>
     <div style="font-size: 4rem; color: ${stageColor}; animation: pulse 0.5s infinite;" class="vs-text">VS</div>
     <div style="font-size: 2rem; color: ${stageColor}; margin-top: 20px;">${enemyName.toUpperCase()}</div>

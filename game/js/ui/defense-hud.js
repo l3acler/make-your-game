@@ -3,7 +3,7 @@
 // DEFENSE SYSTEM HUD - Visual Feedback Components
 // ============================================================================
 
-import { DEFENSE_CONFIG, DEFENSE_STATE } from "../core/defense-system.js";
+import { DEFENSE_CONFIG, DEFENSE_STATE } from "../core/combat-system.js";
 
 /**
  * Creates and manages the defense-related HUD elements
@@ -25,9 +25,8 @@ export class DefenseHUD {
   createElements() {
     // Main defense HUD container
     this.elements.wrapper = document.createElement("div");
-    this.elements.wrapper.className = `defense-hud ${
-      this.isPlayer ? "player" : "enemy"
-    }`;
+    this.elements.wrapper.className = `defense-hud ${this.isPlayer ? "player" : "enemy"
+      }`;
 
     // Guard Meter
     this.elements.guardMeterContainer = document.createElement("div");

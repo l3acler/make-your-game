@@ -69,7 +69,7 @@ body.arena-page {
   background: rgba(0, 0, 0, 0.8);
   border: 3px solid #ff9900;
   box-shadow: 0 0 30px rgba(255, 153, 0, 0.5),
-              inset 0 0 50px rgba(0, 0, 0, 0.8);
+    inset 0 0 50px rgba(0, 0, 0, 0.8);
   border-radius: 10px;
 }
 
@@ -429,19 +429,19 @@ body.arena-page {
     height: auto;
     max-height: none;
   }
-  
+
   .character-grid {
     grid-template-columns: repeat(5, 1fr);
   }
-  
+
   .character-preview {
     order: 2;
   }
-  
+
   .character-grid-section {
     order: 1;
   }
-  
+
   .game-mode-section {
     order: 3;
   }
@@ -452,11 +452,11 @@ body.arena-page {
     grid-template-columns: repeat(5, 1fr);
     gap: 10px;
   }
-  
+
   .section-title {
     font-size: 1.2rem;
   }
-  
+
   .start-button {
     font-size: 1.2rem;
     padding: 15px;
@@ -528,8 +528,13 @@ body.arena-page {
 }
 
 @keyframes sprite-idle-preview {
-  0% { background-position: 0 0; }
-  100% { background-position: -960px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -960px 0;
+  }
 }
 
 /* Hover animation - show running */
@@ -539,8 +544,13 @@ body.arena-page {
 }
 
 @keyframes sprite-run-preview {
-  0% { background-position: 0 0; }
-  100% { background-position: -1536px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1536px 0;
+  }
 }
 
 /* Selected animation - show attack */
@@ -550,8 +560,13 @@ body.arena-page {
 }
 
 @keyframes sprite-attack-preview {
-  0% { background-position: 0 0; }
-  100% { background-position: -672px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -672px 0;
+  }
 }
 
 /* Dark Samurai character from sprits2 */
@@ -562,7 +577,7 @@ body.arena-page {
 .sprite-idle-samurai {
   width: 128px;
   height: 128px;
-  background-image: url('../assets/sprits2/Samurai/Idle.png');
+  background-image: url('../assets/sprites2/Samurai/Idle.png');
   background-repeat: no-repeat;
   background-size: 768px 128px;
   image-rendering: pixelated;
@@ -571,28 +586,43 @@ body.arena-page {
 }
 
 @keyframes sprite-idle-samurai {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 .character-slot:hover .sprite-idle-samurai {
-  background-image: url('../assets/sprits2/Samurai/Run.png');
+  background-image: url('../assets/sprites2/Samurai/Run.png');
   animation: sprite-run-samurai 0.5s steps(8) infinite;
 }
 
 @keyframes sprite-run-samurai {
-  0% { background-position: 0 0; }
-  100% { background-position: -1024px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1024px 0;
+  }
 }
 
 .character-slot.selected .sprite-idle-samurai {
-  background-image: url('../assets/sprits2/Samurai/Attack_1.png');
+  background-image: url('../assets/sprites2/Samurai/Attack_1.png');
   animation: sprite-attack-samurai 0.4s steps(6) infinite;
 }
 
 @keyframes sprite-attack-samurai {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 /* Shinobi character from sprits2 */
@@ -603,7 +633,7 @@ body.arena-page {
 .sprite-idle-shinobi {
   width: 128px;
   height: 128px;
-  background-image: url('../assets/sprits2/Shinobi/Idle.png');
+  background-image: url('../assets/sprites2/Shinobi/Idle.png');
   background-repeat: no-repeat;
   background-size: 768px 128px;
   image-rendering: pixelated;
@@ -612,28 +642,43 @@ body.arena-page {
 }
 
 @keyframes sprite-idle-shinobi {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 .character-slot:hover .sprite-idle-shinobi {
-  background-image: url('../assets/sprits2/Shinobi/Run.png');
+  background-image: url('../assets/sprites2/Shinobi/Run.png');
   animation: sprite-run-shinobi 0.5s steps(8) infinite;
 }
 
 @keyframes sprite-run-shinobi {
-  0% { background-position: 0 0; }
-  100% { background-position: -1024px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1024px 0;
+  }
 }
 
 .character-slot.selected .sprite-idle-shinobi {
-  background-image: url('../assets/sprits2/Shinobi/Attack_1.png');
+  background-image: url('../assets/sprites2/Shinobi/Attack_1.png');
   animation: sprite-attack-shinobi 0.4s steps(6) infinite;
 }
 
 @keyframes sprite-attack-shinobi {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 /* Street Fighter character from sprits2 */
@@ -644,7 +689,7 @@ body.arena-page {
 .sprite-idle-fighter {
   width: 128px;
   height: 128px;
-  background-image: url('../assets/sprits2/Fighter/Idle.png');
+  background-image: url('../assets/sprites2/Fighter/Idle.png');
   background-repeat: no-repeat;
   background-size: 768px 128px;
   image-rendering: pixelated;
@@ -653,28 +698,43 @@ body.arena-page {
 }
 
 @keyframes sprite-idle-fighter {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 .character-slot:hover .sprite-idle-fighter {
-  background-image: url('../assets/sprits2/Fighter/Run.png');
+  background-image: url('../assets/sprites2/Fighter/Run.png');
   animation: sprite-run-fighter 0.5s steps(8) infinite;
 }
 
 @keyframes sprite-run-fighter {
-  0% { background-position: 0 0; }
-  100% { background-position: -1024px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1024px 0;
+  }
 }
 
 .character-slot.selected .sprite-idle-fighter {
-  background-image: url('../assets/sprits2/Fighter/Attack_1.png');
+  background-image: url('../assets/sprites2/Fighter/Attack_1.png');
   animation: sprite-attack-fighter 0.4s steps(6) infinite;
 }
 
 @keyframes sprite-attack-fighter {
-  0% { background-position: 0 0; }
-  100% { background-position: -768px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -768px 0;
+  }
 }
 
 /* Graffiti Artist character */
@@ -695,8 +755,13 @@ body.arena-page {
 }
 
 @keyframes sprite-idle-graffiti {
-  0% { background-position: 0 0; }
-  100% { background-position: -1792px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1792px 0;
+  }
 }
 
 .character-slot:hover .sprite-idle-graffiti {
@@ -706,8 +771,13 @@ body.arena-page {
 }
 
 @keyframes sprite-run-graffiti {
-  0% { background-position: 0 0; }
-  100% { background-position: -2560px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -2560px 0;
+  }
 }
 
 .character-slot.selected .sprite-idle-graffiti {
@@ -717,8 +787,13 @@ body.arena-page {
 }
 
 @keyframes sprite-attack-graffiti {
-  0% { background-position: 0 0; }
-  100% { background-position: -1536px 0; }
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: -1536px 0;
+  }
 }
 
 /* Controls help */
@@ -744,21 +819,16 @@ body.arena-page {
 
 /* Red Aura Effect for Enemy */
 .fighter.enemy {
-  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) 
-          drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) 
-          drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
   animation: enemy-red-aura 1.5s ease-in-out infinite alternate;
 }
 
 @keyframes enemy-red-aura {
   0% {
-    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) 
-            drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) 
-            drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8)) drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) drop-shadow(0 0 25px rgba(255, 0, 0, 0.4));
   }
+
   100% {
-    filter: drop-shadow(0 0 12px rgba(255, 0, 0, 1)) 
-            drop-shadow(0 0 20px rgba(255, 0, 0, 0.8)) 
-            drop-shadow(0 0 35px rgba(255, 0, 0, 0.5));
+    filter: drop-shadow(0 0 12px rgba(255, 0, 0, 1)) drop-shadow(0 0 20px rgba(255, 0, 0, 0.8)) drop-shadow(0 0 35px rgba(255, 0, 0, 0.5));
   }
 }

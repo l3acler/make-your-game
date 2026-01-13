@@ -1,5 +1,3 @@
-// js/ui/fighter-styles.js - Shared fighter styles for both arcade and story modes
-
 export function addFighterStyles() {
   if (document.getElementById("fighter-styles")) return;
 
@@ -39,7 +37,6 @@ export function addFighterStyles() {
       box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
     }
     
-    /* Fighter parts */
     .fighter-body::before {
       content: '';
       position: absolute;
@@ -52,7 +49,6 @@ export function addFighterStyles() {
       border-radius: 50%;
     }
     
-    /* Hitler Bot head - use actual character head image */
     .fighter-body.enemy::before {
       content: '';
       position: absolute;
@@ -66,7 +62,6 @@ export function addFighterStyles() {
       border-radius: 0;
     }
     
-    /* Hitler Bot body - nazia symbol in middle */
     .fighter-body.enemy::after {
       content: '';
       position: absolute;
@@ -91,7 +86,6 @@ export function addFighterStyles() {
       border-radius: 0 0 5px 5px;
     }
     
-    /* Animation states */
     .fighter-body.state-idle {
       animation: idle-bob 0.8s ease-in-out infinite;
     }
@@ -118,7 +112,6 @@ export function addFighterStyles() {
       background: rgba(100, 200, 255, 0.5) !important;
     }
     
-    /* Attack indicator */
     .fighter-body.state-attacking::after {
       content: '💥';
       position: absolute;
@@ -156,7 +149,6 @@ export function addFighterStyles() {
       100% { opacity: 0; transform: scale(1); }
     }
     
-    /* Hit flash effect */
     .hit-flash {
       animation: flash 0.1s ease-out 3;
     }
@@ -166,7 +158,6 @@ export function addFighterStyles() {
       50% { filter: brightness(3) saturate(0); }
     }
     
-    /* Block effects */
     .block-flash { 
       animation: blockFlash 0.15s ease-out;
     }
@@ -176,7 +167,6 @@ export function addFighterStyles() {
       100% { filter: brightness(1) sepia(0); }
     }
     
-    /* Perfect block effects */
     .perfect-block-flash {
       animation: perfectBlockFlash 0.2s ease-out;
       box-shadow: 0 0 30px rgba(0, 255, 255, 0.8) !important;
@@ -187,7 +177,6 @@ export function addFighterStyles() {
       100% { filter: brightness(1); }
     }
     
-    /* Guard broken state */
     .guard-broken {
       animation: guardBrokenPulse 0.5s ease-in-out infinite;
     }
@@ -196,13 +185,11 @@ export function addFighterStyles() {
       50% { filter: brightness(0.8) sepia(0.3); }
     }
     
-    /* Invincible state (during dodge/roll) */
     .invincible {
       opacity: 0.7;
       filter: brightness(1.2);
     }
 
-    /* Training dummy (punching bag style) */
     .fighter-body.dummy {
       background: linear-gradient(180deg, #555 0%, #333 60%, #1a1a1a 100%);
       border-radius: 60px 60px 18px 18px;
@@ -239,7 +226,6 @@ export function addFighterStyles() {
       opacity: 0.9;
     }
     
-    /* Intro/round animations */
     @keyframes scaleIn {
       from {
         opacity: 0;

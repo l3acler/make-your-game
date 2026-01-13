@@ -7,7 +7,7 @@ import {
   ATTACK_HEIGHT,
   ATTACK_TYPE,
   createAttack,
-} from "../core/defense-system.js";
+} from "../core/combat-system.js";
 
 // Fighter states
 export const SPRITE_FIGHTER_STATES = {
@@ -622,9 +622,8 @@ export class SpriteFighter {
         }
       }
 
-      this.spriteEl.style.backgroundSize = `${
-        sheetFrames * this.spriteWidth * this.scale
-      }px ${this.height}px`;
+      this.spriteEl.style.backgroundSize = `${sheetFrames * this.spriteWidth * this.scale
+        }px ${this.height}px`;
     }
 
     // Block effect

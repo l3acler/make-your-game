@@ -40,7 +40,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits2/Samurai/",
+      basePath: "assets/sprites2/Samurai/",
       animations: {
         idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 8, frameDuration: 0.06 },
@@ -61,7 +61,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits2/Shinobi/",
+      basePath: "assets/sprites2/Shinobi/",
       animations: {
         idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 8, frameDuration: 0.05 },
@@ -82,7 +82,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits2/Fighter/",
+      basePath: "assets/sprites2/Fighter/",
       animations: {
         idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 8, frameDuration: 0.06 },
@@ -103,7 +103,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits3/Gotoku/",
+      basePath: "assets/sprites3/Gotoku/",
       animations: {
         idle: { src: "Idle.png", frames: 5, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 7, frameDuration: 0.06 },
@@ -126,7 +126,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits3/Onre/",
+      basePath: "assets/sprites3/Onre/",
       animations: {
         idle: { src: "Idle.png", frames: 6, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 7, frameDuration: 0.06 },
@@ -149,7 +149,7 @@ export const CHARACTER_TYPES = {
     spriteConfig: {
       spriteWidth: 128,
       spriteHeight: 128,
-      basePath: "assets/sprits3/Yurei/",
+      basePath: "assets/sprites3/Yurei/",
       animations: {
         idle: { src: "Idle.png", frames: 5, frameDuration: 0.1 },
         running: { src: "Run.png", frames: 5, frameDuration: 0.06 },
@@ -225,7 +225,7 @@ export const CHARACTER_TYPES = {
       animations: {
         idle: { src: "Idle.png", frames: 10, frameDuration: 0.1 },
         attacking: { src: "Attack.png", frames: 5, frameDuration: 0.07 },
-        running : { src: "Walk.png", frames: 12, frameDuration: 0.06 },
+        running: { src: "Walk.png", frames: 12, frameDuration: 0.06 },
         hurt: { src: "Hurt.png", frames: 3, frameDuration: 0.15 },
         blocking: { src: "Idle.png", frames: 1, frameDuration: 0.08 },
         dead: { src: "Dead.png", frames: 5, frameDuration: 0.15 },

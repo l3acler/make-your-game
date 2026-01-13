@@ -1,6 +1,6 @@
 // js/entities/sprite-player.js
 import { SpriteFighter, SPRITE_FIGHTER_STATES } from "./sprite-fighter.js";
-import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/defense-system.js";
+import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/combat-system.js";
 
 export class SpritePlayer extends SpriteFighter {
   constructor(config) {

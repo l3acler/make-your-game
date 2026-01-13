@@ -8,7 +8,7 @@ import {
   ATTACK_HEIGHT,
   ATTACK_TYPE,
   createAttack,
-} from "../core/defense-system.js";
+} from "../core/combat-system.js";
 
 // Fighter states
 export const FIGHTER_STATES = {
