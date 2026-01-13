@@ -205,7 +205,7 @@ function init() {
       facing: -1,
     });
   } else {
-    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
+    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
     const randomEnemyId =
       spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
