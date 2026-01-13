@@ -125,6 +125,17 @@ function init() {
     "assets/maps/map12.png",
     "assets/maps/map13.png",
     "assets/maps/map14.png",
+    "assets/maps/map15.png",
+    "assets/maps/map16.png",
+    "assets/maps/map17.png",
+    "assets/maps/map18.png",
+    "assets/maps/map19.png",
+    "assets/maps/map20.png",
+    "assets/maps/map21.png",
+    "assets/maps/map22.png",
+    "assets/maps/map23.png",
+    "assets/maps/map24.png",
+
   ]
   const randomMap = maps[Math.floor(Math.random() * maps.length)];
   // Background

@@ -22,7 +22,10 @@ const ENEMY_TITLES = [
   ["Elite", "Shadow", "Deadly", "Fierce"], // Floor 4 - Medium-Hard
   ["Master", "Legendary", "Fearsome", "Dreaded"], // Floor 5 - Hard
   ["Demon", "Phantom", "Cursed", "Ancient"], // Floor 6 - Hard
-  ["SUPREME", "ULTIMATE", "TOWER LORD", "GRAND MASTER"], // Floor 7 - Boss
+  ["SUPREME", "ULTIMATE", "TOWER LORD", "GRAND MASTER"], // Floor 7 - expert
+  ["TOWER EMPEROR", "FINAL OVERLORD", "APEX TYRANT", "ABSOLUTE RULER"],// Floor 8 - expert
+  ["VOID EMPEROR", "ENDLESS", "OBLIVION", "FINAL EXISTENCE"] ,// Floor 9 - final_boss
+  ["COSMIC OVERLORD", "ETERNAL TYRANT", "INFINITE RULER", "OMNIPOTENT BEING"], // Floor 10 - final_boss
 ];
 
 // Floor difficulty settings
@@ -76,14 +79,33 @@ const FLOOR_SETTINGS = [
     baseStrength: 90,
     baseSpeed: 78,
     baseDefense: 80,
+  },{
+    difficulty: "expert",
+    aggressiveness: 0.9,
+    baseStrength: 100,
+    baseSpeed: 85,
+    baseDefense: 90,
+  },{
+    difficulty: "final_boss",
+    aggressiveness: 0.95,
+    baseStrength: 120,
+    baseSpeed: 90,
+    baseDefense: 100,
+    
+  },{
+    difficulty: "final_boss",
+    aggressiveness: 1.0,
+    baseStrength: 150,
+    baseSpeed: 95,
+    baseDefense: 120,
     isBoss: true,
-  },
+  }
 ];
 
 // Current tower enemies (randomized each run)
 let TOWER_ENEMIES = [];
 
-const TOTAL_FLOORS = 7;
+const TOTAL_FLOORS = 10;
 const STORAGE_KEY = "towerProgress";
 
 // ==================== TOWER STATE ====================
@@ -130,7 +152,7 @@ function generateTowerEnemies() {
     const titlePrefix = randomFrom(ENEMY_TITLES[floor - 1]);
 
     let name = `${titlePrefix} ${charType.name}`;
-    if (floor === 7) {
+    if (floor === 10) {
       name = `${titlePrefix} ${charType.name}`;
     }
 
@@ -399,7 +421,7 @@ class TowerModeController {
     let speed = Math.round(base.baseSpeed * scaleFactor);
     let defense = base.baseDefense + floor * 2;
 
-    // Boss modifiers (Floor 7)
+    // Boss modifiers (Floor 10)
     if (base.isBoss) {
       strength = Math.round(strength * 1.5); // +50% health (represented by strength)
       defense = Math.round(defense * 1.3); // Extra defense
@@ -464,8 +486,37 @@ class TowerModeController {
       });
     });
 
+    const maps = [
+      "assets/maps/map1.png",
+      "assets/maps/map2.png",
+      "assets/maps/map3.png",
+      "assets/maps/map4.png",
+      "assets/maps/map5.png",
+      "assets/maps/map6.png",
+      "assets/maps/map7.png",
+      "assets/maps/map8.png",
+      "assets/maps/map9.png",
+      "assets/maps/map10.png",
+      "assets/maps/map11.png",
+      "assets/maps/map12.png",
+      "assets/maps/map13.png",
+      "assets/maps/map14.png",
+      "assets/maps/map15.png",
+      "assets/maps/map16.png",
+      "assets/maps/map17.png",
+      "assets/maps/map18.png",
+      "assets/maps/map19.png",
+      "assets/maps/map20.png",
+      "assets/maps/map21.png",
+      "assets/maps/map22.png",
+      "assets/maps/map23.png",
+      "assets/maps/map24.png",
+    ];
+
+    const randomMap = maps[Math.floor(Math.random() * maps.length)];
+
     // Set background - FIX: correct path
-    this.bgLayer.style.backgroundImage = `url('assets/backgroond.png')`;
+    this.bgLayer.style.backgroundImage = `url('${randomMap}')`;
     this.bgLayer.style.backgroundSize = "100% 100%";
     this.bgLayer.style.backgroundPosition = "center";
     this.bgLayer.style.backgroundRepeat = "no-repeat";

@@ -16,6 +16,47 @@ body {
   overflow-x: hidden;
 }
 
+/* Game arena landing page */
+body.arena-page {
+  background: #0a0a0a;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.controls-display {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid #ff9900;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 0.75rem;
+  display: flex;
+  gap: 20px;
+  z-index: 1000;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.key {
+  background: #333;
+  border: 1px solid #666;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #ff9900;
+  font-weight: bold;
+}
+
 /* Character Select Screen */
 #character-select {
   display: grid;
