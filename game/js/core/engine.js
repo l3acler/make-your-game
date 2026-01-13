@@ -14,7 +14,7 @@ export class Engine {
     start() {
         // Initialize lastTime and begin loop
         this.lastTime = performance.now();
-        requestAnimationFrame(this.loop.bind(this));
+        requestAnimationFrame(this.loop.bind(this)); // Bind 'this' context
     }
 
     //! Main game loop
