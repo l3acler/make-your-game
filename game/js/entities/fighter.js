@@ -509,10 +509,13 @@ export class Fighter {
 
     Object.assign(this.el.style, {
       position: "absolute",
+      left: "0",
+      top: "0",
       width: this.width + "px",
       height: this.height + "px",
       willChange: "transform",
       overflow: "visible",
+      transform: `translate(${Math.round(this.position.x)}px, ${Math.round(this.position.y)}px) scaleX(${this.facing})`,
     });
 
     // Create the fighter visual

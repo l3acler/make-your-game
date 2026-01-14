@@ -492,11 +492,11 @@ body.arena-page {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
-  
+
   .map-preview {
     height: 60px;
   }
-  
+
   .map-name {
     font-size: 0.65rem;
     padding: 6px;
@@ -508,7 +508,7 @@ body.arena-page {
     grid-template-columns: 1fr 1fr;
     gap: 5px;
   }
-  
+
   .map-preview {
     height: 50px;
   }
@@ -531,11 +531,11 @@ body.arena-page {
     padding: 15px;
     width: 98%;
   }
-  
+
   .character-grid {
     gap: 12px;
   }
-  
+
   .section-title {
     font-size: 1.3rem;
   }
@@ -586,7 +586,7 @@ body.arena-page {
   .placeholder-text {
     font-size: 4rem;
   }
-  
+
   .start-button {
     margin-top: 15px;
   }
@@ -626,18 +626,18 @@ body.arena-page {
   .mode-name {
     font-size: 0.9rem;
   }
-  
+
   .character-image {
     min-height: 120px;
     max-height: 150px;
   }
-  
+
   .controls-display {
     font-size: 0.65rem;
     gap: 10px;
     padding: 6px 15px;
   }
-  
+
   .game-mode-section {
     max-height: 32vh;
   }
@@ -705,28 +705,28 @@ body.arena-page {
   .settings-options {
     gap: 10px;
   }
-  
+
   .character-preview,
   .character-grid-section,
   .game-mode-section {
     padding: 12px;
   }
-  
+
   .game-mode-section {
     max-height: 35vh;
   }
-  
+
   .controls-display {
     font-size: 0.6rem;
     gap: 8px;
     padding: 5px 12px;
     bottom: 5px;
   }
-  
+
   .control-item {
     gap: 3px;
   }
-  
+
   .key {
     padding: 1px 4px;
     font-size: 0.6rem;
@@ -780,11 +780,11 @@ body.arena-page {
     padding: 10px;
     margin-top: 10px;
   }
-  
+
   .button-text {
     font-size: 1rem;
   }
-  
+
   .button-subtitle {
     font-size: 0.65rem;
   }
@@ -810,34 +810,34 @@ body.arena-page {
     font-size: 0.75rem;
     padding: 6px;
   }
-  
+
   .character-name {
     font-size: 0.85rem;
   }
-  
+
   .character-title {
     font-size: 0.85rem;
   }
-  
+
   .stat span {
     font-size: 0.7rem;
   }
-  
+
   .game-mode-section {
     max-height: 38vh;
   }
-  
+
   .controls-display {
     font-size: 0.55rem;
     gap: 6px;
     padding: 4px 10px;
     flex-wrap: wrap;
   }
-  
+
   .control-item {
     gap: 2px;
   }
-  
+
   .key {
     padding: 1px 3px;
     font-size: 0.55rem;

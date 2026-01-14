@@ -129,7 +129,7 @@ class CharacterSelect {
       this.previewImg.style.display = "block";
       this.placeholderText.style.display = "none";
 
-      
+
     } else {
       // No image - show placeholder text
       this.previewImg.style.display = "none";
@@ -153,7 +153,7 @@ class CharacterSelect {
     this.animateStat(this.statSpeed, speed);
     this.animateStat(this.statDefense, defense);
   }
-// Animate stat bar to new value
+  // Animate stat bar to new value
   animateStat(element, value) {
     setTimeout(() => {
       element.style.width = value + "%";
@@ -198,7 +198,7 @@ class CharacterSelect {
             animation: pulse 0.5s ease-in-out;
         `;
 
-        // Append message to body
+    // Append message to body
     document.body.appendChild(message);
 
     // Remove message after 2 seconds
@@ -240,7 +240,7 @@ class CharacterSelect {
     const selectedSlot = document.querySelector(
       `.character-slot[data-character="${this.selectedCharacter}"]`
     );
-    
+
     // Prepare character data
     const characterData = {
       id: this.selectedCharacter,
