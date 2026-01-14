@@ -12,7 +12,7 @@ import { addFighterStyles } from "./ui/fighter-styles.js";
 // ==================== TOWER CONFIGURATION ====================
 
 // Available character IDs for tower enemies (all playable characters with sprites)
-const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei, Graffiti Artist
+const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14,15]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei, Graffiti Artist
 
 // Enemy name prefixes for variety
 const ENEMY_TITLES = [
