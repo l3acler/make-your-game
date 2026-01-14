@@ -6,10 +6,13 @@ class CharacterSelect {
     // Selected character and mode
     this.selectedCharacter = null;
     this.selectedMode = null;
+    this.selectedMap = "random"; // Default to random map
     // DOM elements
     this.characterSlots = document.querySelectorAll(".character-slot");
     this.modeOptions = document.querySelectorAll(".mode-option");
     this.startButton = document.getElementById("start-game");
+    this.mapSelection = document.getElementById("map-selection");
+    this.mapOptions = document.querySelectorAll(".map-option");
     // Preview elements
     this.previewImg = document.getElementById("preview-img");
     this.characterTitle = document.getElementById("character-title");
@@ -36,6 +39,11 @@ class CharacterSelect {
     //? Add click listeners to game modes
     this.modeOptions.forEach((option) => {
       option.addEventListener("click", () => this.selectMode(option));
+    });
+
+    //? Add click listeners to map options
+    this.mapOptions.forEach((option) => {
+      option.addEventListener("click", () => this.selectMap(option));
     });
 
     // Start button listener (disabled for now)
@@ -80,8 +88,27 @@ class CharacterSelect {
     option.classList.add("selected");
     this.selectedMode = mode;
 
+    // Show/hide map selection based on mode
+    if (mode === "arcade" || mode === "training") {
+      this.mapSelection.style.display = "block";
+    } else {
+      this.mapSelection.style.display = "none";
+    }
+
     // Check if can enable start button
     this.updateStartButton();
+  }
+
+  //* Handle map selection (Arcade mode only) *//
+  selectMap(option) {
+    const map = option.getAttribute("data-map");
+
+    // Remove previous selection
+    this.mapOptions.forEach((m) => m.classList.remove("selected"));
+
+    // Add selection to clicked option
+    option.classList.add("selected");
+    this.selectedMap = map;
   }
 
 
@@ -232,6 +259,7 @@ class CharacterSelect {
       mode: this.selectedMode,
       difficulty: difficulty,
       rounds: rounds,
+      map: this.selectedMap, // Include selected map
       timestamp: Date.now(),
     };
 

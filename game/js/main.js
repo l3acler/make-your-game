@@ -124,12 +124,20 @@ function init() {
     "assets/maps/map22.png",
     "assets/maps/map23.png",
     "assets/maps/map24.png",
+  ];
 
-  ]
-  const randomMap = maps[Math.floor(Math.random() * maps.length)];
+  // Use selected map or random
+  let selectedMapPath;
+  if (gameConfig?.map && gameConfig.map !== "random") {
+    const mapIndex = parseInt(gameConfig.map) - 1;
+    selectedMapPath = maps[mapIndex] || maps[Math.floor(Math.random() * maps.length)];
+  } else {
+    selectedMapPath = maps[Math.floor(Math.random() * maps.length)];
+  }
+
   // Background
   Object.assign(bgLayer.style, {
-    backgroundImage: `url('${randomMap}')`,
+    backgroundImage: `url('${selectedMapPath}')`,
     backgroundSize: "100% 100%",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",

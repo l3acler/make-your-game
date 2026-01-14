@@ -1,4 +1,4 @@
-// js/core/combat-system.js
+// js/core/defense-system.js
 // ============================================================================
 // PROFESSIONAL DEFENSE SYSTEM - 2D Fighting Game
 // Inspired by Street Fighter, Mortal Kombat, Guilty Gear, and Tekken
