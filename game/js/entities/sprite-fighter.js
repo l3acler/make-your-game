@@ -17,7 +17,6 @@ export const SPRITE_FIGHTER_STATES = {
   HURT: "hurt",
   BLOCKING: "blocking",
   PERFECT_BLOCK: "perfect_block",
-  GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
   DODGE: "dodge",
@@ -107,6 +106,30 @@ export class SpriteFighter {
         src: basePath + (animConfig.blocking?.src || "IDLE.png"),
         frames: animConfig.blocking?.frames || 1,
         frameDuration: animConfig.blocking?.frameDuration || 0.1,
+        loop: true,
+      },
+      perfect_block: {
+        src: basePath + (animConfig.perfect_block?.src || "IDLE.png"),
+        frames: animConfig.perfect_block?.frames || 1,
+        frameDuration: animConfig.perfect_block?.frameDuration || 0.1,
+        loop: true,
+      },
+      backdash: {
+        src: basePath + (animConfig.backdash?.src || "RUN.png"),
+        frames: animConfig.backdash?.frames || 16,
+        frameDuration: animConfig.backdash?.frameDuration || 0.05,
+        loop: true,
+      },
+      roll: {
+        src: basePath + (animConfig.roll?.src || "RUN.png"),
+        frames: animConfig.roll?.frames || 16,
+        frameDuration: animConfig.roll?.frameDuration || 0.03,
+        loop: true,
+      },
+      dodge: {
+        src: basePath + (animConfig.dodge?.src || "IDLE.png"),
+        frames: animConfig.dodge?.frames || 10,
+        frameDuration: animConfig.dodge?.frameDuration || 0.05,
         loop: true,
       },
     };
@@ -307,9 +330,6 @@ export class SpriteFighter {
       case DEFENSE_STATE.PERFECT_BLOCK:
         this.setState(SPRITE_FIGHTER_STATES.PERFECT_BLOCK);
         break;
-      case DEFENSE_STATE.GUARD_BROKEN:
-        this.setState(SPRITE_FIGHTER_STATES.GUARD_BROKEN);
-        break;
       case DEFENSE_STATE.BACKDASH:
         this.setState(SPRITE_FIGHTER_STATES.BACKDASH);
         break;
@@ -319,7 +339,7 @@ export class SpriteFighter {
       case DEFENSE_STATE.SPOT_DODGE:
         this.setState(SPRITE_FIGHTER_STATES.DODGE);
         break;
-      // Don't override for NEUTRAL, STANDING_BLOCK, BLOCKSTUN
+      // Don't override for NEUTRAL and STANDING_BLOCK
       // Those are handled by the block() method and normal state updates
     }
   }
@@ -379,13 +399,12 @@ export class SpriteFighter {
   }
 
   attack(attackType = ATTACK_TYPE.MEDIUM, attackHeight = ATTACK_HEIGHT.MID) {
-    // Can't attack if already attacking, on cooldown, hurt, blocking, or guard broken
+    // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
       this.attackCooldown > 0 ||
       this.isHurt ||
       this.isBlocking ||
-      this.defenseSystem.isGuardBroken ||
       this.defenseSystem.isInEscapeState()
     )
       return;
@@ -427,18 +446,13 @@ export class SpriteFighter {
   block(active) {
     if (this.isAttacking || this.isHurt) return;
 
-    // Can't block if guard is broken
-    if (active && this.defenseSystem.isGuardBroken) return;
-
     if (active) {
       this.defenseSystem.setState(DEFENSE_STATE.STANDING_BLOCK);
       this.isBlocking = true;
       this.setState(SPRITE_FIGHTER_STATES.BLOCKING);
     } else {
       // Release block
-      if (!this.defenseSystem.isInBlockstun()) {
-        this.defenseSystem.setState(DEFENSE_STATE.NEUTRAL);
-      }
+      this.defenseSystem.setState(DEFENSE_STATE.NEUTRAL);
       this.isBlocking = false;
       if (this.state === SPRITE_FIGHTER_STATES.BLOCKING) {
         this.setState(SPRITE_FIGHTER_STATES.IDLE);
@@ -494,19 +508,10 @@ export class SpriteFighter {
         // Apply pushback
         this.velocity.x = attacker.facing * blockResult.pushback;
 
-        // Check for guard break
-        if (blockResult.guardBroken) {
-          this.health = Math.max(
-            0,
-            this.health - DEFENSE_CONFIG.ANTI_TURTLE.GUARD_CRUSH_DAMAGE
-          );
-        }
-
         return {
           damage: blockResult.chipDamage,
           blocked: true,
           perfectBlock: blockResult.perfectBlock,
-          guardBroken: blockResult.guardBroken,
           result: blockResult,
         };
       }

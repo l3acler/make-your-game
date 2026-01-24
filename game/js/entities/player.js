@@ -28,11 +28,10 @@ export class Player extends Fighter {
     // Check if stamina is depleted
     const hasStamina = this.stamina > 0;
 
-    // Don't allow actions during hurt, attacking, guard broken, or escape states
+    // Don't allow actions during hurt, attacking, or escape states
     const canAct =
       !this.isHurt &&
       !this.isAttacking &&
-      !this.defenseSystem.isGuardBroken &&
       hasStamina;
     const canMove = canAct && !this.defenseSystem.isInEscapeState();
 

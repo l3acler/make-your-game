@@ -19,12 +19,6 @@ export class SpritePlayer extends SpriteFighter {
       return;
     }
 
-    // Can't act if guard broken
-    if (this.defenseSystem.isGuardBroken) {
-      this.isMoving = false;
-      return;
-    }
-
     // Blocking
     if (
       input.isDown("ShiftLeft") ||

@@ -19,7 +19,6 @@ export const FIGHTER_STATES = {
   HURT: "hurt",
   BLOCKING: "blocking",
   PERFECT_BLOCK: "perfect_block",
-  GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
   DODGE: "dodge",
@@ -89,7 +88,6 @@ export class Fighter {
       hurt: 2,
       block: 1,
       perfect_block: 1,
-      guard_broken: 3,
       backdash: 3,
       roll: 4,
       dodge: 2,
@@ -247,9 +245,6 @@ export class Fighter {
       case DEFENSE_STATE.PERFECT_BLOCK:
         this.setState(FIGHTER_STATES.PERFECT_BLOCK);
         break;
-      case DEFENSE_STATE.GUARD_BROKEN:
-        this.setState(FIGHTER_STATES.GUARD_BROKEN);
-        break;
       case DEFENSE_STATE.BACKDASH:
         this.setState(FIGHTER_STATES.BACKDASH);
         break;
@@ -259,7 +254,7 @@ export class Fighter {
       case DEFENSE_STATE.SPOT_DODGE:
         this.setState(FIGHTER_STATES.DODGE);
         break;
-      // Don't override for NEUTRAL, STANDING_BLOCK, BLOCKSTUN
+      // Don't override for NEUTRAL and STANDING_BLOCK
       // Those are handled by the block() method and normal state updates
     }
   }
@@ -291,7 +286,6 @@ export class Fighter {
       [FIGHTER_STATES.HURT]: "hurt",
       [FIGHTER_STATES.BLOCKING]: "block",
       [FIGHTER_STATES.PERFECT_BLOCK]: "block",
-      [FIGHTER_STATES.GUARD_BROKEN]: "guard_broken",
       [FIGHTER_STATES.BACKDASH]: "backdash",
       [FIGHTER_STATES.ROLL]: "roll",
       [FIGHTER_STATES.DODGE]: "dodge",
@@ -310,13 +304,12 @@ export class Fighter {
 
   // Perform an attack
   attack(attackType = ATTACK_TYPE.MEDIUM, attackHeight = ATTACK_HEIGHT.MID) {
-    // Can't attack if already attacking, on cooldown, hurt, blocking, or guard broken
+    // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
       this.attackCooldown > 0 ||
       this.isHurt ||
       this.isBlocking ||
-      this.defenseSystem.isGuardBroken ||
       this.defenseSystem.isInEscapeState()
     )
       return;
@@ -359,9 +352,6 @@ export class Fighter {
   block(active) {
     if (this.isAttacking || this.isHurt) return;
 
-    // Can't block if guard is broken
-    if (active && this.defenseSystem.isGuardBroken) return;
-
     this.blockHeld = active;
 
     if (active) {
@@ -370,9 +360,7 @@ export class Fighter {
       this.setState(FIGHTER_STATES.BLOCKING);
     } else {
       // Release block
-      if (!this.defenseSystem.isInBlockstun()) {
-        this.defenseSystem.setState(DEFENSE_STATE.NEUTRAL);
-      }
+      this.defenseSystem.setState(DEFENSE_STATE.NEUTRAL);
       this.isBlocking = false;
       if (this.state === FIGHTER_STATES.BLOCKING) {
         this.setState(FIGHTER_STATES.IDLE);
@@ -435,20 +423,11 @@ export class Fighter {
         // Apply pushback
         this.velocity.x = attacker.facing * blockResult.pushback;
 
-        // Check for guard break
-        if (blockResult.guardBroken) {
-          this.health = Math.max(
-            0,
-            this.health - DEFENSE_CONFIG.ANTI_TURTLE.GUARD_CRUSH_DAMAGE
-          );
-        }
-
         // Successful block
         return {
           damage: blockResult.chipDamage,
           blocked: true,
           perfectBlock: blockResult.perfectBlock,
-          guardBroken: blockResult.guardBroken,
           result: blockResult,
         };
       }

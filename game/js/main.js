@@ -202,7 +202,7 @@ function init() {
       facing: -1,
     });
   } else {
-    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,15]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
+    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
     const randomEnemyId =
       spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
@@ -436,8 +436,13 @@ function update(dt) {
   // Update input state AFTER reading (for justPressed tracking)
   input.update();
 
-  hitRegistered.player = false;
-  hitRegistered.enemy = false;
+  // Only reset hit registration when the attack is no longer active
+  if (!player.attackBox.active) {
+    hitRegistered.player = false;
+  }
+  if (!enemy.attackBox.active) {
+    hitRegistered.enemy = false;
+  }
 
   if (player.isAttackHitting(enemy) && !hitRegistered.player) {
     const damageResult = enemy.takeDamage(player.attackBox.damage, player);
@@ -449,6 +454,11 @@ function update(dt) {
     if (damage > 0) {
       score += damage * 10;
       showHitEffect(enemy);
+
+      // Register hit for block charge regeneration
+      if (typeof damageResult === "object" && !damageResult.blocked) {
+        player.defenseSystem.registerHit();
+      }
     }
 
     if (trainingMode) {
@@ -460,9 +470,6 @@ function update(dt) {
         showBlockEffect(enemy, damageResult.perfectBlock);
         if (damageResult.perfectBlock && defenseScreenEffects) {
           defenseScreenEffects.triggerEffect("perfect_block");
-        }
-        if (damageResult.guardBroken && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("guard_break");
         }
       }
     }
@@ -477,6 +484,11 @@ function update(dt) {
 
     if (damage > 0) {
       showHitEffect(player);
+
+      // Register hit for block charge regeneration
+      if (typeof damageResult === "object" && !damageResult.blocked) {
+        enemy.defenseSystem.registerHit();
+      }
     }
 
     if (typeof damageResult === "object") {
@@ -484,9 +496,6 @@ function update(dt) {
         showBlockEffect(player, damageResult.perfectBlock);
         if (damageResult.perfectBlock && defenseScreenEffects) {
           defenseScreenEffects.triggerEffect("perfect_block");
-        }
-        if (damageResult.guardBroken && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("guard_break");
         }
       }
     }
@@ -1040,7 +1049,6 @@ function updateFighterDefenseVisuals(fighter) {
 
   // Toggle visual classes based on defense state
   fighter.el.classList.toggle("invincible", ds.isInvincible);
-  fighter.el.classList.toggle("guard-broken", ds.isGuardBroken);
 
   // Perfect block flash
   if (ds.perfectBlockFlashTimer > 0) {

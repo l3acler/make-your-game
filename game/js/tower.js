@@ -12,7 +12,7 @@ import { addFighterStyles } from "./ui/fighter-styles.js";
 // ==================== TOWER CONFIGURATION ====================
 
 // Available character IDs for tower enemies (all playable characters with sprites)
-const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14,15]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei, Graffiti Artist
+const AVAILABLE_CHARACTERS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; // Samurai, Dark Samurai, Shinobi, Fighter, Gotoku, Onre, Yurei, Graffiti Artist
 
 // Enemy name prefixes for variety
 const ENEMY_TITLES = [
@@ -24,7 +24,7 @@ const ENEMY_TITLES = [
   ["Demon", "Phantom", "Cursed", "Ancient"], // Floor 6 - Hard
   ["SUPREME", "ULTIMATE", "TOWER LORD", "GRAND MASTER"], // Floor 7 - expert
   ["TOWER EMPEROR", "FINAL OVERLORD", "APEX TYRANT", "ABSOLUTE RULER"],// Floor 8 - expert
-  ["VOID EMPEROR", "ENDLESS", "OBLIVION", "FINAL EXISTENCE"] ,// Floor 9 - final_boss
+  ["VOID EMPEROR", "ENDLESS", "OBLIVION", "FINAL EXISTENCE"],// Floor 9 - final_boss
   ["COSMIC OVERLORD", "ETERNAL TYRANT", "INFINITE RULER", "OMNIPOTENT BEING"], // Floor 10 - final_boss
 ];
 
@@ -79,20 +79,20 @@ const FLOOR_SETTINGS = [
     baseStrength: 90,
     baseSpeed: 78,
     baseDefense: 80,
-  },{
+  }, {
     difficulty: "expert",
     aggressiveness: 0.9,
     baseStrength: 100,
     baseSpeed: 85,
     baseDefense: 90,
-  },{
+  }, {
     difficulty: "final_boss",
     aggressiveness: 0.95,
     baseStrength: 120,
     baseSpeed: 90,
     baseDefense: 100,
-    
-  },{
+
+  }, {
     difficulty: "final_boss",
     aggressiveness: 1.0,
     baseStrength: 150,
@@ -763,11 +763,10 @@ class TowerModeController {
 
     overlay.innerHTML = `
             <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">
-                ${
-                  enemyConfig.isBoss
-                    ? "🔥 BOSS FLOOR 🔥"
-                    : `FLOOR ${this.currentFloor}`
-                }
+                ${enemyConfig.isBoss
+        ? "🔥 BOSS FLOOR 🔥"
+        : `FLOOR ${this.currentFloor}`
+      }
             </div>
             <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">
                 ${config?.character?.name || "PLAYER"}
@@ -832,8 +831,13 @@ class TowerModeController {
 
     this.input.update();
 
-    this.hitRegistered.player = false;
-    this.hitRegistered.enemy = false;
+    // Only reset hit registration when the attack is no longer active
+    if (!this.player.attackBox.active) {
+      this.hitRegistered.player = false;
+    }
+    if (!this.enemy.attackBox.active) {
+      this.hitRegistered.enemy = false;
+    }
 
     // Check player attack hitting enemy
     if (this.player.isAttackHitting(this.enemy) && !this.hitRegistered.player) {
@@ -848,6 +852,11 @@ class TowerModeController {
 
       if (damage > 0) {
         this.showHitEffect(this.enemy);
+
+        // Register hit for block charge regeneration
+        if (typeof damageResult === "object" && !damageResult.blocked) {
+          this.player.defenseSystem.registerHit();
+        }
       }
 
       if (typeof damageResult === "object") {
@@ -855,9 +864,6 @@ class TowerModeController {
           this.showBlockEffect(this.enemy, damageResult.perfectBlock);
           if (damageResult.perfectBlock && this.defenseScreenEffects) {
             this.defenseScreenEffects.triggerEffect("perfect_block");
-          }
-          if (damageResult.guardBroken && this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("guard_break");
           }
         }
       }
@@ -876,6 +882,11 @@ class TowerModeController {
 
       if (damage > 0) {
         this.showHitEffect(this.player);
+
+        // Register hit for block charge regeneration
+        if (typeof damageResult === "object" && !damageResult.blocked) {
+          this.enemy.defenseSystem.registerHit();
+        }
       }
 
       if (typeof damageResult === "object") {
@@ -883,9 +894,6 @@ class TowerModeController {
           this.showBlockEffect(this.player, damageResult.perfectBlock);
           if (damageResult.perfectBlock && this.defenseScreenEffects) {
             this.defenseScreenEffects.triggerEffect("perfect_block");
-          }
-          if (damageResult.guardBroken && this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("guard_break");
           }
         }
       }
@@ -975,7 +983,6 @@ class TowerModeController {
     const ds = fighter.defenseSystem;
 
     fighter.el.classList.toggle("invincible", ds.isInvincible);
-    fighter.el.classList.toggle("guard-broken", ds.isGuardBroken);
 
     if (ds.perfectBlockFlashTimer > 0) {
       fighter.el.classList.add("perfect-block-flash");

@@ -24,18 +24,10 @@
 // =============================================================================
 
 export const DEFENSE_CONFIG = {
-  // Guard Meter Configuration
-  GUARD_METER: {
-    MAX_VALUE: 100,
-    DEPLETION_RATE: {
-      LIGHT_ATTACK: 5,
-      MEDIUM_ATTACK: 10,
-      HEAVY_ATTACK: 15,
-    },
-    REGEN_RATE: 8, // Points per second when not blocking
-    REGEN_DELAY: 1.5, // Seconds before regeneration starts
-    BREAK_STUN_DURATION: 1.2, // Seconds of stun when guard breaks
-    DANGER_THRESHOLD: 25, // Visual warning threshold
+  // Block Charges Configuration
+  BLOCK_CHARGES: {
+    MAX_CHARGES: 3, // Maximum block charges
+    HITS_TO_REGEN: 2, // Hits needed to regenerate 1 charge
   },
 
   // Blocking Configuration
@@ -46,17 +38,13 @@ export const DEFENSE_CONFIG = {
     FRAME_ADVANTAGE_LIGHT: -2, // Frames after blocking light attack
     FRAME_ADVANTAGE_MEDIUM: -4, // Frames after blocking medium attack
     FRAME_ADVANTAGE_HEAVY: -8, // Frames after blocking heavy attack
-    BLOCKSTUN_LIGHT: 0.1, // Seconds of blockstun
-    BLOCKSTUN_MEDIUM: 0.15,
-    BLOCKSTUN_HEAVY: 0.25,
   },
 
-  // Perfect Block / Just Guard Configuration
+  // Perfect Block Configuration
   PERFECT_BLOCK: {
     WINDOW_FRAMES: 6, // 6 frames = ~100ms at 60fps
     WINDOW_MS: 100, // Milliseconds window
     CHIP_REDUCTION: 1.0, // 100% chip damage reduction
-    GUARD_METER_REDUCTION: 0.5, // 50% less guard meter usage
     RECOVERY_BONUS_FRAMES: 4, // Faster recovery
     FLASH_DURATION: 0.15, // Visual feedback duration
   },
@@ -91,10 +79,8 @@ export const DEFENSE_CONFIG = {
 
   // Anti-Turtling Mechanisms
   ANTI_TURTLE: {
-    GUARD_CRUSH_DAMAGE: 25, // Damage on guard break
     CONTINUOUS_BLOCK_PENALTY: {
       THRESHOLD_SECONDS: 3, // Start penalty after 3s blocking
-      GUARD_DRAIN_MULTIPLIER: 1.5, // 50% faster guard drain
       PUSHBACK_MULTIPLIER: 1.3, // 30% more pushback
     },
     THROW_BEATS_BLOCK: true, // Throws beat blocking
@@ -104,8 +90,6 @@ export const DEFENSE_CONFIG = {
   // Visual & Audio Feedback
   FEEDBACK: {
     PERFECT_BLOCK_FREEZE: 0.05, // Slight hitfreeze on perfect block
-    GUARD_BREAK_FREEZE: 0.2, // Longer freeze on guard break
-    SCREEN_SHAKE_GUARD_BREAK: 10, // Pixels of screen shake
   },
 };
 
@@ -134,9 +118,7 @@ export const ATTACK_TYPE = {
 export const DEFENSE_STATE = {
   NEUTRAL: "neutral",
   STANDING_BLOCK: "standing_block",
-  BLOCKSTUN: "blockstun",
   PERFECT_BLOCK: "perfect_block",
-  GUARD_BROKEN: "guard_broken",
   BACKDASH: "backdash",
   ROLL: "roll",
   SPOT_DODGE: "spot_dodge",
@@ -151,17 +133,13 @@ export class DefenseSystem {
   constructor(fighter) {
     this.fighter = fighter;
 
-    // Guard Meter
-    this.guardMeter = DEFENSE_CONFIG.GUARD_METER.MAX_VALUE;
-    this.maxGuardMeter = DEFENSE_CONFIG.GUARD_METER.MAX_VALUE;
-    this.guardRegenTimer = 0;
-    this.isGuardBroken = false;
-    this.guardBrokenTimer = 0;
-
     // Defense State
     this.state = DEFENSE_STATE.NEUTRAL;
     this.stateTimer = 0;
-    this.blockstunRemaining = 0;
+
+    // Block Charges
+    this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
+    this.hitCounter = 0; // Tracks hits landed to regenerate charges
 
     // Perfect Block
     this.blockInputTime = 0;
@@ -183,7 +161,6 @@ export class DefenseSystem {
     this.stats = {
       blocksTotal: 0,
       perfectBlocks: 0,
-      guardBreaks: 0,
       escapesUsed: 0,
     };
 
@@ -197,63 +174,23 @@ export class DefenseSystem {
 
   update(dt, input) {
     this.updateTimers(dt);
-    this.updateGuardMeter(dt);
     this.updateState(dt);
     this.updateVisualEffects(dt);
     this.processInput(input, dt);
   }
 
   updateTimers(dt) {
-    if (this.blockstunRemaining > 0) this.blockstunRemaining -= dt;
     if (this.backdashCooldown > 0) this.backdashCooldown -= dt;
     if (this.rollCooldown > 0) this.rollCooldown -= dt;
     if (this.spotDodgeCooldown > 0) this.spotDodgeCooldown -= dt;
     if (this.escapeTimer > 0) this.escapeTimer -= dt;
-    if (this.guardBrokenTimer > 0) this.guardBrokenTimer -= dt;
     if (this.perfectBlockFlashTimer > 0) this.perfectBlockFlashTimer -= dt;
-  }
-
-  updateGuardMeter(dt) {
-    // Guard broken state
-    if (this.isGuardBroken) {
-      if (this.guardBrokenTimer <= 0) {
-        this.isGuardBroken = false;
-        this.guardMeter = this.maxGuardMeter * 0.3; // Recover to 30%
-        this.setState(DEFENSE_STATE.NEUTRAL);
-      }
-      return;
-    }
-
-    // Regeneration when not blocking
-    if (!this.isBlocking() && this.guardMeter < this.maxGuardMeter) {
-      this.guardRegenTimer += dt;
-      if (this.guardRegenTimer >= DEFENSE_CONFIG.GUARD_METER.REGEN_DELAY) {
-        this.guardMeter = Math.min(
-          this.maxGuardMeter,
-          this.guardMeter + DEFENSE_CONFIG.GUARD_METER.REGEN_RATE * dt
-        );
-      }
-    } else {
-      this.guardRegenTimer = 0;
-    }
   }
 
   updateState(dt) {
     this.stateTimer += dt;
 
     switch (this.state) {
-      case DEFENSE_STATE.BLOCKSTUN:
-        if (this.blockstunRemaining <= 0) {
-          this.setState(DEFENSE_STATE.NEUTRAL);
-        }
-        break;
-
-      case DEFENSE_STATE.GUARD_BROKEN:
-        if (this.guardBrokenTimer <= 0) {
-          this.setState(DEFENSE_STATE.NEUTRAL);
-        }
-        break;
-
       case DEFENSE_STATE.BACKDASH:
       case DEFENSE_STATE.ROLL:
       case DEFENSE_STATE.SPOT_DODGE:
@@ -304,7 +241,7 @@ export class DefenseSystem {
   // ===========================================================================
 
   processInput(input, dt) {
-    if (!input || this.isGuardBroken || this.blockstunRemaining > 0) return;
+    if (!input) return;
 
     // Can't input during escape animations
     if (this.isInEscapeState()) return;
@@ -342,23 +279,22 @@ export class DefenseSystem {
       perfectBlock: false,
       damage: attack.damage,
       chipDamage: 0,
-      guardDamage: 0,
       pushback: 0,
-      blockstun: 0,
       frameAdvantage: 0,
       feedback: null,
+      blockBroken: false,
     };
 
-    // Can't block if guard is broken
-    if (this.isGuardBroken) {
-      result.feedback = { type: "guard_broken", message: "GUARD BROKEN!" };
+    // Check if we have block charges remaining
+    if (this.blockCharges <= 0) {
+      result.feedback = { type: "no_blocks", message: "NO BLOCKS!" };
       return result;
     }
 
     // Check if block direction matches attack height
     const canBlock = this.canBlockAttack(attack, true, false);
     if (!canBlock) {
-      result.feedback = { type: "wrong_guard", message: "WRONG GUARD!" };
+      result.feedback = { type: "wrong_block", message: "WRONG BLOCK!" };
       return result;
     }
 
@@ -372,10 +308,6 @@ export class DefenseSystem {
     if (isPerfectBlock) {
       result.damage = 0;
       result.chipDamage = 0;
-      result.guardDamage =
-        this.calculateGuardDamage(attack) *
-        (1 - DEFENSE_CONFIG.PERFECT_BLOCK.GUARD_METER_REDUCTION);
-      result.blockstun = this.getBlockstun(attack.type) * 0.5;
       result.frameAdvantage =
         DEFENSE_CONFIG.PERFECT_BLOCK.RECOVERY_BONUS_FRAMES;
       result.feedback = {
@@ -388,8 +320,6 @@ export class DefenseSystem {
     } else {
       result.damage = 0;
       result.chipDamage = 0;
-      result.guardDamage = this.calculateGuardDamage(attack);
-      result.blockstun = this.getBlockstun(attack.type);
       result.frameAdvantage = this.getFrameAdvantage(attack.type);
       result.feedback = { type: "block", message: "BLOCKED" };
     }
@@ -405,26 +335,28 @@ export class DefenseSystem {
       this.continuousBlockTime >
       DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.THRESHOLD_SECONDS
     ) {
-      result.guardDamage *=
-        DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.GUARD_DRAIN_MULTIPLIER;
       result.pushback *=
         DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.PUSHBACK_MULTIPLIER;
     }
 
-    // Apply guard damage
-    this.applyGuardDamage(result.guardDamage);
-
-    // Enter blockstun
-    this.blockstunRemaining = result.blockstun;
+    // Set blocking state
     this.setState(
       result.perfectBlock
         ? DEFENSE_STATE.PERFECT_BLOCK
-        : DEFENSE_STATE.BLOCKSTUN
+        : DEFENSE_STATE.STANDING_BLOCK
     );
+
+    // Consume a block charge (perfect blocks don't consume charges)
+    if (!result.perfectBlock) {
+      this.blockCharges--;
+      if (this.blockCharges <= 0) {
+        result.blockBroken = true;
+        result.feedback = { type: "block_broken", message: "BLOCK BROKEN!" };
+      }
+    }
 
     // Update tracking
     this.stats.blocksTotal++;
-    this.continuousBlockTime += result.blockstun;
 
     return result;
   }
@@ -452,33 +384,6 @@ export class DefenseSystem {
     return timeSinceBlockInput <= DEFENSE_CONFIG.PERFECT_BLOCK.WINDOW_MS;
   }
 
-  calculateGuardDamage(attack) {
-    const baseGuardDamage = DEFENSE_CONFIG.GUARD_METER.DEPLETION_RATE;
-    switch (attack.type) {
-      case ATTACK_TYPE.LIGHT:
-        return baseGuardDamage.LIGHT_ATTACK;
-      case ATTACK_TYPE.MEDIUM:
-        return baseGuardDamage.MEDIUM_ATTACK;
-      case ATTACK_TYPE.HEAVY:
-        return baseGuardDamage.HEAVY_ATTACK;
-      default:
-        return baseGuardDamage.MEDIUM_ATTACK;
-    }
-  }
-
-  getBlockstun(attackType) {
-    switch (attackType) {
-      case ATTACK_TYPE.LIGHT:
-        return DEFENSE_CONFIG.BLOCKING.BLOCKSTUN_LIGHT;
-      case ATTACK_TYPE.MEDIUM:
-        return DEFENSE_CONFIG.BLOCKING.BLOCKSTUN_MEDIUM;
-      case ATTACK_TYPE.HEAVY:
-        return DEFENSE_CONFIG.BLOCKING.BLOCKSTUN_HEAVY;
-      default:
-        return DEFENSE_CONFIG.BLOCKING.BLOCKSTUN_MEDIUM;
-    }
-  }
-
   getFrameAdvantage(attackType) {
     switch (attackType) {
       case ATTACK_TYPE.LIGHT:
@@ -492,35 +397,6 @@ export class DefenseSystem {
     }
   }
 
-  applyGuardDamage(amount) {
-    this.guardMeter = Math.max(0, this.guardMeter - amount);
-
-    if (this.guardMeter <= 0) {
-      this.triggerGuardBreak();
-    }
-  }
-
-  triggerGuardBreak() {
-    this.isGuardBroken = true;
-    this.guardBrokenTimer = DEFENSE_CONFIG.GUARD_METER.BREAK_STUN_DURATION;
-    this.guardMeter = 0;
-    this.setState(DEFENSE_STATE.GUARD_BROKEN);
-    this.stats.guardBreaks++;
-
-    // Create visual effect
-    this.addVisualEffect({
-      type: "guard_break",
-      duration: DEFENSE_CONFIG.FEEDBACK.GUARD_BREAK_FREEZE,
-      screenShake: DEFENSE_CONFIG.FEEDBACK.SCREEN_SHAKE_GUARD_BREAK,
-    });
-
-    return {
-      guardBroken: true,
-      stunDuration: this.guardBrokenTimer,
-      damage: DEFENSE_CONFIG.ANTI_TURTLE.GUARD_CRUSH_DAMAGE,
-    };
-  }
-
   // ===========================================================================
   // ESCAPE OPTIONS
   // ===========================================================================
@@ -528,8 +404,7 @@ export class DefenseSystem {
   canBackdash() {
     return (
       this.backdashCooldown <= 0 &&
-      this.state === DEFENSE_STATE.NEUTRAL &&
-      !this.isGuardBroken
+      this.state === DEFENSE_STATE.NEUTRAL
     );
   }
 
@@ -537,7 +412,6 @@ export class DefenseSystem {
     return (
       this.rollCooldown <= 0 &&
       this.state === DEFENSE_STATE.NEUTRAL &&
-      !this.isGuardBroken &&
       (this.fighter.stamina === undefined ||
         this.fighter.stamina >= DEFENSE_CONFIG.ESCAPE.ROLL.STAMINA_COST)
     );
@@ -546,8 +420,7 @@ export class DefenseSystem {
   canSpotDodge() {
     return (
       this.spotDodgeCooldown <= 0 &&
-      this.state === DEFENSE_STATE.NEUTRAL &&
-      !this.isGuardBroken
+      this.state === DEFENSE_STATE.NEUTRAL
     );
   }
 
@@ -625,13 +498,8 @@ export class DefenseSystem {
   isBlocking() {
     return (
       this.state === DEFENSE_STATE.STANDING_BLOCK ||
-      this.state === DEFENSE_STATE.BLOCKSTUN ||
       this.state === DEFENSE_STATE.PERFECT_BLOCK
     );
-  }
-
-  isInBlockstun() {
-    return this.blockstunRemaining > 0;
   }
 
   isInEscapeState() {
@@ -644,11 +512,7 @@ export class DefenseSystem {
   }
 
   canAct() {
-    return (
-      this.state === DEFENSE_STATE.NEUTRAL &&
-      !this.isGuardBroken &&
-      this.blockstunRemaining <= 0
-    );
+    return this.state === DEFENSE_STATE.NEUTRAL;
   }
 
   isVulnerable() {
@@ -659,7 +523,7 @@ export class DefenseSystem {
         return true;
       }
     }
-    return this.isGuardBroken;
+    return false;
   }
 
   // ===========================================================================
@@ -687,14 +551,6 @@ export class DefenseSystem {
   // UI DATA
   // ===========================================================================
 
-  getGuardMeterPercent() {
-    return (this.guardMeter / this.maxGuardMeter) * 100;
-  }
-
-  isGuardDanger() {
-    return this.guardMeter <= DEFENSE_CONFIG.GUARD_METER.DANGER_THRESHOLD;
-  }
-
   getDefenseStats() {
     return { ...this.stats };
   }
@@ -704,13 +560,10 @@ export class DefenseSystem {
   // ===========================================================================
 
   reset() {
-    this.guardMeter = this.maxGuardMeter;
-    this.guardRegenTimer = 0;
-    this.isGuardBroken = false;
-    this.guardBrokenTimer = 0;
     this.state = DEFENSE_STATE.NEUTRAL;
     this.stateTimer = 0;
-    this.blockstunRemaining = 0;
+    this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
+    this.hitCounter = 0;
     this.blockInputTime = 0;
     this.lastPerfectBlock = false;
     this.perfectBlockFlashTimer = 0;
@@ -721,6 +574,45 @@ export class DefenseSystem {
     this.isInvincible = false;
     this.continuousBlockTime = 0;
     this.visualEffects = [];
+  }
+
+  // ===========================================================================
+  // BLOCK CHARGE REGENERATION
+  // ===========================================================================
+
+  /**
+   * Called when this fighter lands a hit on the opponent
+   * Tracks hits to regenerate block charges
+   */
+  registerHit() {
+    this.hitCounter++;
+    if (this.hitCounter >= DEFENSE_CONFIG.BLOCK_CHARGES.HITS_TO_REGEN) {
+      this.hitCounter = 0;
+      if (this.blockCharges < DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES) {
+        this.blockCharges++;
+      }
+    }
+  }
+
+  /**
+   * Get current block charges
+   */
+  getBlockCharges() {
+    return this.blockCharges;
+  }
+
+  /**
+   * Get max block charges
+   */
+  getMaxBlockCharges() {
+    return DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
+  }
+
+  /**
+   * Get hits until next block charge
+   */
+  getHitsUntilRegen() {
+    return DEFENSE_CONFIG.BLOCK_CHARGES.HITS_TO_REGEN - this.hitCounter;
   }
 }
 
@@ -736,8 +628,6 @@ export function createAttack(options = {}) {
     damage: options.damage || 10,
     type: options.type || ATTACK_TYPE.MEDIUM,
     height: options.height || ATTACK_HEIGHT.MID,
-    hitstun: options.hitstun || 0.2,
-    blockstun: options.blockstun || null, // Uses default if null
     pushback: options.pushback || null,
     name: options.name || "Attack",
   };
@@ -805,26 +695,23 @@ export const ATTACK_TEMPLATES = {
  * ================
  * 1. Multi-layered defense creates depth without overwhelming complexity
  * 2. Perfect block rewards reaction time and game knowledge
- * 3. Guard meter prevents infinite blocking and encourages offensive play
- * 4. Escape options provide counterplay against pressure
- * 5. Anti-turtle mechanics ensure matches stay dynamic
+ * 3. Escape options provide counterplay against pressure
+ * 4. Anti-turtle mechanics ensure matches stay dynamic
  *
  * SYSTEM WEAKNESSES (By Design):
  * ==============================
- * 1. Blocking consumes guard meter - can't block forever
- * 2. Wrong block direction = full damage
- * 3. Escape options have cooldowns and vulnerable frames
- * 4. Guard break leads to free damage
+ * 1. Wrong block direction = full damage
+ * 2. Escape options have cooldowns and vulnerable frames
  *
  * EXAMPLE COMBAT SCENARIOS:
  * ========================
  *
  * Scenario 1: Pressure Defense
  * - Attacker throws jab > jab > heavy kick string
- * - Defender blocks standing for jabs (light guard damage)
+ * - Defender blocks standing for jabs
  * - Defender must read the heavy kick and either:
- *   a) Continue blocking (takes chip + heavy guard damage)
- *   b) Perfect block (no chip, reduced guard damage, +frames)
+ *   a) Continue blocking (takes chip damage)
+ *   b) Perfect block (no chip, +frames)
  *   c) Backdash (escape pressure, reset neutral)
  *
  * Scenario 2: Mixup Defense
@@ -833,20 +720,11 @@ export const ATTACK_TEMPLATES = {
  * - Defender must block or take damage
  * - Option: Spot dodge on read (invincible, but punishable if read)
  *
- * Scenario 3: Guard Break Setup
- * - Defender's guard meter is at 20% (danger zone, flashing red)
- * - Attacker knows one more blocked special will break guard
- * - Defender options:
- *   a) Roll through attack (escape, but costs stamina + cooldown)
- *   b) Let guard break and accept the punish
- *   c) Try to interrupt with own attack (risky read)
- *
  * BALANCING CONSIDERATIONS:
  * ========================
  *
  * For Casual Players:
  * - Basic blocking is intuitive (hold back/down-back)
- * - Guard meter regenerates, allowing recovery from mistakes
  * - Backdash has generous invincibility for escaping pressure
  * - Visual feedback (flashing, colors) clearly communicates state
  *
@@ -857,7 +735,6 @@ export const ATTACK_TEMPLATES = {
  *
  * Tuning Variables:
  * - PERFECT_BLOCK.WINDOW_MS: Increase for accessibility, decrease for depth
- * - GUARD_METER.REGEN_RATE: Lower = more offensive game
  * - ESCAPE cooldowns: Shorter = more defensive options
  * - ANTI_TURTLE thresholds: Tune based on average match pacing
  */

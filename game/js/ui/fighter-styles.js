@@ -177,14 +177,6 @@ export function addFighterStyles() {
       100% { filter: brightness(1); }
     }
     
-    .guard-broken {
-      animation: guardBrokenPulse 0.5s ease-in-out infinite;
-    }
-    @keyframes guardBrokenPulse {
-      0%, 100% { filter: brightness(0.6) sepia(0.5); }
-      50% { filter: brightness(0.8) sepia(0.3); }
-    }
-    
     .invincible {
       opacity: 0.7;
       filter: brightness(1.2);

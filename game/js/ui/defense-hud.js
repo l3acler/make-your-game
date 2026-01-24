@@ -7,7 +7,7 @@ import { DEFENSE_CONFIG, DEFENSE_STATE } from "../core/combat-system.js";
 
 /**
  * Creates and manages the defense-related HUD elements
- * - Guard Meter bar
+ * - Block charges display
  * - Defense state indicators
  * - Perfect block feedback
  */
@@ -28,33 +28,19 @@ export class DefenseHUD {
     this.elements.wrapper.className = `defense-hud ${this.isPlayer ? "player" : "enemy"
       }`;
 
-    // Guard Meter
-    this.elements.guardMeterContainer = document.createElement("div");
-    this.elements.guardMeterContainer.className = "guard-meter-container";
+    // Block Charges Display
+    this.elements.blockChargesContainer = document.createElement("div");
+    this.elements.blockChargesContainer.className = "block-charges-container";
 
-    this.elements.guardMeterLabel = document.createElement("span");
-    this.elements.guardMeterLabel.className = "guard-meter-label";
-    this.elements.guardMeterLabel.textContent = "GUARD";
+    this.elements.blockChargesLabel = document.createElement("span");
+    this.elements.blockChargesLabel.className = "block-charges-label";
+    this.elements.blockChargesLabel.textContent = "BLOCKS";
 
-    this.elements.guardMeterOuter = document.createElement("div");
-    this.elements.guardMeterOuter.className = "guard-meter-outer";
+    this.elements.blockChargesIcons = document.createElement("div");
+    this.elements.blockChargesIcons.className = "block-charges-icons";
 
-    this.elements.guardMeterInner = document.createElement("div");
-    this.elements.guardMeterInner.className = "guard-meter-inner";
-
-    this.elements.guardMeterValue = document.createElement("span");
-    this.elements.guardMeterValue.className = "guard-meter-value";
-
-    this.elements.guardMeterOuter.appendChild(this.elements.guardMeterInner);
-    this.elements.guardMeterContainer.appendChild(
-      this.elements.guardMeterLabel
-    );
-    this.elements.guardMeterContainer.appendChild(
-      this.elements.guardMeterOuter
-    );
-    this.elements.guardMeterContainer.appendChild(
-      this.elements.guardMeterValue
-    );
+    this.elements.blockChargesContainer.appendChild(this.elements.blockChargesLabel);
+    this.elements.blockChargesContainer.appendChild(this.elements.blockChargesIcons);
 
     // Defense State Indicator
     this.elements.stateIndicator = document.createElement("div");
@@ -77,7 +63,7 @@ export class DefenseHUD {
     this.elements.cooldownContainer.appendChild(this.elements.dodgeCooldown);
 
     // Assemble
-    this.elements.wrapper.appendChild(this.elements.guardMeterContainer);
+    this.elements.wrapper.appendChild(this.elements.blockChargesContainer);
     this.elements.wrapper.appendChild(this.elements.stateIndicator);
     this.elements.wrapper.appendChild(this.elements.cooldownContainer);
     this.elements.wrapper.appendChild(this.elements.feedbackContainer);
@@ -118,18 +104,18 @@ export class DefenseHUD {
         align-items: flex-end;
       }
       
-      /* Guard Meter */
-      .guard-meter-container {
+      /* Block Charges Display */
+      .block-charges-container {
         display: flex;
         align-items: center;
         gap: 8px;
       }
       
-      .defense-hud.enemy .guard-meter-container {
+      .defense-hud.enemy .block-charges-container {
         flex-direction: row-reverse;
       }
       
-      .guard-meter-label {
+      .block-charges-label {
         font-size: 0.65rem;
         font-weight: bold;
         color: #88ccff;
@@ -137,44 +123,35 @@ export class DefenseHUD {
         letter-spacing: 1px;
       }
       
-      .guard-meter-outer {
-        width: 120px;
-        height: 10px;
-        background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
-        border: 2px solid #334;
+      .block-charges-icons {
+        display: flex;
+        gap: 4px;
+      }
+      
+      .block-charge {
+        width: 16px;
+        height: 16px;
         border-radius: 3px;
-        overflow: hidden;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        border: 2px solid #44aaff;
+        background: linear-gradient(180deg, #44aaff 0%, #2266cc 100%);
+        box-shadow: 0 0 8px rgba(68, 170, 255, 0.6);
+        transition: all 0.2s ease;
       }
       
-      .guard-meter-inner {
-        height: 100%;
-        width: 100%;
-        background: linear-gradient(180deg, #44aaff 0%, #2266cc 50%, #1144aa 100%);
-        transition: width 0.15s ease-out, background 0.3s;
-        box-shadow: 0 0 10px rgba(68, 170, 255, 0.5);
+      .block-charge.empty {
+        background: linear-gradient(180deg, #333 0%, #1a1a1a 100%);
+        border-color: #444;
+        box-shadow: none;
+        opacity: 0.5;
       }
       
-      .guard-meter-inner.danger {
-        background: linear-gradient(180deg, #ff4444 0%, #cc2222 50%, #aa1111 100%);
-        animation: guard-danger-pulse 0.3s ease-in-out infinite;
-        box-shadow: 0 0 15px rgba(255, 68, 68, 0.8);
+      .block-charge.regenerating {
+        animation: charge-pulse 0.5s ease-in-out infinite;
       }
       
-      .guard-meter-inner.broken {
-        width: 0% !important;
-        background: #333;
-      }
-      
-      .guard-meter-value {
-        font-size: 0.6rem;
-        color: #aaa;
-        min-width: 25px;
-      }
-      
-      @keyframes guard-danger-pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.6; }
+      @keyframes charge-pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 0.8; border-color: #66ccff; }
       }
       
       /* Defense State Indicator */
@@ -206,13 +183,6 @@ export class DefenseHUD {
         animation: perfect-glow 0.3s ease-out;
       }
       
-      .defense-state-indicator.guard-broken {
-        background: rgba(255, 0, 0, 0.5);
-        color: #ff4444;
-        border: 1px solid #ff0000;
-        animation: broken-shake 0.5s ease-out;
-      }
-      
       .defense-state-indicator.invincible {
         background: rgba(255, 255, 255, 0.3);
         color: #ffffff;
@@ -222,14 +192,6 @@ export class DefenseHUD {
       @keyframes perfect-glow {
         0% { transform: scale(1.3); box-shadow: 0 0 20px #ffd700; }
         100% { transform: scale(1); box-shadow: none; }
-      }
-      
-      @keyframes broken-shake {
-        0%, 100% { transform: translateX(0); }
-        20% { transform: translateX(-5px); }
-        40% { transform: translateX(5px); }
-        60% { transform: translateX(-3px); }
-        80% { transform: translateX(3px); }
       }
       
       /* Cooldown Indicators */
@@ -294,11 +256,6 @@ export class DefenseHUD {
         color: #ffd700;
       }
       
-      .defense-feedback.guard-broken {
-        color: #ff4444;
-        font-size: 1.2rem;
-      }
-      
       .defense-feedback.block {
         color: #88ccff;
         font-size: 0.8rem;
@@ -324,19 +281,9 @@ export class DefenseHUD {
         filter: brightness(2) saturate(1.5) !important;
       }
       
-      .fighter.guard-broken {
-        filter: brightness(0.5) saturate(0.5) !important;
-        animation: guard-broken-stagger 0.1s ease-in-out infinite;
-      }
-      
       .fighter.invincible {
         opacity: 0.6;
         filter: brightness(1.5) contrast(1.2) !important;
-      }
-      
-      @keyframes guard-broken-stagger {
-        0%, 100% { transform: translateX(0); }
-        50% { transform: translateX(2px); }
       }
     `;
 
@@ -349,24 +296,35 @@ export class DefenseHUD {
   update(defenseSystem) {
     if (!defenseSystem) return;
 
-    this.updateGuardMeter(defenseSystem);
+    this.updateBlockCharges(defenseSystem);
     this.updateStateIndicator(defenseSystem);
     this.updateCooldowns(defenseSystem);
     this.updateFeedback();
   }
 
-  updateGuardMeter(ds) {
-    const percent = ds.getGuardMeterPercent();
-    const isDanger = ds.isGuardDanger();
-    const isBroken = ds.isGuardBroken;
+  updateBlockCharges(ds) {
+    const container = this.elements.blockChargesIcons;
+    const currentCharges = ds.getBlockCharges();
+    const maxCharges = ds.getMaxBlockCharges();
+    const hitsUntilRegen = ds.getHitsUntilRegen();
 
-    this.elements.guardMeterInner.style.width = `${percent}%`;
-    this.elements.guardMeterInner.classList.toggle(
-      "danger",
-      isDanger && !isBroken
-    );
-    this.elements.guardMeterInner.classList.toggle("broken", isBroken);
-    this.elements.guardMeterValue.textContent = `${Math.ceil(percent)}%`;
+    // Clear and rebuild charge icons
+    container.innerHTML = "";
+
+    for (let i = 0; i < maxCharges; i++) {
+      const charge = document.createElement("div");
+      charge.className = "block-charge";
+
+      if (i >= currentCharges) {
+        charge.classList.add("empty");
+        // Show regeneration progress on the next empty slot
+        if (i === currentCharges && hitsUntilRegen < 3) {
+          charge.classList.add("regenerating");
+        }
+      }
+
+      container.appendChild(charge);
+    }
   }
 
   updateStateIndicator(ds) {
@@ -382,17 +340,9 @@ export class DefenseHUD {
         stateClass = "blocking";
         stateText = "BLOCKING";
         break;
-      case DEFENSE_STATE.BLOCKSTUN:
-        stateClass = "blocking";
-        stateText = "BLOCKSTUN";
-        break;
       case DEFENSE_STATE.PERFECT_BLOCK:
         stateClass = "perfect-block";
         stateText = "PERFECT!";
-        break;
-      case DEFENSE_STATE.GUARD_BROKEN:
-        stateClass = "guard-broken";
-        stateText = "GUARD BREAK!";
         break;
       case DEFENSE_STATE.BACKDASH:
       case DEFENSE_STATE.ROLL:
@@ -511,18 +461,8 @@ export class DefenseScreenEffects {
           animation: screen-perfect-flash 0.15s ease-out;
         }
         
-        .defense-screen-overlay.guard-break-flash {
-          animation: screen-guard-break 0.3s ease-out;
-        }
-        
         @keyframes screen-perfect-flash {
           0% { background: rgba(255, 215, 0, 0.4); }
-          100% { background: transparent; }
-        }
-        
-        @keyframes screen-guard-break {
-          0% { background: rgba(255, 0, 0, 0.6); }
-          50% { background: rgba(255, 0, 0, 0.3); }
           100% { background: transparent; }
         }
         
@@ -550,11 +490,6 @@ export class DefenseScreenEffects {
     switch (type) {
       case "perfect_block":
         this.overlay.classList.add("perfect-flash");
-        break;
-      case "guard_break":
-        this.overlay.classList.add("guard-break-flash");
-        this.container.classList.add("screen-shake");
-        setTimeout(() => this.container.classList.remove("screen-shake"), 200);
         break;
     }
   }
