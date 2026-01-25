@@ -23,8 +23,8 @@ const ENEMY_TITLES = [
   ["Master", "Legendary", "Fearsome", "Dreaded"], // Floor 5 - Hard
   ["Demon", "Phantom", "Cursed", "Ancient"], // Floor 6 - Hard
   ["SUPREME", "ULTIMATE", "TOWER LORD", "GRAND MASTER"], // Floor 7 - expert
-  ["TOWER EMPEROR", "FINAL OVERLORD", "APEX TYRANT", "ABSOLUTE RULER"],// Floor 8 - expert
-  ["VOID EMPEROR", "ENDLESS", "OBLIVION", "FINAL EXISTENCE"],// Floor 9 - final_boss
+  ["TOWER EMPEROR", "FINAL OVERLORD", "APEX TYRANT", "ABSOLUTE RULER"], // Floor 8 - expert
+  ["VOID EMPEROR", "ENDLESS", "OBLIVION", "FINAL EXISTENCE"], // Floor 9 - final_boss
   ["COSMIC OVERLORD", "ETERNAL TYRANT", "INFINITE RULER", "OMNIPOTENT BEING"], // Floor 10 - final_boss
 ];
 
@@ -79,27 +79,29 @@ const FLOOR_SETTINGS = [
     baseStrength: 90,
     baseSpeed: 78,
     baseDefense: 80,
-  }, {
+  },
+  {
     difficulty: "expert",
     aggressiveness: 0.9,
     baseStrength: 100,
     baseSpeed: 85,
     baseDefense: 90,
-  }, {
+  },
+  {
     difficulty: "final_boss",
     aggressiveness: 0.95,
     baseStrength: 120,
     baseSpeed: 90,
     baseDefense: 100,
-
-  }, {
+  },
+  {
     difficulty: "final_boss",
     aggressiveness: 1.0,
     baseStrength: 150,
     baseSpeed: 95,
     baseDefense: 120,
     isBoss: true,
-  }
+  },
 ];
 
 // Current tower enemies (randomized each run)
@@ -186,6 +188,9 @@ class TowerModeController {
     this.maxRounds = 3;
     this.playerWins = 0;
     this.enemyWins = 0;
+    this.roundDuration = 90;
+    this.roundTimeRemaining = this.roundDuration;
+    this.roundTimerEl = null;
 
     // Hit registration
     this.hitRegistered = { player: false, enemy: false };
@@ -249,7 +254,7 @@ class TowerModeController {
         STORAGE_KEY,
         JSON.stringify({
           unlockedFloor: this.unlockedFloor,
-        })
+        }),
       );
     } catch (e) {
       console.error("Error saving tower progress:", e);
@@ -443,6 +448,8 @@ class TowerModeController {
     this.currentRound = 1;
     this.playerWins = 0;
     this.enemyWins = 0;
+    this.roundTimeRemaining = this.roundDuration;
+    this.roundTimerEl = null;
 
     this.showScreen("tower-fight");
     this.initFight();
@@ -700,12 +707,20 @@ class TowerModeController {
       textAlign: "center",
       textShadow: "0 0 10px rgba(0,0,0,0.8)",
     });
+    const timer = document.createElement("div");
+    timer.id = "tower-round-timer";
+    timer.style.cssText =
+      "font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 6px;";
+    timer.textContent = this.formatTime(this.roundTimeRemaining);
+    this.roundTimerEl = timer;
+
     hud.innerHTML = `
-            <div style="font-size: 0.9rem; color: #888;">ROUND ${this.currentRound}/${this.maxRounds}</div>
+        <div id="tower-round-label" style="font-size: 0.9rem; color: #888;">ROUND ${this.currentRound}/${this.maxRounds}</div>
             <div id="tower-round-wins" style="font-size: 0.8rem; margin-top: 5px;">
                 <span style="color: #00aaff;">●</span> ${this.playerWins} - ${this.enemyWins} <span style="color: #ff4400;">●</span>
             </div>
         `;
+    hud.insertBefore(timer, hud.firstChild);
     this.uiLayer.appendChild(hud);
   }
 
@@ -763,10 +778,11 @@ class TowerModeController {
 
     overlay.innerHTML = `
             <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">
-                ${enemyConfig.isBoss
-        ? "🔥 BOSS FLOOR 🔥"
-        : `FLOOR ${this.currentFloor}`
-      }
+                ${
+                  enemyConfig.isBoss
+                    ? "🔥 BOSS FLOOR 🔥"
+                    : `FLOOR ${this.currentFloor}`
+                }
             </div>
             <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">
                 ${config?.character?.name || "PLAYER"}
@@ -826,6 +842,14 @@ class TowerModeController {
   update(dt) {
     if (this.gameState !== "playing") return;
 
+    this.roundTimeRemaining = Math.max(0, this.roundTimeRemaining - dt);
+    this.updateRoundTimerUI();
+
+    if (this.roundTimeRemaining <= 0) {
+      this.handleTimeUp();
+      return;
+    }
+
     this.player.update(dt, this.input, this.enemy);
     this.enemy.update(dt, this.input, this.player);
 
@@ -843,7 +867,7 @@ class TowerModeController {
     if (this.player.isAttackHitting(this.enemy) && !this.hitRegistered.player) {
       const damageResult = this.enemy.takeDamage(
         this.player.attackBox.damage,
-        this.player
+        this.player,
       );
       const damage =
         typeof damageResult === "object" ? damageResult.damage : damageResult;
@@ -873,7 +897,7 @@ class TowerModeController {
     if (this.enemy.isAttackHitting(this.player) && !this.hitRegistered.enemy) {
       const damageResult = this.player.takeDamage(
         this.enemy.attackBox.damage,
-        this.enemy
+        this.enemy,
       );
       const damage =
         typeof damageResult === "object" ? damageResult.damage : damageResult;
@@ -993,7 +1017,7 @@ class TowerModeController {
 
   // ==================== ROUND MANAGEMENT ====================
 
-  handleRoundEnd(playerWon) {
+  handleRoundEnd(playerWon, reason) {
     const winsNeeded = Math.ceil(this.maxRounds / 2);
 
     if (this.playerWins >= winsNeeded) {
@@ -1005,11 +1029,11 @@ class TowerModeController {
     } else {
       // Continue to next round
       this.currentRound++;
-      this.showRoundEnd(playerWon);
+      this.showRoundEnd(playerWon, reason);
     }
   }
 
-  showRoundEnd(playerWon) {
+  showRoundEnd(playerWon, reason = null) {
     const overlay = document.createElement("div");
     Object.assign(overlay.style, {
       position: "fixed",
@@ -1022,8 +1046,16 @@ class TowerModeController {
       zIndex: "9999",
     });
 
-    const resultColor = playerWon ? "#00ff00" : "#ff0000";
-    const resultText = playerWon ? "ROUND WON" : "ROUND LOST";
+    const isDraw = playerWon === null;
+    const resultColor = isDraw ? "#ffaa00" : playerWon ? "#00ff00" : "#ff0000";
+    const resultText = isDraw
+      ? "ROUND DRAW"
+      : playerWon
+        ? "ROUND WON"
+        : "ROUND LOST";
+    const reasonLine = reason
+      ? `<div style="font-size: 1rem; color: #ccc; margin-top: 6px;">${reason}</div>`
+      : "";
 
     overlay.innerHTML = `
             <div style="font-size: 3rem; color: ${resultColor}; font-family: 'Arial Black', sans-serif; margin-bottom: 20px; text-shadow: 0 0 20px ${resultColor};">
@@ -1035,6 +1067,7 @@ class TowerModeController {
             <div style="font-size: 1.2rem; color: #ff9900; font-family: 'Arial', sans-serif;">
                 Score: ${this.playerWins} - ${this.enemyWins}
             </div>
+          ${reasonLine}
             <div style="font-size: 1rem; color: #888; margin-top: 20px;">
                 Next round starting...
             </div>
@@ -1056,10 +1089,22 @@ class TowerModeController {
     this.player.reset(150);
     this.enemy.reset(680);
 
+    this.roundTimeRemaining = this.roundDuration;
+    this.updateRoundTimerUI();
+    this.hitRegistered = { player: false, enemy: false };
+
     this.updateRoundHUD();
 
     this.gameState = "playing";
     this.engine.resume();
+  }
+
+  updateRoundTimerUI() {
+    const timerEl =
+      this.roundTimerEl || document.getElementById("tower-round-timer");
+    if (timerEl) {
+      timerEl.textContent = this.formatTime(this.roundTimeRemaining);
+    }
   }
 
   updateRoundHUD() {
@@ -1069,11 +1114,45 @@ class TowerModeController {
     }
     const hud = document.getElementById("tower-fight-ui-hud");
     if (hud) {
-      const roundDiv = hud.querySelector("div:first-child");
+      const roundDiv = document.getElementById("tower-round-label");
       if (roundDiv) {
         roundDiv.textContent = `ROUND ${this.currentRound}/${this.maxRounds}`;
       }
     }
+    this.updateRoundTimerUI();
+  }
+
+  handleTimeUp() {
+    if (this.gameState !== "playing") return;
+
+    this.gameState = "ended";
+    if (this.engine) this.engine.pause();
+
+    const playerHealth = Math.max(0, this.player.health);
+    const enemyHealth = Math.max(0, this.enemy.health);
+
+    let playerWon = null;
+    if (playerHealth > enemyHealth) {
+      playerWon = true;
+      this.playerWins++;
+    } else if (enemyHealth > playerHealth) {
+      playerWon = false;
+      this.enemyWins++;
+    }
+
+    if (playerWon === null) {
+      this.currentRound++;
+      this.showRoundEnd(null, "TIME UP - DRAW");
+    } else {
+      this.handleRoundEnd(playerWon, "TIME UP");
+    }
+  }
+
+  formatTime(seconds) {
+    const clamped = Math.max(0, Math.ceil(seconds));
+    const minutes = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${minutes}:${secs.toString().padStart(2, "0")}`;
   }
 
   // ==================== VICTORY & DEFEAT ====================

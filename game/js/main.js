@@ -22,7 +22,7 @@ let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
 let overlayEl, btnContinue, btnRestart;
-let hudEl, roundEl, scoreEl;
+let hudEl, roundEl, scoreEl, roundTimerEl;
 let playerHealthBar, enemyHealthBar;
 let playerWinsDisplay, enemyWinsDisplay;
 
@@ -36,6 +36,9 @@ let startTime = 0;
 let pauseStartedAt = 0;
 let pausedDuration = 0;
 let score = 0;
+
+const ROUND_DURATION = 90; // seconds
+let roundTimeRemaining = ROUND_DURATION;
 
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 540;
@@ -130,7 +133,8 @@ function init() {
   let selectedMapPath;
   if (gameConfig?.map && gameConfig.map !== "random") {
     const mapIndex = parseInt(gameConfig.map) - 1;
-    selectedMapPath = maps[mapIndex] || maps[Math.floor(Math.random() * maps.length)];
+    selectedMapPath =
+      maps[mapIndex] || maps[Math.floor(Math.random() * maps.length)];
   } else {
     selectedMapPath = maps[Math.floor(Math.random() * maps.length)];
   }
@@ -302,6 +306,12 @@ function createHUD() {
     zIndex: "5",
   });
 
+  roundTimerEl = document.createElement("div");
+  roundTimerEl.style.fontSize = "2rem";
+  roundTimerEl.style.color = "#ffffff";
+  roundTimerEl.style.textShadow = "0 0 12px rgba(0,0,0,0.8)";
+  roundTimerEl.style.letterSpacing = "2px";
+
   roundEl = document.createElement("div");
   roundEl.style.fontSize = "1.5rem";
   roundEl.style.color = "#ff9900";
@@ -311,6 +321,7 @@ function createHUD() {
   scoreEl.style.fontSize = "1rem";
   scoreEl.style.marginTop = "5px";
 
+  hudEl.appendChild(roundTimerEl);
   hudEl.appendChild(roundEl);
   hudEl.appendChild(scoreEl);
   uiLayer.appendChild(hudEl);
@@ -347,6 +358,7 @@ function updateHUD() {
   if (playerWinsDisplay)
     playerWinsDisplay.textContent = "🏆".repeat(playerWins);
   if (enemyWinsDisplay) enemyWinsDisplay.textContent = "🏆".repeat(enemyWins);
+  updateRoundTimerUI();
 }
 
 function createPauseOverlay() {
@@ -429,6 +441,16 @@ function createPauseOverlay() {
 
 function update(dt) {
   if (gameState !== "playing") return;
+
+  // Round timer (only for non-training matches)
+  if (!trainingMode) {
+    roundTimeRemaining = Math.max(0, roundTimeRemaining - dt);
+    updateRoundTimerUI();
+    if (roundTimeRemaining <= 0) {
+      handleTimeUp();
+      return;
+    }
+  }
 
   player.update(dt, input, enemy);
   enemy.update(dt, input, player);
@@ -601,7 +623,9 @@ function endRound(playerWon) {
     setTimeout(() => {
       player.reset(150);
       enemy.reset(680);
+      roundTimeRemaining = ROUND_DURATION;
       updateHealthBars();
+      updateRoundTimerUI();
       showRoundStart(currentRound, () => {
         gameState = "playing";
         engine.resume();
@@ -691,6 +715,7 @@ function restartGame() {
   playerWins = 0;
   enemyWins = 0;
   score = 0;
+  roundTimeRemaining = ROUND_DURATION;
   player.reset(150);
   enemy.reset(680);
   updateHealthBars();
@@ -701,8 +726,8 @@ function restartGame() {
 }
 
 // Helpers
-function formatTime(ms) {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
+function formatTimeSeconds(seconds) {
+  const totalSec = Math.max(0, Math.ceil(seconds));
   const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
   const s = String(totalSec % 60).padStart(2, "0");
   return `${m}:${s}`;
@@ -1131,3 +1156,28 @@ function showCharacterIntro(character, callback) {
 }
 
 init();
+
+function updateRoundTimerUI() {
+  if (roundTimerEl) {
+    roundTimerEl.textContent = formatTimeSeconds(roundTimeRemaining);
+  }
+}
+
+function handleTimeUp() {
+  if (trainingMode || gameState !== "playing") return;
+
+  gameState = "round_end";
+  engine.pause();
+
+  const playerHealth = Math.max(0, player.health);
+  const enemyHealth = Math.max(0, enemy.health);
+
+  let playerWon;
+  if (playerHealth === enemyHealth) {
+    playerWon = true; // Tie-break in favor of player
+  } else {
+    playerWon = playerHealth > enemyHealth;
+  }
+
+  endRound(playerWon);
+}
