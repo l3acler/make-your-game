@@ -1,12 +1,10 @@
 
 export const DEFENSE_CONFIG = {
-  // Block Charges Configuration
   BLOCK_CHARGES: {
     MAX_CHARGES: 3,
     HITS_TO_REGEN: 2, 
   },
 
-  // Blocking Configuration
   BLOCKING: {
     CHIP_DAMAGE_PERCENT: 0.15, 
     PUSHBACK_NORMAL: 3, 
@@ -16,7 +14,6 @@ export const DEFENSE_CONFIG = {
     FRAME_ADVANTAGE_HEAVY: -8, 
   },
 
-  // Perfect Block Configuration
   PERFECT_BLOCK: {
     WINDOW_FRAMES: 6, 
     WINDOW_MS: 100, 
@@ -53,7 +50,6 @@ export const DEFENSE_CONFIG = {
     },
   },
 
-  // Anti-Turtling Mechanisms
   ANTI_TURTLE: {
     CONTINUOUS_BLOCK_PENALTY: {
       THRESHOLD_SECONDS: 3, 
@@ -63,14 +59,13 @@ export const DEFENSE_CONFIG = {
     UNBLOCKABLE_SETUP_TIME: 1.5, 
   },
 
-  // Visual & Audio Feedback
   FEEDBACK: {
     PERFECT_BLOCK_FREEZE: 0.05, 
   },
 };
 
 // =============================================================================
-// DEFENSE STATE MACHINE
+//? DEFENSE STATE MACHINE
 // =============================================================================
 
 export const DEFENSE_STATE = {
@@ -84,45 +79,38 @@ export const DEFENSE_STATE = {
 };
 
 // =============================================================================
-// DEFENSE SYSTEM CLASS
+//? DEFENSE SYSTEM CLASS
 // =============================================================================
 
 export class DefenseSystem {
   constructor(fighter) {
     this.fighter = fighter;
 
-    // Defense State
     this.state = DEFENSE_STATE.NEUTRAL;
     this.stateTimer = 0;
 
-    // Block Charges
     this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
-    this.hitCounter = 0; // Tracks hits landed to regenerate charges
+    this.hitCounter = 0; 
 
-    // Perfect Block
     this.blockInputTime = 0;
     this.lastPerfectBlock = false;
     this.perfectBlockFlashTimer = 0;
 
-    // Escape Options
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
     this.spotDodgeCooldown = 0;
     this.escapeTimer = 0;
     this.isInvincible = false;
 
-    // Anti-Turtle Tracking
     this.continuousBlockTime = 0;
     this.lastBlockDirection = null;
 
-    // Statistics (for balancing/feedback)
     this.stats = {
       blocksTotal: 0,
       perfectBlocks: 0,
       escapesUsed: 0,
     };
 
-    // Visual feedback elements
     this.visualEffects = [];
   }
 
@@ -134,7 +122,7 @@ export class DefenseSystem {
     this.updateTimers(dt);
     this.updateState(dt);
     this.updateVisualEffects(dt);
-    this.processInput(input, dt);
+    this.processInput(input);
   }
 
   updateTimers(dt) {
@@ -198,7 +186,7 @@ export class DefenseSystem {
   // INPUT PROCESSING
   // ===========================================================================
 
-  processInput(input, dt) {
+  processInput(input) {
     if (!input) return;
 
     // Can't input during escape animations
@@ -251,10 +239,8 @@ export class DefenseSystem {
 
 
 
-    // Check for perfect block
     const isPerfectBlock = this.checkPerfectBlock();
 
-    // Calculate block result
     result.blocked = true;
     result.perfectBlock = isPerfectBlock;
 
@@ -277,10 +263,8 @@ export class DefenseSystem {
       result.feedback = { type: "block", message: "BLOCKED" };
     }
 
-    // Calculate pushback
     result.pushback = DEFENSE_CONFIG.BLOCKING.PUSHBACK_NORMAL;
 
-    // Apply anti-turtle penalty
     if (
       this.continuousBlockTime >
       DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.THRESHOLD_SECONDS
@@ -289,14 +273,12 @@ export class DefenseSystem {
         DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.PUSHBACK_MULTIPLIER;
     }
 
-    // Set blocking state
     this.setState(
       result.perfectBlock
         ? DEFENSE_STATE.PERFECT_BLOCK
         : DEFENSE_STATE.STANDING_BLOCK
     );
 
-    // Consume a block charge (perfect blocks don't consume charges)
     if (!result.perfectBlock) {
       this.blockCharges--;
       if (this.blockCharges <= 0) {
@@ -305,7 +287,7 @@ export class DefenseSystem {
       }
     }
 
-    // Update tracking
+
     this.stats.blocksTotal++;
 
     return result;
@@ -324,7 +306,7 @@ export class DefenseSystem {
   }
 
   // ===========================================================================
-  // ESCAPE OPTIONS
+  //! ESCAPE OPTIONS
   // ===========================================================================
 
   canBackdash() {
@@ -418,7 +400,7 @@ export class DefenseSystem {
   }
 
   // ===========================================================================
-  // STATE QUERIES
+  // ? STATE QUERIES
   // ===========================================================================
 
   isBlocking() {
@@ -442,7 +424,6 @@ export class DefenseSystem {
   }
 
   isVulnerable() {
-    // Check if in vulnerable recovery frames
     if (this.isInEscapeState()) {
       const config = this.getEscapeConfig();
       if (config && this.stateTimer > config.INVINCIBILITY_END) {
@@ -453,7 +434,7 @@ export class DefenseSystem {
   }
 
   // ===========================================================================
-  // VISUAL EFFECTS
+  // * VISUAL EFFECTS
   // ===========================================================================
 
   addVisualEffect(effect) {
@@ -473,16 +454,13 @@ export class DefenseSystem {
     return this.visualEffects;
   }
 
-  // ===========================================================================
-  // UI DATA
-  // ===========================================================================
 
   getDefenseStats() {
     return { ...this.stats };
   }
 
   // ===========================================================================
-  // RESET
+  // ? RESET
   // ===========================================================================
 
   reset() {
@@ -503,13 +481,10 @@ export class DefenseSystem {
   }
 
   // ===========================================================================
-  // BLOCK CHARGE REGENERATION
+  //* BLOCK CHARGE REGENERATION
   // ===========================================================================
 
-  /**
-   * Called when this fighter lands a hit on the opponent
-   * Tracks hits to regenerate block charges
-   */
+
   registerHit() {
     this.hitCounter++;
     if (this.hitCounter >= DEFENSE_CONFIG.BLOCK_CHARGES.HITS_TO_REGEN) {
@@ -520,35 +495,22 @@ export class DefenseSystem {
     }
   }
 
-  /**
-   * Get current block charges
-   */
+
   getBlockCharges() {
     return this.blockCharges;
   }
 
-  /**
-   * Get max block charges
-   */
   getMaxBlockCharges() {
     return DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
   }
 
-  /**
-   * Get hits until next block charge
-   */
   getHitsUntilRegen() {
     return DEFENSE_CONFIG.BLOCK_CHARGES.HITS_TO_REGEN - this.hitCounter;
   }
 }
 
-// =============================================================================
-// HELPER FUNCTIONS FOR ATTACK CREATION
-// =============================================================================
 
-/**
- * Creates an attack object with proper defense system properties
- */
+
 export function createAttack(options = {}) {
   return {
     damage: options.damage || 10,
@@ -557,94 +519,3 @@ export function createAttack(options = {}) {
   };
 }
 
-/**
- * Pre-defined attack templates
- */
-export const ATTACK_TEMPLATES = {
-  // Light attacks
-  JAB: createAttack({
-    damage: 5,
-    name: "Jab",
-  }),
-  LOW_KICK: createAttack({
-    damage: 5,
-    name: "Low Kick",
-  }),
-
-  // Medium attacks
-  STRAIGHT: createAttack({
-    damage: 10,
-    name: "Straight",
-  }),
-  SIDE_KICK: createAttack({
-    damage: 12,
-    name: "Side Kick",
-  }),
-
-  // Heavy attacks
-  HOOK: createAttack({
-    damage: 18,
-    name: "Hook",
-  }),
-  SWEEP: createAttack({
-    damage: 15,
-    name: "Sweep",
-  }),
-  OVERHEAD_SLAM: createAttack({
-    damage: 20,
-    name: "Overhead Slam",
-  }),
-};
-
-// =============================================================================
-// DESIGN DOCUMENTATION
-// =============================================================================
-
-/**
- * SYSTEM STRENGTHS:
- * ================
- * 1. Multi-layered defense creates depth without overwhelming complexity
- * 2. Perfect block rewards reaction time and game knowledge
- * 3. Escape options provide counterplay against pressure
- * 4. Anti-turtle mechanics ensure matches stay dynamic
- *
- * SYSTEM WEAKNESSES (By Design):
- * ==============================
- * 1. Wrong block direction = full damage
- * 2. Escape options have cooldowns and vulnerable frames
- *
- * EXAMPLE COMBAT SCENARIOS:
- * ========================
- *
- * Scenario 1: Pressure Defense
- * - Attacker throws jab > jab > heavy kick string
- * - Defender blocks standing for jabs
- * - Defender must read the heavy kick and either:
- *   a) Continue blocking (takes chip damage)
- *   b) Perfect block (no chip, +frames)
- *   c) Backdash (escape pressure, reset neutral)
- *
- * Scenario 2: Mixup Defense
- * - Attacker has frame advantage after blocked attack
- * - Attacker can go: overhead or low attacks
- * - Defender must block or take damage
- * - Option: Spot dodge on read (invincible, but punishable if read)
- *
- * BALANCING CONSIDERATIONS:
- * ========================
- *
- * For Casual Players:
- * - Basic blocking is intuitive (hold back/down-back)
- * - Backdash has generous invincibility for escaping pressure
- * - Visual feedback (flashing, colors) clearly communicates state
- *
- * For Competitive Players:
- * - Perfect block timing is tight but rewarding
- * - Anti-turtle mechanics prevent stalling
- * - Frame advantage system rewards knowledge
- *
- * Tuning Variables:
- * - PERFECT_BLOCK.WINDOW_MS: Increase for accessibility, decrease for depth
- * - ESCAPE cooldowns: Shorter = more defensive options
- * - ANTI_TURTLE thresholds: Tune based on average match pacing
- */
