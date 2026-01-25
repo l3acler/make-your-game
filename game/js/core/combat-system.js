@@ -1,36 +1,34 @@
-
 export const DEFENSE_CONFIG = {
   BLOCK_CHARGES: {
     MAX_CHARGES: 3,
-    HITS_TO_REGEN: 2, 
+    HITS_TO_REGEN: 2,
   },
 
   BLOCKING: {
-    CHIP_DAMAGE_PERCENT: 0.15, 
-    PUSHBACK_NORMAL: 3, 
-    PUSHBACK_HEAVY: 6, 
-    FRAME_ADVANTAGE_LIGHT: -2, 
-    FRAME_ADVANTAGE_MEDIUM: -4, 
-    FRAME_ADVANTAGE_HEAVY: -8, 
+    CHIP_DAMAGE_PERCENT: 0.15,
+    PUSHBACK_NORMAL: 3,
+    PUSHBACK_HEAVY: 6,
+    FRAME_ADVANTAGE_LIGHT: -2,
+    FRAME_ADVANTAGE_MEDIUM: -4,
+    FRAME_ADVANTAGE_HEAVY: -8,
   },
 
   PERFECT_BLOCK: {
-    WINDOW_FRAMES: 6, 
-    WINDOW_MS: 100, 
-    CHIP_REDUCTION: 1.0, 
-    RECOVERY_BONUS_FRAMES: 4, 
-    FLASH_DURATION: 0.15, 
+    WINDOW_FRAMES: 6,
+    WINDOW_MS: 100,
+    CHIP_REDUCTION: 1.0,
+    RECOVERY_BONUS_FRAMES: 4,
+    FLASH_DURATION: 0.15,
   },
 
-  
   ESCAPE: {
     BACKDASH: {
       DISTANCE: 150,
-      DURATION: 0.3, 
-      INVINCIBILITY_START: 0, 
-      INVINCIBILITY_END: 0.15, 
-      RECOVERY_VULNERABLE: 0.12, 
-      COOLDOWN: 0.8, 
+      DURATION: 0.3,
+      INVINCIBILITY_START: 0,
+      INVINCIBILITY_END: 0.15,
+      RECOVERY_VULNERABLE: 0.12,
+      COOLDOWN: 0.8,
     },
     ROLL: {
       DISTANCE: 200,
@@ -52,15 +50,15 @@ export const DEFENSE_CONFIG = {
 
   ANTI_TURTLE: {
     CONTINUOUS_BLOCK_PENALTY: {
-      THRESHOLD_SECONDS: 3, 
-      PUSHBACK_MULTIPLIER: 1.3, 
+      THRESHOLD_SECONDS: 3,
+      PUSHBACK_MULTIPLIER: 1.3,
     },
-    THROW_BEATS_BLOCK: true, 
-    UNBLOCKABLE_SETUP_TIME: 1.5, 
+    THROW_BEATS_BLOCK: true,
+    UNBLOCKABLE_SETUP_TIME: 1.5,
   },
 
   FEEDBACK: {
-    PERFECT_BLOCK_FREEZE: 0.05, 
+    PERFECT_BLOCK_FREEZE: 0.05,
   },
 };
 
@@ -90,7 +88,7 @@ export class DefenseSystem {
     this.stateTimer = 0;
 
     this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
-    this.hitCounter = 0; 
+    this.hitCounter = 0;
 
     this.blockInputTime = 0;
     this.lastPerfectBlock = false;
@@ -237,8 +235,6 @@ export class DefenseSystem {
       return result;
     }
 
-
-
     const isPerfectBlock = this.checkPerfectBlock();
 
     result.blocked = true;
@@ -276,7 +272,7 @@ export class DefenseSystem {
     this.setState(
       result.perfectBlock
         ? DEFENSE_STATE.PERFECT_BLOCK
-        : DEFENSE_STATE.STANDING_BLOCK
+        : DEFENSE_STATE.STANDING_BLOCK,
     );
 
     if (!result.perfectBlock) {
@@ -287,13 +283,10 @@ export class DefenseSystem {
       }
     }
 
-
     this.stats.blocksTotal++;
 
     return result;
   }
-
-
 
   checkPerfectBlock() {
     const now = performance.now();
@@ -310,10 +303,7 @@ export class DefenseSystem {
   // ===========================================================================
 
   canBackdash() {
-    return (
-      this.backdashCooldown <= 0 &&
-      this.state === DEFENSE_STATE.NEUTRAL
-    );
+    return this.backdashCooldown <= 0 && this.state === DEFENSE_STATE.NEUTRAL;
   }
 
   canRoll() {
@@ -326,10 +316,7 @@ export class DefenseSystem {
   }
 
   canSpotDodge() {
-    return (
-      this.spotDodgeCooldown <= 0 &&
-      this.state === DEFENSE_STATE.NEUTRAL
-    );
+    return this.spotDodgeCooldown <= 0 && this.state === DEFENSE_STATE.NEUTRAL;
   }
 
   executeBackdash() {
@@ -454,7 +441,6 @@ export class DefenseSystem {
     return this.visualEffects;
   }
 
-
   getDefenseStats() {
     return { ...this.stats };
   }
@@ -484,7 +470,6 @@ export class DefenseSystem {
   //* BLOCK CHARGE REGENERATION
   // ===========================================================================
 
-
   registerHit() {
     this.hitCounter++;
     if (this.hitCounter >= DEFENSE_CONFIG.BLOCK_CHARGES.HITS_TO_REGEN) {
@@ -494,7 +479,6 @@ export class DefenseSystem {
       }
     }
   }
-
 
   getBlockCharges() {
     return this.blockCharges;
@@ -509,8 +493,6 @@ export class DefenseSystem {
   }
 }
 
-
-
 export function createAttack(options = {}) {
   return {
     damage: options.damage || 10,
@@ -518,4 +500,3 @@ export function createAttack(options = {}) {
     name: options.name || "Attack",
   };
 }
-
