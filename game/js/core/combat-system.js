@@ -180,6 +180,7 @@ export class DefenseSystem {
     result.chipDamage = 0;
     result.frameAdvantage = this.getFrameAdvantage();
     result.feedback = { type: "block", message: "BLOCKED" };
+    this.blockCharges--;
 
     result.pushback = DEFENSE_CONFIG.BLOCKING.PUSHBACK_NORMAL;
 
