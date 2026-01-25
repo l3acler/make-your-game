@@ -14,10 +14,9 @@ export const SPRITE_FIGHTER_STATES = {
   ATTACKING: "attacking",
   HURT: "hurt",
   BLOCKING: "blocking",
-  PERFECT_BLOCK: "perfect_block",
-  BACKDASH: "backdash",
-  ROLL: "roll",
-  DODGE: "dodge",
+  BACKDASH: "idle",
+  ROLL: "idle",
+  DODGE: "idle",
   DEAD: "dead",
 };
 
@@ -106,12 +105,7 @@ export class SpriteFighter {
         frameDuration: animConfig.blocking?.frameDuration || 0.1,
         loop: true,
       },
-      perfect_block: {
-        src: basePath + (animConfig.perfect_block?.src || "IDLE.png"),
-        frames: animConfig.perfect_block?.frames || 1,
-        frameDuration: animConfig.perfect_block?.frameDuration || 0.1,
-        loop: true,
-      },
+      // perfect_block animation removed
       backdash: {
         src: basePath + (animConfig.backdash?.src || "RUN.png"),
         frames: animConfig.backdash?.frames || 16,
@@ -323,9 +317,6 @@ export class SpriteFighter {
 
     // Map special defense states to fighter states
     switch (ds.state) {
-      case DEFENSE_STATE.PERFECT_BLOCK:
-        this.setState(SPRITE_FIGHTER_STATES.PERFECT_BLOCK);
-        break;
       case DEFENSE_STATE.BACKDASH:
         this.setState(SPRITE_FIGHTER_STATES.BACKDASH);
         break;
@@ -476,7 +467,7 @@ export class SpriteFighter {
 
     // Check for block - use defense system state
     if (this.defenseSystem.isBlocking()) {
-      const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
+      const blockResult = this.defenseSystem.attemptBlock(attack);
 
       if (blockResult.blocked) {
         // Apply chip damage

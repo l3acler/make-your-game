@@ -490,9 +490,7 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(enemy, damageResult.perfectBlock);
-        if (damageResult.perfectBlock && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("perfect_block");
-        }
+        // perfect-block visual removed
       }
     }
   }
@@ -516,9 +514,7 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(player, damageResult.perfectBlock);
-        if (damageResult.perfectBlock && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("perfect_block");
-        }
+        // perfect-block visual removed
       }
     }
   }

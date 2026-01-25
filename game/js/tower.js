@@ -886,9 +886,7 @@ class TowerModeController {
       if (typeof damageResult === "object") {
         if (damageResult.blocked) {
           this.showBlockEffect(this.enemy, damageResult.perfectBlock);
-          if (damageResult.perfectBlock && this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("perfect_block");
-          }
+          // perfect-block visual removed
         }
       }
     }
@@ -916,9 +914,7 @@ class TowerModeController {
       if (typeof damageResult === "object") {
         if (damageResult.blocked) {
           this.showBlockEffect(this.player, damageResult.perfectBlock);
-          if (damageResult.perfectBlock && this.defenseScreenEffects) {
-            this.defenseScreenEffects.triggerEffect("perfect_block");
-          }
+          // perfect-block visual removed
         }
       }
     }

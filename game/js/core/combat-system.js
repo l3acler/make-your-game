@@ -8,17 +8,6 @@ export const DEFENSE_CONFIG = {
     CHIP_DAMAGE_PERCENT: 0.15,
     PUSHBACK_NORMAL: 3,
     PUSHBACK_HEAVY: 6,
-    FRAME_ADVANTAGE_LIGHT: -2,
-    FRAME_ADVANTAGE_MEDIUM: -4,
-    FRAME_ADVANTAGE_HEAVY: -8,
-  },
-
-  PERFECT_BLOCK: {
-    WINDOW_FRAMES: 6,
-    WINDOW_MS: 100,
-    CHIP_REDUCTION: 1.0,
-    RECOVERY_BONUS_FRAMES: 4,
-    FLASH_DURATION: 0.15,
   },
 
   ESCAPE: {
@@ -62,23 +51,14 @@ export const DEFENSE_CONFIG = {
   },
 };
 
-// =============================================================================
-//? DEFENSE STATE MACHINE
-// =============================================================================
-
 export const DEFENSE_STATE = {
   NEUTRAL: "neutral",
   STANDING_BLOCK: "standing_block",
-  PERFECT_BLOCK: "perfect_block",
   BACKDASH: "backdash",
   ROLL: "roll",
   SPOT_DODGE: "spot_dodge",
   ESCAPE_RECOVERY: "escape_recovery",
 };
-
-// =============================================================================
-//? DEFENSE SYSTEM CLASS
-// =============================================================================
 
 export class DefenseSystem {
   constructor(fighter) {
@@ -90,9 +70,7 @@ export class DefenseSystem {
     this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
     this.hitCounter = 0;
 
-    this.blockInputTime = 0;
-    this.lastPerfectBlock = false;
-    this.perfectBlockFlashTimer = 0;
+    // perfect-block timing/visuals removed
 
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
@@ -105,16 +83,11 @@ export class DefenseSystem {
 
     this.stats = {
       blocksTotal: 0,
-      perfectBlocks: 0,
       escapesUsed: 0,
     };
 
     this.visualEffects = [];
   }
-
-  // ===========================================================================
-  // MAIN UPDATE LOOP
-  // ===========================================================================
 
   update(dt, input) {
     this.updateTimers(dt);
@@ -128,7 +101,7 @@ export class DefenseSystem {
     if (this.rollCooldown > 0) this.rollCooldown -= dt;
     if (this.spotDodgeCooldown > 0) this.spotDodgeCooldown -= dt;
     if (this.escapeTimer > 0) this.escapeTimer -= dt;
-    if (this.perfectBlockFlashTimer > 0) this.perfectBlockFlashTimer -= dt;
+    // perfect-block visual timer removed
   }
 
   updateState(dt) {
@@ -180,22 +153,15 @@ export class DefenseSystem {
     }
   }
 
-  // ===========================================================================
-  // INPUT PROCESSING
-  // ===========================================================================
+  //? ===========================================================================
+  //? INPUT PROCESSING
+  //? ===========================================================================
 
   processInput(input) {
     if (!input) return;
 
     // Can't input during escape animations
     if (this.isInEscapeState()) return;
-
-    const now = performance.now();
-
-    // Track block input timing for perfect block
-    if (input.justPressed && input.justPressed("block")) {
-      this.blockInputTime = now;
-    }
 
     // Escape options
     if (input.justPressed) {
@@ -213,14 +179,9 @@ export class DefenseSystem {
   // BLOCKING SYSTEM
   // ===========================================================================
 
-  /**
-   * Attempts to block an incoming attack
-   * @returns {Object} Block result with damage, type, and feedback info
-   */
-  attemptBlock(attack, isStanding = true) {
+  attemptBlock(attack) {
     const result = {
       blocked: false,
-      perfectBlock: false,
       damage: attack.damage,
       chipDamage: 0,
       pushback: 0,
@@ -235,29 +196,12 @@ export class DefenseSystem {
       return result;
     }
 
-    const isPerfectBlock = this.checkPerfectBlock();
-
+    // Perfect-block removed: always handle as standard block
     result.blocked = true;
-    result.perfectBlock = isPerfectBlock;
-
-    if (isPerfectBlock) {
-      result.damage = 0;
-      result.chipDamage = 0;
-      result.frameAdvantage =
-        DEFENSE_CONFIG.PERFECT_BLOCK.RECOVERY_BONUS_FRAMES;
-      result.feedback = {
-        type: "perfect_block",
-        message: "PERFECT!",
-      };
-      this.stats.perfectBlocks++;
-      this.lastPerfectBlock = true;
-      this.perfectBlockFlashTimer = DEFENSE_CONFIG.PERFECT_BLOCK.FLASH_DURATION;
-    } else {
-      result.damage = 0;
-      result.chipDamage = 0;
-      result.frameAdvantage = this.getFrameAdvantage(attack.type);
-      result.feedback = { type: "block", message: "BLOCKED" };
-    }
+    result.damage = 0;
+    result.chipDamage = 0;
+    result.frameAdvantage = this.getFrameAdvantage();
+    result.feedback = { type: "block", message: "BLOCKED" };
 
     result.pushback = DEFENSE_CONFIG.BLOCKING.PUSHBACK_NORMAL;
 
@@ -269,33 +213,17 @@ export class DefenseSystem {
         DEFENSE_CONFIG.ANTI_TURTLE.CONTINUOUS_BLOCK_PENALTY.PUSHBACK_MULTIPLIER;
     }
 
-    this.setState(
-      result.perfectBlock
-        ? DEFENSE_STATE.PERFECT_BLOCK
-        : DEFENSE_STATE.STANDING_BLOCK,
-    );
-
-    if (!result.perfectBlock) {
-      this.blockCharges--;
-      if (this.blockCharges <= 0) {
-        result.blockBroken = true;
-        result.feedback = { type: "block_broken", message: "BLOCK BROKEN!" };
-      }
-    }
+    this.setState(DEFENSE_STATE.STANDING_BLOCK);
 
     this.stats.blocksTotal++;
 
     return result;
   }
 
-  checkPerfectBlock() {
-    const now = performance.now();
-    const timeSinceBlockInput = now - this.blockInputTime;
-    return timeSinceBlockInput <= DEFENSE_CONFIG.PERFECT_BLOCK.WINDOW_MS;
-  }
+  // Perfect-block removed
 
-  getFrameAdvantage(attackType) {
-    return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_MEDIUM;
+  getFrameAdvantage() {
+    return -4;
   }
 
   // ===========================================================================
@@ -391,10 +319,7 @@ export class DefenseSystem {
   // ===========================================================================
 
   isBlocking() {
-    return (
-      this.state === DEFENSE_STATE.STANDING_BLOCK ||
-      this.state === DEFENSE_STATE.PERFECT_BLOCK
-    );
+    return this.state === DEFENSE_STATE.STANDING_BLOCK;
   }
 
   isInEscapeState() {
@@ -455,8 +380,7 @@ export class DefenseSystem {
     this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
     this.hitCounter = 0;
     this.blockInputTime = 0;
-    this.lastPerfectBlock = false;
-    this.perfectBlockFlashTimer = 0;
+
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
     this.spotDodgeCooldown = 0;

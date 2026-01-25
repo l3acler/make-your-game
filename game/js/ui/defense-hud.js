@@ -25,8 +25,9 @@ export class DefenseHUD {
   createElements() {
     // Main defense HUD container
     this.elements.wrapper = document.createElement("div");
-    this.elements.wrapper.className = `defense-hud ${this.isPlayer ? "player" : "enemy"
-      }`;
+    this.elements.wrapper.className = `defense-hud ${
+      this.isPlayer ? "player" : "enemy"
+    }`;
 
     // Block Charges Display
     this.elements.blockChargesContainer = document.createElement("div");
@@ -39,8 +40,12 @@ export class DefenseHUD {
     this.elements.blockChargesIcons = document.createElement("div");
     this.elements.blockChargesIcons.className = "block-charges-icons";
 
-    this.elements.blockChargesContainer.appendChild(this.elements.blockChargesLabel);
-    this.elements.blockChargesContainer.appendChild(this.elements.blockChargesIcons);
+    this.elements.blockChargesContainer.appendChild(
+      this.elements.blockChargesLabel,
+    );
+    this.elements.blockChargesContainer.appendChild(
+      this.elements.blockChargesIcons,
+    );
 
     // Defense State Indicator
     this.elements.stateIndicator = document.createElement("div");
@@ -340,10 +345,6 @@ export class DefenseHUD {
         stateClass = "blocking";
         stateText = "BLOCKING";
         break;
-      case DEFENSE_STATE.PERFECT_BLOCK:
-        stateClass = "perfect-block";
-        stateText = "PERFECT!";
-        break;
       case DEFENSE_STATE.BACKDASH:
       case DEFENSE_STATE.ROLL:
       case DEFENSE_STATE.SPOT_DODGE:
@@ -368,17 +369,17 @@ export class DefenseHUD {
     this.updateCooldownIcon(
       this.elements.backdashCooldown,
       ds.backdashCooldown,
-      DEFENSE_CONFIG.ESCAPE.BACKDASH.COOLDOWN
+      DEFENSE_CONFIG.ESCAPE.BACKDASH.COOLDOWN,
     );
     this.updateCooldownIcon(
       this.elements.rollCooldown,
       ds.rollCooldown,
-      DEFENSE_CONFIG.ESCAPE.ROLL.COOLDOWN
+      DEFENSE_CONFIG.ESCAPE.ROLL.COOLDOWN,
     );
     this.updateCooldownIcon(
       this.elements.dodgeCooldown,
       ds.spotDodgeCooldown,
-      DEFENSE_CONFIG.ESCAPE.SPOT_DODGE.COOLDOWN
+      DEFENSE_CONFIG.ESCAPE.SPOT_DODGE.COOLDOWN,
     );
   }
 
@@ -487,9 +488,9 @@ export class DefenseScreenEffects {
     // Force reflow
     void this.overlay.offsetWidth;
 
+    // perfect-block screen effect removed
     switch (type) {
-      case "perfect_block":
-        this.overlay.classList.add("perfect-flash");
+      default:
         break;
     }
   }

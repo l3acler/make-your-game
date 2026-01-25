@@ -85,7 +85,6 @@ export class Fighter {
       attack: 4,
       hurt: 2,
       block: 1,
-      perfect_block: 1,
       backdash: 3,
       roll: 4,
       dodge: 2,
@@ -238,9 +237,7 @@ export class Fighter {
 
     // Map special defense states to fighter states
     switch (ds.state) {
-      case DEFENSE_STATE.PERFECT_BLOCK:
-        this.setState(FIGHTER_STATES.PERFECT_BLOCK);
-        break;
+      // PERFECT_BLOCK removed
       case DEFENSE_STATE.BACKDASH:
         this.setState(FIGHTER_STATES.BACKDASH);
         break;
@@ -389,7 +386,7 @@ export class Fighter {
 
     // Check for block - use defense system state
     if (this.defenseSystem.isBlocking()) {
-      const blockResult = this.defenseSystem.attemptBlock(attack, true, false);
+      const blockResult = this.defenseSystem.attemptBlock(attack);
 
       // Successful block
       if (blockResult.blocked) {

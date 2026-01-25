@@ -482,7 +482,8 @@ function showFightIntro(fightNum, enemyName, callback) {
   const vs = document.createElement("div");
   vs.innerHTML = `
     <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">STAGE ${fightNum}</div>
-    <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${loadGameConfig()?.character?.name || "PLAYER"
+    <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">${
+      loadGameConfig()?.character?.name || "PLAYER"
     }</div>
     <div style="font-size: 4rem; color: ${stageColor}; animation: pulse 0.5s infinite;" class="vs-text">VS</div>
     <div style="font-size: 2rem; color: ${stageColor}; margin-top: 20px;">${enemyName.toUpperCase()}</div>
@@ -553,9 +554,7 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(enemy, damageResult.perfectBlock);
-        if (damageResult.perfectBlock && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("perfect_block");
-        }
+        // perfect-block visual removed
       }
     }
   }
@@ -582,9 +581,7 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(player, damageResult.perfectBlock);
-        if (damageResult.perfectBlock && defenseScreenEffects) {
-          defenseScreenEffects.triggerEffect("perfect_block");
-        }
+        // perfect-block visual removed
       }
     }
   }
