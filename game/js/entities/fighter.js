@@ -5,7 +5,6 @@ import {
   DefenseSystem,
   DEFENSE_STATE,
   DEFENSE_CONFIG,
-  ATTACK_TYPE,
   createAttack,
 } from "../core/combat-system.js";
 
@@ -107,7 +106,6 @@ export class Fighter {
       height: 60,
       active: false,
       damage: (10 * this.strength) / 100, // Base damage scaled by strength
-      type: ATTACK_TYPE.MEDIUM,
     };
 
     this.el = null;
@@ -301,7 +299,7 @@ export class Fighter {
   }
 
   // Perform an attack
-  attack(attackType = ATTACK_TYPE.MEDIUM) {
+  attack() {
     // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
@@ -317,26 +315,11 @@ export class Fighter {
     this.currentFrame = 0;
     this.setState(FIGHTER_STATES.ATTACKING);
 
-    // Set attack properties
-    this.attackBox.type = attackType;
-
     // Activate attack box
     setTimeout(() => {
       if (this.isAttacking) {
         this.attackBox.active = true;
         this.attackBox.damage = Math.floor(10 + this.strength / 10);
-
-        // Adjust damage based on attack type
-        switch (attackType) {
-          case ATTACK_TYPE.LIGHT:
-            this.attackBox.damage *= 0.6;
-            break;
-          case ATTACK_TYPE.HEAVY:
-            this.attackBox.damage *= 1.5;
-            break;
-          default:
-          // No special case needed
-        }
 
         setTimeout(() => {
           this.attackBox.active = false;
@@ -397,7 +380,6 @@ export class Fighter {
       attackInfo ||
       createAttack({
         damage: amount,
-        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM, // Default to medium
       });
 
     // Check for invincibility (from escapes)

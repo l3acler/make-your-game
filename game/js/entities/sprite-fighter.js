@@ -4,7 +4,6 @@ import {
   DefenseSystem,
   DEFENSE_STATE,
   DEFENSE_CONFIG,
-  ATTACK_TYPE,
   createAttack,
 } from "../core/combat-system.js";
 
@@ -183,7 +182,6 @@ export class SpriteFighter {
       height: 80,
       active: false,
       damage: 12,
-      type: ATTACK_TYPE.MEDIUM,
     };
 
     // DOM element
@@ -396,7 +394,7 @@ export class SpriteFighter {
     }
   }
 
-  attack(attackType = ATTACK_TYPE.MEDIUM) {
+  attack() {
     // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
@@ -412,29 +410,15 @@ export class SpriteFighter {
     this.currentFrame = 0;
     this.animationComplete = false;
     this.attackBox.damage = Math.floor(12 + this.strength / 8);
-    this.attackBox.type = attackType;
+    this.currentAttackAnim = "attacking";
 
-    // Adjust damage based on attack type
-    switch (attackType) {
-      case ATTACK_TYPE.LIGHT:
-        this.attackBox.damage *= 0.6;
-        this.currentAttackAnim = "attacking"; // Attack_1 for light
-        break;
-      case ATTACK_TYPE.HEAVY:
-        this.attackBox.damage *= 1.5;
-        this.currentAttackAnim = this.animations.attacking3
-          ? "attacking3"
-          : "attacking"; // Attack_3 for heavy
-        break;
-      default:
-        // Medium attack - cycle through attack animations for variety
-        if (this.animations.attacking2 && this.animations.attacking3) {
-          const attackAnims = ["attacking", "attacking2", "attacking3"];
-          this.currentAttackAnim =
-            attackAnims[Math.floor(Math.random() * attackAnims.length)];
-        } else {
-          this.currentAttackAnim = "attacking";
-        }
+    // Medium attack - cycle through attack animations for variety
+    if (this.animations.attacking2 && this.animations.attacking3) {
+      const attackAnims = ["attacking", "attacking2", "attacking3"];
+      this.currentAttackAnim =
+        attackAnims[Math.floor(Math.random() * attackAnims.length)];
+    } else {
+      this.currentAttackAnim = "attacking";
     }
 
     this.setState(SPRITE_FIGHTER_STATES.ATTACKING);
@@ -488,7 +472,6 @@ export class SpriteFighter {
       attackInfo ||
       createAttack({
         damage: amount,
-        type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
       });
 
     // Check for block - use defense system state

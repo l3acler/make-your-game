@@ -1,6 +1,5 @@
 //todo finsh js/entities/player.js
 import { Fighter, FIGHTER_STATES } from "./fighter.js";
-import { ATTACK_TYPE } from "../core/combat-system.js";
 
 // Player class extending Fighter with input handling
 export class Player extends Fighter {
@@ -58,10 +57,10 @@ export class Player extends Fighter {
       // Attack (different attack types)
       if (!this.isBlocking) {
         if (this.isKeyJustPressed(input, "attack")) {
-          this.attack(ATTACK_TYPE.MEDIUM);
+          this.attack();
         } else if (this.isKeyJustPressed(input, "heavyAttack")) {
           // Heavy overhead attack
-          this.attack(ATTACK_TYPE.HEAVY);
+          this.attack();
         }
       }
 

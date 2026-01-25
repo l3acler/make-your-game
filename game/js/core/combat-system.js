@@ -70,14 +70,6 @@ export const DEFENSE_CONFIG = {
 };
 
 // =============================================================================
-
-export const ATTACK_TYPE = {
-  LIGHT: "light",
-  MEDIUM: "medium",
-  HEAVY: "heavy",
-};
-
-// =============================================================================
 // DEFENSE STATE MACHINE
 // =============================================================================
 
@@ -286,10 +278,7 @@ export class DefenseSystem {
     }
 
     // Calculate pushback
-    result.pushback =
-      attack.type === ATTACK_TYPE.HEAVY
-        ? DEFENSE_CONFIG.BLOCKING.PUSHBACK_HEAVY
-        : DEFENSE_CONFIG.BLOCKING.PUSHBACK_NORMAL;
+    result.pushback = DEFENSE_CONFIG.BLOCKING.PUSHBACK_NORMAL;
 
     // Apply anti-turtle penalty
     if (
@@ -331,16 +320,7 @@ export class DefenseSystem {
   }
 
   getFrameAdvantage(attackType) {
-    switch (attackType) {
-      case ATTACK_TYPE.LIGHT:
-        return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_LIGHT;
-      case ATTACK_TYPE.MEDIUM:
-        return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_MEDIUM;
-      case ATTACK_TYPE.HEAVY:
-        return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_HEAVY;
-      default:
-        return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_MEDIUM;
-    }
+    return DEFENSE_CONFIG.BLOCKING.FRAME_ADVANTAGE_MEDIUM;
   }
 
   // ===========================================================================
@@ -572,7 +552,6 @@ export class DefenseSystem {
 export function createAttack(options = {}) {
   return {
     damage: options.damage || 10,
-    type: options.type || ATTACK_TYPE.MEDIUM,
     pushback: options.pushback || null,
     name: options.name || "Attack",
   };
@@ -585,41 +564,34 @@ export const ATTACK_TEMPLATES = {
   // Light attacks
   JAB: createAttack({
     damage: 5,
-    type: ATTACK_TYPE.LIGHT,
     name: "Jab",
   }),
   LOW_KICK: createAttack({
     damage: 5,
-    type: ATTACK_TYPE.LIGHT,
     name: "Low Kick",
   }),
 
   // Medium attacks
   STRAIGHT: createAttack({
     damage: 10,
-    type: ATTACK_TYPE.MEDIUM,
     name: "Straight",
   }),
   SIDE_KICK: createAttack({
     damage: 12,
-    type: ATTACK_TYPE.MEDIUM,
     name: "Side Kick",
   }),
 
   // Heavy attacks
   HOOK: createAttack({
     damage: 18,
-    type: ATTACK_TYPE.HEAVY,
     name: "Hook",
   }),
   SWEEP: createAttack({
     damage: 15,
-    type: ATTACK_TYPE.HEAVY,
     name: "Sweep",
   }),
   OVERHEAD_SLAM: createAttack({
     damage: 20,
-    type: ATTACK_TYPE.HEAVY,
     name: "Overhead Slam",
   }),
 };
