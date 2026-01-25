@@ -45,10 +45,6 @@ export const DEFENSE_CONFIG = {
     THROW_BEATS_BLOCK: true,
     UNBLOCKABLE_SETUP_TIME: 1.5,
   },
-
-  FEEDBACK: {
-    PERFECT_BLOCK_FREEZE: 0.05,
-  },
 };
 
 export const DEFENSE_STATE = {
@@ -69,9 +65,6 @@ export class DefenseSystem {
 
     this.blockCharges = DEFENSE_CONFIG.BLOCK_CHARGES.MAX_CHARGES;
     this.hitCounter = 0;
-
-    // perfect-block timing/visuals removed
-
     this.backdashCooldown = 0;
     this.rollCooldown = 0;
     this.spotDodgeCooldown = 0;
@@ -101,7 +94,6 @@ export class DefenseSystem {
     if (this.rollCooldown > 0) this.rollCooldown -= dt;
     if (this.spotDodgeCooldown > 0) this.spotDodgeCooldown -= dt;
     if (this.escapeTimer > 0) this.escapeTimer -= dt;
-    // perfect-block visual timer removed
   }
 
   updateState(dt) {
@@ -120,13 +112,11 @@ export class DefenseSystem {
     const config = this.getEscapeConfig();
     if (!config) return;
 
-    // Update invincibility window
     const elapsed = this.stateTimer;
     this.isInvincible =
       elapsed >= config.INVINCIBILITY_START &&
       elapsed <= config.INVINCIBILITY_END;
 
-    // Check if escape is complete
     if (elapsed >= config.DURATION) {
       this.isInvincible = false;
       this.setState(DEFENSE_STATE.NEUTRAL);
@@ -153,17 +143,11 @@ export class DefenseSystem {
     }
   }
 
-  //? ===========================================================================
-  //? INPUT PROCESSING
-  //? ===========================================================================
-
   processInput(input) {
     if (!input) return;
 
-    // Can't input during escape animations
     if (this.isInEscapeState()) return;
 
-    // Escape options
     if (input.justPressed) {
       if (input.justPressed("backdash") && this.canBackdash()) {
         this.executeBackdash();
@@ -174,10 +158,6 @@ export class DefenseSystem {
       }
     }
   }
-
-  // ===========================================================================
-  // BLOCKING SYSTEM
-  // ===========================================================================
 
   attemptBlock(attack) {
     const result = {
@@ -190,13 +170,11 @@ export class DefenseSystem {
       blockBroken: false,
     };
 
-    // Check if we have block charges remaining
     if (this.blockCharges <= 0) {
       result.feedback = { type: "no_blocks", message: "NO BLOCKS!" };
       return result;
     }
 
-    // Perfect-block removed: always handle as standard block
     result.blocked = true;
     result.damage = 0;
     result.chipDamage = 0;
@@ -220,15 +198,9 @@ export class DefenseSystem {
     return result;
   }
 
-  // Perfect-block removed
-
   getFrameAdvantage() {
     return -4;
   }
-
-  // ===========================================================================
-  //! ESCAPE OPTIONS
-  // ===========================================================================
 
   canBackdash() {
     return this.backdashCooldown <= 0 && this.state === DEFENSE_STATE.NEUTRAL;
@@ -256,7 +228,6 @@ export class DefenseSystem {
     this.isInvincible = true;
     this.stats.escapesUsed++;
 
-    // Apply movement
     const direction = this.fighter.facing * -1; // Opposite facing direction
     this.fighter.velocity.x = (config.DISTANCE / config.DURATION) * direction;
 
@@ -283,7 +254,6 @@ export class DefenseSystem {
       this.fighter.stamina -= config.STAMINA_COST;
     }
 
-    // Apply movement (rolls forward through opponent)
     const direction = this.fighter.facing;
     this.fighter.velocity.x = (config.DISTANCE / config.DURATION) * direction;
 
@@ -314,10 +284,6 @@ export class DefenseSystem {
     return true;
   }
 
-  // ===========================================================================
-  // ? STATE QUERIES
-  // ===========================================================================
-
   isBlocking() {
     return this.state === DEFENSE_STATE.STANDING_BLOCK;
   }
@@ -345,10 +311,6 @@ export class DefenseSystem {
     return false;
   }
 
-  // ===========================================================================
-  // * VISUAL EFFECTS
-  // ===========================================================================
-
   addVisualEffect(effect) {
     effect.startTime = performance.now();
     effect.elapsed = 0;
@@ -370,10 +332,6 @@ export class DefenseSystem {
     return { ...this.stats };
   }
 
-  // ===========================================================================
-  // ? RESET
-  // ===========================================================================
-
   reset() {
     this.state = DEFENSE_STATE.NEUTRAL;
     this.stateTimer = 0;
@@ -389,10 +347,6 @@ export class DefenseSystem {
     this.continuousBlockTime = 0;
     this.visualEffects = [];
   }
-
-  // ===========================================================================
-  //* BLOCK CHARGE REGENERATION
-  // ===========================================================================
 
   registerHit() {
     this.hitCounter++;
