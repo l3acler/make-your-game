@@ -4,7 +4,6 @@ import {
   DefenseSystem,
   DEFENSE_STATE,
   DEFENSE_CONFIG,
-  ATTACK_HEIGHT,
   ATTACK_TYPE,
   createAttack,
 } from "../core/combat-system.js";
@@ -185,7 +184,6 @@ export class SpriteFighter {
       active: false,
       damage: 12,
       type: ATTACK_TYPE.MEDIUM,
-      attackHeight: ATTACK_HEIGHT.MID,
     };
 
     // DOM element
@@ -309,7 +307,7 @@ export class SpriteFighter {
       if (this.staminaRegenTimer >= this.staminaRegenDelay) {
         this.stamina = Math.min(
           this.maxStamina,
-          this.stamina + this.staminaRegenRate * dt
+          this.stamina + this.staminaRegenRate * dt,
         );
       }
     }
@@ -398,7 +396,7 @@ export class SpriteFighter {
     }
   }
 
-  attack(attackType = ATTACK_TYPE.MEDIUM, attackHeight = ATTACK_HEIGHT.MID) {
+  attack(attackType = ATTACK_TYPE.MEDIUM) {
     // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
@@ -415,7 +413,6 @@ export class SpriteFighter {
     this.animationComplete = false;
     this.attackBox.damage = Math.floor(12 + this.strength / 8);
     this.attackBox.type = attackType;
-    this.attackBox.attackHeight = attackHeight;
 
     // Adjust damage based on attack type
     switch (attackType) {
@@ -492,7 +489,6 @@ export class SpriteFighter {
       createAttack({
         damage: amount,
         type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM,
-        height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID,
       });
 
     // Check for block - use defense system state
@@ -606,7 +602,7 @@ export class SpriteFighter {
     // Position and flip
     const scaleX = this.facing;
     this.el.style.transform = `translate(${Math.round(
-      this.position.x
+      this.position.x,
     )}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
 
     // Update sprite - use currentAttackAnim for attacking state
@@ -630,8 +626,9 @@ export class SpriteFighter {
         }
       }
 
-      this.spriteEl.style.backgroundSize = `${sheetFrames * this.spriteWidth * this.scale
-        }px ${this.height}px`;
+      this.spriteEl.style.backgroundSize = `${
+        sheetFrames * this.spriteWidth * this.scale
+      }px ${this.height}px`;
     }
 
     // Block effect

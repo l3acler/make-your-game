@@ -5,7 +5,6 @@ import {
   DefenseSystem,
   DEFENSE_STATE,
   DEFENSE_CONFIG,
-  ATTACK_HEIGHT,
   ATTACK_TYPE,
   createAttack,
 } from "../core/combat-system.js";
@@ -109,7 +108,6 @@ export class Fighter {
       active: false,
       damage: (10 * this.strength) / 100, // Base damage scaled by strength
       type: ATTACK_TYPE.MEDIUM,
-      attackHeight: ATTACK_HEIGHT.MID,
     };
 
     this.el = null;
@@ -221,7 +219,7 @@ export class Fighter {
       if (this.staminaRegenTimer >= this.staminaRegenDelay) {
         this.stamina = Math.min(
           this.maxStamina,
-          this.stamina + this.staminaRegenRate * dt
+          this.stamina + this.staminaRegenRate * dt,
         );
       }
     } else {
@@ -303,7 +301,7 @@ export class Fighter {
   }
 
   // Perform an attack
-  attack(attackType = ATTACK_TYPE.MEDIUM, attackHeight = ATTACK_HEIGHT.MID) {
+  attack(attackType = ATTACK_TYPE.MEDIUM) {
     // Can't attack if already attacking, on cooldown, hurt, or blocking
     if (
       this.isAttacking ||
@@ -321,7 +319,6 @@ export class Fighter {
 
     // Set attack properties
     this.attackBox.type = attackType;
-    this.attackBox.attackHeight = attackHeight;
 
     // Activate attack box
     setTimeout(() => {
@@ -401,7 +398,6 @@ export class Fighter {
       createAttack({
         damage: amount,
         type: attacker?.attackBox?.type || ATTACK_TYPE.MEDIUM, // Default to medium
-        height: attacker?.attackBox?.attackHeight || ATTACK_HEIGHT.MID, // Default to mid
       });
 
     // Check for invincibility (from escapes)
@@ -518,7 +514,7 @@ export class Fighter {
     // Position and flip
     const scaleX = this.facing;
     this.el.style.transform = `translate(${Math.round(
-      this.position.x
+      this.position.x,
     )}px, ${Math.round(this.position.y)}px) scaleX(${scaleX})`;
 
     // Update animation class

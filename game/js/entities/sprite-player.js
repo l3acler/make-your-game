@@ -1,6 +1,6 @@
 // js/entities/sprite-player.js
 import { SpriteFighter, SPRITE_FIGHTER_STATES } from "./sprite-fighter.js";
-import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/combat-system.js";
+import { ATTACK_TYPE } from "../core/combat-system.js";
 
 export class SpritePlayer extends SpriteFighter {
   constructor(config) {
@@ -76,14 +76,14 @@ export class SpritePlayer extends SpriteFighter {
     // Attack - use J key or Space when not jumping
     if (input.justPressed("KeyJ") || input.justPressed("Space")) {
       if (this.is_on_ground) {
-        this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
+        this.attack(ATTACK_TYPE.MEDIUM);
       }
     }
 
     // Heavy attack
     if (input.justPressed("KeyU")) {
       if (this.is_on_ground) {
-        this.attack(ATTACK_TYPE.HEAVY, ATTACK_HEIGHT.OVERHEAD);
+        this.attack(ATTACK_TYPE.HEAVY);
       }
     }
   }

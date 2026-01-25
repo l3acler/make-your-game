@@ -1,63 +1,39 @@
-// js/core/defense-system.js
-// ============================================================================
-// PROFESSIONAL DEFENSE SYSTEM - 2D Fighting Game
-// Inspired by Street Fighter, Mortal Kombat, Guilty Gear, and Tekken
-// ============================================================================
-
-/**
- * DEFENSE SYSTEM DESIGN DOCUMENT
- * ==============================
- *
- * SYSTEM OVERVIEW:
- * This defense system provides multiple layers of defensive options that
- * balance accessibility for casual players with depth for competitive play.
- *
- * CORE PRINCIPLES:
- * 1. Defense should be reactive, not passive
- * 2. Risk/reward must favor intelligent defense, not turtling
- * 3. Every defensive option has a counter
- * 4. Visual and audio feedback must be crystal clear
- */
-
-// =============================================================================
-// CONSTANTS & CONFIGURATION
-// =============================================================================
 
 export const DEFENSE_CONFIG = {
   // Block Charges Configuration
   BLOCK_CHARGES: {
-    MAX_CHARGES: 3, // Maximum block charges
-    HITS_TO_REGEN: 2, // Hits needed to regenerate 1 charge
+    MAX_CHARGES: 3,
+    HITS_TO_REGEN: 2, 
   },
 
   // Blocking Configuration
   BLOCKING: {
-    CHIP_DAMAGE_PERCENT: 0.15, // 15% chip damage
-    PUSHBACK_NORMAL: 3, // Pushback distance for normal blocks
-    PUSHBACK_HEAVY: 6, // Pushback for heavy attacks
-    FRAME_ADVANTAGE_LIGHT: -2, // Frames after blocking light attack
-    FRAME_ADVANTAGE_MEDIUM: -4, // Frames after blocking medium attack
-    FRAME_ADVANTAGE_HEAVY: -8, // Frames after blocking heavy attack
+    CHIP_DAMAGE_PERCENT: 0.15, 
+    PUSHBACK_NORMAL: 3, 
+    PUSHBACK_HEAVY: 6, 
+    FRAME_ADVANTAGE_LIGHT: -2, 
+    FRAME_ADVANTAGE_MEDIUM: -4, 
+    FRAME_ADVANTAGE_HEAVY: -8, 
   },
 
   // Perfect Block Configuration
   PERFECT_BLOCK: {
-    WINDOW_FRAMES: 6, // 6 frames = ~100ms at 60fps
-    WINDOW_MS: 100, // Milliseconds window
-    CHIP_REDUCTION: 1.0, // 100% chip damage reduction
-    RECOVERY_BONUS_FRAMES: 4, // Faster recovery
-    FLASH_DURATION: 0.15, // Visual feedback duration
+    WINDOW_FRAMES: 6, 
+    WINDOW_MS: 100, 
+    CHIP_REDUCTION: 1.0, 
+    RECOVERY_BONUS_FRAMES: 4, 
+    FLASH_DURATION: 0.15, 
   },
 
-  // Defensive Escape Options
+  
   ESCAPE: {
     BACKDASH: {
       DISTANCE: 150,
-      DURATION: 0.3, // 300ms total animation
-      INVINCIBILITY_START: 0, // Invincible from frame 1
-      INVINCIBILITY_END: 0.15, // Invincible for first 150ms
-      RECOVERY_VULNERABLE: 0.12, // Last 120ms vulnerable
-      COOLDOWN: 0.8, // 800ms between backdashes
+      DURATION: 0.3, 
+      INVINCIBILITY_START: 0, 
+      INVINCIBILITY_END: 0.15, 
+      RECOVERY_VULNERABLE: 0.12, 
+      COOLDOWN: 0.8, 
     },
     ROLL: {
       DISTANCE: 200,
@@ -80,30 +56,20 @@ export const DEFENSE_CONFIG = {
   // Anti-Turtling Mechanisms
   ANTI_TURTLE: {
     CONTINUOUS_BLOCK_PENALTY: {
-      THRESHOLD_SECONDS: 3, // Start penalty after 3s blocking
-      PUSHBACK_MULTIPLIER: 1.3, // 30% more pushback
+      THRESHOLD_SECONDS: 3, 
+      PUSHBACK_MULTIPLIER: 1.3, 
     },
-    THROW_BEATS_BLOCK: true, // Throws beat blocking
-    UNBLOCKABLE_SETUP_TIME: 1.5, // Time to charge unblockable
+    THROW_BEATS_BLOCK: true, 
+    UNBLOCKABLE_SETUP_TIME: 1.5, 
   },
 
   // Visual & Audio Feedback
   FEEDBACK: {
-    PERFECT_BLOCK_FREEZE: 0.05, // Slight hitfreeze on perfect block
+    PERFECT_BLOCK_FREEZE: 0.05, 
   },
 };
 
 // =============================================================================
-// ATTACK TYPES & HEIGHTS
-// =============================================================================
-
-export const ATTACK_HEIGHT = {
-  HIGH: "high", // Must stand block
-  MID: "mid", // Blocked while standing
-  LOW: "low", // Low attack
-  OVERHEAD: "overhead", // Must stand block
-  UNBLOCKABLE: "unblockable",
-};
 
 export const ATTACK_TYPE = {
   LIGHT: "light",
@@ -291,12 +257,7 @@ export class DefenseSystem {
       return result;
     }
 
-    // Check if block direction matches attack height
-    const canBlock = this.canBlockAttack(attack, true, false);
-    if (!canBlock) {
-      result.feedback = { type: "wrong_block", message: "WRONG BLOCK!" };
-      return result;
-    }
+
 
     // Check for perfect block
     const isPerfectBlock = this.checkPerfectBlock();
@@ -361,22 +322,7 @@ export class DefenseSystem {
     return result;
   }
 
-  canBlockAttack(attack, isStanding = true) {
-    switch (attack.height) {
-      case ATTACK_HEIGHT.HIGH:
-        return isStanding; // Must stand block
-      case ATTACK_HEIGHT.MID:
-        return isStanding; // Standing block works
-      case ATTACK_HEIGHT.LOW:
-        return isStanding; // Can block low attacks standing
-      case ATTACK_HEIGHT.OVERHEAD:
-        return isStanding; // Must stand block
-      case ATTACK_HEIGHT.UNBLOCKABLE:
-        return false; // Cannot be blocked
-      default:
-        return isStanding;
-    }
-  }
+
 
   checkPerfectBlock() {
     const now = performance.now();
@@ -627,7 +573,6 @@ export function createAttack(options = {}) {
   return {
     damage: options.damage || 10,
     type: options.type || ATTACK_TYPE.MEDIUM,
-    height: options.height || ATTACK_HEIGHT.MID,
     pushback: options.pushback || null,
     name: options.name || "Attack",
   };
@@ -641,13 +586,11 @@ export const ATTACK_TEMPLATES = {
   JAB: createAttack({
     damage: 5,
     type: ATTACK_TYPE.LIGHT,
-    height: ATTACK_HEIGHT.HIGH,
     name: "Jab",
   }),
   LOW_KICK: createAttack({
     damage: 5,
     type: ATTACK_TYPE.LIGHT,
-    height: ATTACK_HEIGHT.LOW,
     name: "Low Kick",
   }),
 
@@ -655,13 +598,11 @@ export const ATTACK_TEMPLATES = {
   STRAIGHT: createAttack({
     damage: 10,
     type: ATTACK_TYPE.MEDIUM,
-    height: ATTACK_HEIGHT.MID,
     name: "Straight",
   }),
   SIDE_KICK: createAttack({
     damage: 12,
     type: ATTACK_TYPE.MEDIUM,
-    height: ATTACK_HEIGHT.MID,
     name: "Side Kick",
   }),
 
@@ -669,19 +610,16 @@ export const ATTACK_TEMPLATES = {
   HOOK: createAttack({
     damage: 18,
     type: ATTACK_TYPE.HEAVY,
-    height: ATTACK_HEIGHT.HIGH,
     name: "Hook",
   }),
   SWEEP: createAttack({
     damage: 15,
     type: ATTACK_TYPE.HEAVY,
-    height: ATTACK_HEIGHT.LOW,
     name: "Sweep",
   }),
   OVERHEAD_SLAM: createAttack({
     damage: 20,
     type: ATTACK_TYPE.HEAVY,
-    height: ATTACK_HEIGHT.OVERHEAD,
     name: "Overhead Slam",
   }),
 };

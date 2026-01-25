@@ -1,6 +1,6 @@
 //todo finsh js/entities/player.js
 import { Fighter, FIGHTER_STATES } from "./fighter.js";
-import { ATTACK_TYPE, ATTACK_HEIGHT } from "../core/combat-system.js";
+import { ATTACK_TYPE } from "../core/combat-system.js";
 
 // Player class extending Fighter with input handling
 export class Player extends Fighter {
@@ -29,10 +29,7 @@ export class Player extends Fighter {
     const hasStamina = this.stamina > 0;
 
     // Don't allow actions during hurt, attacking, or escape states
-    const canAct =
-      !this.isHurt &&
-      !this.isAttacking &&
-      hasStamina;
+    const canAct = !this.isHurt && !this.isAttacking && hasStamina;
     const canMove = canAct && !this.defenseSystem.isInEscapeState();
 
     if (canMove) {
@@ -61,10 +58,10 @@ export class Player extends Fighter {
       // Attack (different attack types)
       if (!this.isBlocking) {
         if (this.isKeyJustPressed(input, "attack")) {
-          this.attack(ATTACK_TYPE.MEDIUM, ATTACK_HEIGHT.MID);
+          this.attack(ATTACK_TYPE.MEDIUM);
         } else if (this.isKeyJustPressed(input, "heavyAttack")) {
           // Heavy overhead attack
-          this.attack(ATTACK_TYPE.HEAVY, ATTACK_HEIGHT.OVERHEAD);
+          this.attack(ATTACK_TYPE.HEAVY);
         }
       }
 
