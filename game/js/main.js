@@ -880,9 +880,7 @@ function showGameOverScreen(playerWon) {
   uiLayer.appendChild(gameOverOverlay);
 }
 
-function hideOverlay() {
-  overlayEl.style.display = "none";
-}
+
 
 function updateScale() {
   if (!root) return;
@@ -1060,76 +1058,6 @@ function updateFighterDefenseVisuals(fighter) {
   } else {
     fighter.el.classList.remove("perfect-block-flash");
   }
-}
-
-function showCharacterIntro(character, callback) {
-  const introOverlay = document.createElement("div");
-  Object.assign(introOverlay.style, {
-    position: "fixed",
-    inset: "0",
-    background:
-      "linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%)",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: "9999",
-    color: "#fff",
-    fontFamily: "'Arial Black', 'Impact', sans-serif",
-  });
-
-  const characterName = document.createElement("div");
-  characterName.textContent = character.name.toUpperCase();
-  Object.assign(characterName.style, {
-    fontSize: "4rem",
-    color: "#ff9900",
-    textShadow: "0 0 20px rgba(255, 153, 0, 0.8)",
-    marginBottom: "20px",
-    letterSpacing: "4px",
-  });
-
-  const readyText = document.createElement("div");
-  readyText.textContent = "READY TO FIGHT!";
-  Object.assign(readyText.style, {
-    fontSize: "2rem",
-    color: "#fff",
-    textShadow: "0 0 10px rgba(255, 255, 255, 0.6)",
-    letterSpacing: "3px",
-  });
-
-  introOverlay.appendChild(characterName);
-  introOverlay.appendChild(readyText);
-  document.body.appendChild(introOverlay);
-
-  // Add animations
-  const style = document.createElement("style");
-  style.textContent = `
-    @keyframes fadeInScale {
-      from {
-        opacity: 0;
-        transform: scale(0.5);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-  `;
-  document.head.appendChild(style);
-
-  // Remove intro after 2 seconds
-  setTimeout(() => {
-    introOverlay.style.transition = "opacity 0.5s ease-out";
-    introOverlay.style.opacity = "0";
-    setTimeout(() => {
-      introOverlay.remove();
-      callback();
-    }, 500);
-  }, 2000);
 }
 
 init();
