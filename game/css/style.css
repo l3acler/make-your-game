@@ -349,8 +349,6 @@ body.arena-page {
 .mode-option:hover {
   border-color: #ff9900;
   background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
-  transform: translateX(5px);
-  box-shadow: 0 0 15px rgba(255, 153, 0, 0.4);
 }
 
 .mode-option.selected {
