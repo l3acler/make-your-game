@@ -5,7 +5,6 @@ export class Enemy extends Fighter {
   constructor(config) {
     super(config);
     this.aiState = "idle";
-    this.aiTimer = 0;
     this.attackRange = 150;
     this.moveSpeed = 150 + this.speed;
     this.aggressiveness = config.aggressiveness || 0.5; // 0-1, how often to attack
@@ -44,7 +43,6 @@ export class Enemy extends Fighter {
       return;
     }
 
-    this.aiTimer += dt;
     this.thinkTime += dt;
 
     // AI decision making
