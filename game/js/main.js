@@ -5,7 +5,7 @@ import { Enemy } from "./entities/enemy.js";
 import { SpritePlayer } from "./entities/sprite-player.js";
 import { SpriteEnemy } from "./entities/sprite-enemy.js";
 import { TrainingDummy } from "./entities/training-dummy.js";
-import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
+import { DefenseHUD } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
 
@@ -17,7 +17,7 @@ let playerWins = 0;
 let enemyWins = 0;
 let hitRegistered = { player: false, enemy: false };
 
-let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
+let playerDefenseHUD, enemyDefenseHUD;
 
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
@@ -32,9 +32,7 @@ let trainingDamageHideTimer = null;
 let trainingHitEvents = [];
 const TRAINING_DPS_WINDOW_S = 1.0;
 
-let startTime = 0;
 let pauseStartedAt = 0;
-let pausedDuration = 0;
 let score = 0;
 
 const ROUND_DURATION = 90; // seconds
@@ -274,11 +272,9 @@ function init() {
   if (gameConfig?.mode === "arcade") {
     showRoundStart(currentRound, () => {
       engine.start();
-      startTime = performance.now();
     });
   } else {
     engine.start();
-    startTime = performance.now();
   }
 
   // Pause toggle
@@ -699,7 +695,6 @@ function pauseGame() {
 function resumeGame() {
   if (gameState !== "paused") return;
   gameState = "playing";
-  pausedDuration += performance.now() - pauseStartedAt;
   overlayEl.style.display = "none";
   engine.resume();
 }
@@ -1021,9 +1016,6 @@ function createDefenseHUD() {
 
   // Create defense HUD for enemy (right side)
   enemyDefenseHUD = new DefenseHUD(uiLayer, false);
-
-  // Create screen effects overlay
-  defenseScreenEffects = new DefenseScreenEffects(root);
 }
 
 function updateDefenseHUD() {

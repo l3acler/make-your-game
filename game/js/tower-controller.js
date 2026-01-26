@@ -5,7 +5,7 @@ import { Player } from "./entities/player.js";
 import { Enemy } from "./entities/enemy.js";
 import { SpritePlayer } from "./entities/sprite-player.js";
 import { SpriteEnemy } from "./entities/sprite-enemy.js";
-import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
+import { DefenseHUD } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
 
@@ -14,12 +14,10 @@ import {
   TOWER_ENEMIES,
   TOTAL_FLOORS,
   STORAGE_KEY,
-  TowerState,
 } from "./tower-data.js";
 
 class TowerModeController {
   constructor() {
-    this.currentState = TowerState.INTRO;
     this.currentFloor = 1;
     this.unlockedFloor = 1;
 
@@ -55,7 +53,6 @@ class TowerModeController {
     // Defense HUD
     this.playerDefenseHUD = null;
     this.enemyDefenseHUD = null;
-    this.defenseScreenEffects = null;
 
     // Pause state
     this.pauseOverlay = null;
@@ -160,7 +157,6 @@ class TowerModeController {
   // ==================== STATE TRANSITIONS ====================
 
   showIntro() {
-    this.currentState = TowerState.INTRO;
     this.updateUI();
     this.showScreen("tower-intro");
   }
@@ -177,7 +173,6 @@ class TowerModeController {
   }
 
   showStageSelect() {
-    this.currentState = TowerState.STAGE_SELECT;
     this.updateStageSelectUI();
     this.showScreen("tower-stage-select");
   }
@@ -275,7 +270,6 @@ class TowerModeController {
   // ==================== FIGHT SYSTEM ====================
 
   startFight() {
-    this.currentState = TowerState.FIGHT;
     this.currentRound = 1;
     this.playerWins = 0;
     this.enemyWins = 0;
@@ -546,7 +540,6 @@ class TowerModeController {
   createDefenseHUD() {
     this.playerDefenseHUD = new DefenseHUD(this.uiLayer, true);
     this.enemyDefenseHUD = new DefenseHUD(this.uiLayer, false);
-    this.defenseScreenEffects = new DefenseScreenEffects(this.root);
   }
 
   createPauseOverlay() {
@@ -597,11 +590,10 @@ class TowerModeController {
 
     overlay.innerHTML = `
             <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">
-                ${
-                  enemyConfig.isBoss
-                    ? "🔥 BOSS FLOOR 🔥"
-                    : `FLOOR ${this.currentFloor}`
-                }
+                ${enemyConfig.isBoss
+        ? "🔥 BOSS FLOOR 🔥"
+        : `FLOOR ${this.currentFloor}`
+      }
             </div>
             <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">
                 ${config?.character?.name || "PLAYER"}
@@ -975,8 +967,6 @@ class TowerModeController {
   }
 
   showStageVictory() {
-    this.currentState = TowerState.STAGE_VICTORY;
-
     const title = document.getElementById("stage-victory-title");
     if (title) {
       title.textContent = `FLOOR ${this.currentFloor} CLEARED!`;
@@ -991,13 +981,11 @@ class TowerModeController {
   }
 
   showTowerComplete() {
-    this.currentState = TowerState.TOWER_COMPLETE;
     this.showScreen("tower-complete");
   }
 
   handleDefeat() {
     this.cleanup();
-    this.currentState = TowerState.DEFEAT;
 
     const floorInfo = document.getElementById("defeat-floor");
     if (floorInfo) {
