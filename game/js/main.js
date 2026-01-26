@@ -101,30 +101,25 @@ function init() {
   });
 
   const maps = [
-    "assets/maps/map1.png",
-    "assets/maps/map2.png",
-    "assets/maps/map3.png",
-    "assets/maps/map4.png",
-    "assets/maps/map5.png",
-    "assets/maps/map6.png",
-    "assets/maps/map7.png",
-    "assets/maps/map8.png",
-    "assets/maps/map9.png",
-    "assets/maps/map10.png",
-    "assets/maps/map11.png",
-    "assets/maps/map12.png",
-    "assets/maps/map13.png",
-    "assets/maps/map14.png",
-    "assets/maps/map15.png",
-    "assets/maps/map16.png",
-    "assets/maps/map17.png",
-    "assets/maps/map18.png",
-    "assets/maps/map19.png",
-    "assets/maps/map20.png",
-    "assets/maps/map21.png",
-    "assets/maps/map22.png",
-    "assets/maps/map23.png",
-    "assets/maps/map24.png",
+    "assets/maps/Alhabash Underground Garage.png",
+    "assets/maps/Ashfall Arcade.png",
+    "assets/maps/Blackout Stage.png",
+    "assets/maps/Bytefall Cafeteria.png",
+    "assets/maps/Day in the Garage.png",
+    "assets/maps/hamanyy map.png",
+    "assets/maps/Hanon's Quiet Slumber.png",
+    "assets/maps/Jamil's Last Stand.png",
+    "assets/maps/Main Stage Arena.png",
+    "assets/maps/Melvis Power.png",
+    "assets/maps/Open Floor Lab.png",
+    "assets/maps/Pixel Aftermath.png",
+    "assets/maps/Quiet Compute Hall.png",
+    "assets/maps/reboot door.png",
+    "assets/maps/Reboot Innovation Lounge.png",
+    "assets/maps/reboot sofa.png",
+    "assets/maps/Reboot Training Hub.png",
+    "assets/maps/Reboot_Lobby_Inferno.png",
+    "assets/maps/Rubber duck debugging.png",
   ];
 
   // Use selected map or random
@@ -874,8 +869,6 @@ function showGameOverScreen(playerWon) {
 
   uiLayer.appendChild(gameOverOverlay);
 }
-
-
 
 function updateScale() {
   if (!root) return;
