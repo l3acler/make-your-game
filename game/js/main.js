@@ -650,7 +650,6 @@ function showRoundStart(round, callback) {
     color: "#ff9900",
     fontFamily: "'Arial Black', sans-serif",
     textShadow: "0 0 30px rgba(255,153,0,0.8)",
-    animation: "scaleIn 0.5s ease-out",
   });
 
   const fightText = document.createElement("div");
@@ -661,12 +660,11 @@ function showRoundStart(round, callback) {
     fontFamily: "'Arial Black', sans-serif",
     marginTop: "20px",
     opacity: "0",
-    animation: "fadeIn 0.5s ease-out 0.5s forwards",
   });
 
   overlay.appendChild(roundText);
   overlay.appendChild(fightText);
-  document.body.appendChild(overlay);
+  uiLayer.appendChild(overlay);
 
   setTimeout(() => {
     overlay.style.transition = "opacity 0.3s";
@@ -733,7 +731,7 @@ function showGameOverScreen(playerWon) {
   // Create a custom game over overlay
   const gameOverOverlay = document.createElement("div");
   Object.assign(gameOverOverlay.style, {
-    position: "fixed",
+    position: "absolute",
     inset: "0",
     background: "rgba(0, 0, 0, 0.95)",
     display: "flex",
@@ -743,7 +741,6 @@ function showGameOverScreen(playerWon) {
     zIndex: "9999",
     color: "#fff",
     fontFamily: "'Arial Black', 'Impact', sans-serif",
-    animation: "fadeIn 0.5s ease-out",
   });
 
   // Result title
@@ -757,7 +754,6 @@ function showGameOverScreen(playerWon) {
       : "0 0 30px rgba(255, 0, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.5)",
     marginBottom: "30px",
     letterSpacing: "8px",
-    animation: "scaleIn 0.6s ease-out",
   });
 
   // Subtitle
@@ -769,7 +765,6 @@ function showGameOverScreen(playerWon) {
     textShadow: "0 0 15px rgba(255, 153, 0, 0.8)",
     marginBottom: "40px",
     letterSpacing: "4px",
-    animation: "fadeIn 0.8s ease-out 0.3s both",
   });
 
   // Stats panel
@@ -781,7 +776,6 @@ function showGameOverScreen(playerWon) {
     border: "2px solid #ff9900",
     marginBottom: "40px",
     boxShadow: "0 0 20px rgba(255, 153, 0, 0.4)",
-    animation: "fadeIn 1s ease-out 0.5s both",
   });
 
   const finalScore = document.createElement("div");
@@ -800,7 +794,6 @@ function showGameOverScreen(playerWon) {
   Object.assign(buttonsContainer.style, {
     display: "flex",
     gap: "20px",
-    animation: "fadeIn 1.2s ease-out 0.7s both",
   });
 
   // Restart button
@@ -877,24 +870,14 @@ function showGameOverScreen(playerWon) {
   // Add animations
   const style = document.createElement("style");
   style.textContent = `
-    @keyframes scaleIn {
-      from {
-        opacity: 0;
-        transform: scale(0.5);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeOnly {
+       from { opacity: 0; }
+       to   { opacity: 1; }
+       }
   `;
   document.head.appendChild(style);
 
-  document.body.appendChild(gameOverOverlay);
+  uiLayer.appendChild(gameOverOverlay);
 }
 
 function hideOverlay() {
@@ -1103,7 +1086,6 @@ function showCharacterIntro(character, callback) {
     textShadow: "0 0 20px rgba(255, 153, 0, 0.8)",
     marginBottom: "20px",
     letterSpacing: "4px",
-    animation: "fadeInScale 0.8s ease-out",
   });
 
   const readyText = document.createElement("div");
@@ -1113,7 +1095,6 @@ function showCharacterIntro(character, callback) {
     color: "#fff",
     textShadow: "0 0 10px rgba(255, 255, 255, 0.6)",
     letterSpacing: "3px",
-    animation: "fadeIn 1s ease-out 0.5s both",
   });
 
   introOverlay.appendChild(characterName);
