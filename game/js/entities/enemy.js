@@ -65,7 +65,6 @@ export class Enemy extends Fighter {
   makeDecision(opponent) {
     const distanceToPlayer = Math.abs(opponent.position.x - this.position.x);
     const playerAttacking = opponent.isAttacking;
-    const playerBlocking = opponent.isBlocking;
 
     // Decide what to do
     if (distanceToPlayer < this.attackRange) {

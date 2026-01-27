@@ -37,14 +37,7 @@ export function initUI(
   const mount = document.getElementById(mountId);
   if (!mount) throw new Error(`#${mountId} element not found`);
 
-  if (mount.tagName.toLowerCase() === "canvas") {
-    const replacement = document.createElement("div");
-    replacement.id = mount.id;
-    mount.replaceWith(replacement);
-    root = replacement;
-  } else {
-    root = mount;
-  }
+
 
   Object.assign(root.style, {
     position: "relative",

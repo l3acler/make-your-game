@@ -551,7 +551,6 @@ body.arena-page {
   }
 }
 
-/* Game Canvas (for game page) */
 #game {
   aspect-ratio: 16 / 9;
   width: min(100vw, calc(100vh * 16 / 9));
