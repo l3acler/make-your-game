@@ -1,16 +1,7 @@
-// js/ui/defense-hud.js
-// ============================================================================
-// DEFENSE SYSTEM HUD - Visual Feedback Components
-// ============================================================================
 
 import { DEFENSE_CONFIG, DEFENSE_STATE } from "../core/combat-system.js";
 
-/**
- * Creates and manages the defense-related HUD elements
- * - Block charges display
- * - Defense state indicators
- * - Perfect block feedback
- */
+
 export class DefenseHUD {
   constructor(container, isPlayer = true) {
     this.container = container;

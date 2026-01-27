@@ -427,13 +427,6 @@ function restartGame() {
   engine.resume();
 }
 
-// Helpers
-function formatTimeSeconds(seconds) {
-  const totalSec = Math.max(0, Math.ceil(seconds));
-  const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
-  const s = String(totalSec % 60).padStart(2, "0");
-  return `${m}:${s}`;
-}
 
 // UI functions moved to ui-main.js
 

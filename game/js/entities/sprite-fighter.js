@@ -3,7 +3,6 @@ import { applyGravity } from "../core/physics.js";
 import {
   DefenseSystem,
   DEFENSE_STATE,
-  DEFENSE_CONFIG,
   createAttack,
 } from "../core/combat-system.js";
 
@@ -403,7 +402,6 @@ export class SpriteFighter {
     this.attackBox.damage = Math.floor(12 + this.strength / 8);
     this.currentAttackAnim = "attacking";
 
-    // Medium attack - cycle through attack animations for variety
     if (this.animations.attacking2 && this.animations.attacking3) {
       const attackAnims = ["attacking", "attacking2", "attacking3"];
       this.currentAttackAnim =

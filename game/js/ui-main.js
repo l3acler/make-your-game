@@ -1,6 +1,8 @@
 import { DefenseHUD } from "./ui/defense-hud.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
 
+
+
 export let root = null;
 export let bgLayer = null;
 export let entitiesLayer = null;
@@ -53,6 +55,8 @@ export function initUI(
   entitiesLayer = document.createElement("div");
   uiLayer = document.createElement("div");
 
+
+  
   [bgLayer, entitiesLayer, uiLayer].forEach((l) => {
     Object.assign(l.style, {
       position: "absolute",
