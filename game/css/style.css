@@ -471,6 +471,8 @@ body.arena-page {
 }
 
 .map-option {
+  content-visibility: auto;
+  contain-intrinsic-size: 120px 120px;
   position: relative;
   cursor: pointer;
   border: 2px solid #444;
@@ -482,8 +484,8 @@ body.arena-page {
 
 .map-option:hover {
   border-color: #ff9900;
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(255, 153, 0, 0.3);
+  transform: none;
+  box-shadow: none;
 }
 
 .map-option.selected {
