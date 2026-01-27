@@ -38,6 +38,8 @@ export function initUI(
 
   const mount = document.getElementById(mountId);
   if (!mount) throw new Error(`#${mountId} element not found`);
+  root = mount;
+
 
 
 

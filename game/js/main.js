@@ -37,12 +37,7 @@ let hitRegistered = { player: false, enemy: false };
 let playerEl, enemyEl;
 
 let trainingMode = false;
-let trainingDamageEl = null;
-let trainingDamageHideTimer = null;
-let trainingHitEvents = [];
-const TRAINING_DPS_WINDOW_S = 1.0;
 
-let pauseStartedAt = 0;
 let score = 0;
 
 const ROUND_DURATION = 90; // seconds
@@ -50,6 +45,12 @@ let roundTimeRemaining = ROUND_DURATION;
 
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 540;
+
+let isItHitler = false;
+
+const sfxDarkFighterSpawn = new Audio("assets/audio/Adolf Hitler.mp3");
+sfxDarkFighterSpawn.preload = "auto";
+sfxDarkFighterSpawn.volume = 0.7;
 
 function loadGameConfig() {
   try {
@@ -74,8 +75,6 @@ function init() {
     maxRounds = parseInt(gameConfig.rounds);
   }
 
-  // UI layers and background will be initialized after map selection
-
   const maps = [
     "assets/maps/Alhabash Underground Garage.png",
     "assets/maps/Ashfall Arcade.png",
@@ -83,8 +82,8 @@ function init() {
     "assets/maps/Bytefall Cafeteria.png",
     "assets/maps/Day in the Garage.png",
     "assets/maps/hamanyy map.png",
-    "assets/maps/Hanon's Quiet Slumber.png",
-    "assets/maps/Jamil's Last Stand.png",
+    "assets/maps/Hanon Quiet Slumber.png",
+    "assets/maps/Jamil Last Stand.png",
     "assets/maps/Main Stage Arena.png",
     "assets/maps/Melvis Power.png",
     "assets/maps/Open Floor Lab.png",
@@ -94,7 +93,7 @@ function init() {
     "assets/maps/Reboot Innovation Lounge.png",
     "assets/maps/reboot sofa.png",
     "assets/maps/Reboot Training Hub.png",
-    "assets/maps/Reboot_Lobby_Inferno.png",
+    "assets/maps/Reboot Lobby Inferno.png",
     "assets/maps/Rubber duck debugging.png",
   ];
 
@@ -110,6 +109,7 @@ function init() {
 
   // Initialize UI layers and background now that map is selected
   initUI(BASE_WIDTH, BASE_HEIGHT, selectedMapPath);
+
 
   input = new Input();
 
@@ -185,6 +185,7 @@ function init() {
         scale: enemyScale,
         spriteConfig: enemyCharInfo.spriteConfig,
       });
+      isItHitler = false;
     } else {
       enemy = new Enemy({
         name: "Dark Fighter",
@@ -197,9 +198,11 @@ function init() {
         defense: 60,
         facing: -1,
         difficulty: difficulty,
+
         aggressiveness:
           difficulty === "easy" ? 0.3 : difficulty === "hard" ? 0.7 : 0.5,
       });
+      isItHitler = true;
     }
   }
 
@@ -311,6 +314,10 @@ function update(dt) {
 
     hitRegistered.enemy = true;
 
+    if (isItHitler) {
+      playSpecialHitSfx();
+    }
+
     if (damage > 0) {
       showHitEffect(player);
 
@@ -323,7 +330,6 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(player, damageResult.perfectBlock);
-        // perfect-block visual removed
       }
     }
   }
@@ -427,7 +433,6 @@ function restartGame() {
   engine.resume();
 }
 
-
 // UI functions moved to ui-main.js
 
 init();
@@ -449,4 +454,9 @@ function handleTimeUp() {
   }
 
   endRound(playerWon);
+}
+
+function playSpecialHitSfx() {
+  sfxDarkFighterSpawn.currentTime = 0;
+  sfxDarkFighterSpawn.play().catch((e) => console.error("sfx blocked:", e));
 }

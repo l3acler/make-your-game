@@ -116,7 +116,7 @@ export function addFighterStyles() {
       content: '💥';
       position: absolute;
       right: -40px;
-      top: 40%;
+      top: 50%;
       font-size: 2rem;
       animation: attack-effect 0.2s ease-out;
     }
