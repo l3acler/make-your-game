@@ -26,6 +26,7 @@ import {
   hidePauseOverlay,
 } from "./ui-main.js";
 
+
 let engine, input, player, enemy;
 let gameState = "playing";
 let currentRound = 1;
@@ -406,7 +407,6 @@ function togglePause() {
 function pauseGame() {
   if (gameState !== "playing") return;
   gameState = "paused";
-  pauseStartedAt = performance.now();
   showPauseOverlay();
   engine.pause();
 }
