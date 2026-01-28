@@ -26,7 +26,6 @@ import {
   hidePauseOverlay,
 } from "./ui-main.js";
 
-
 let engine, input, player, enemy;
 let gameState = "playing";
 let currentRound = 1;
@@ -51,7 +50,12 @@ let isItHitler = false;
 
 const sfxDarkFighterSpawn = new Audio("assets/audio/Adolf Hitler.mp3");
 sfxDarkFighterSpawn.preload = "auto";
-sfxDarkFighterSpawn.volume = 0.7;
+sfxDarkFighterSpawn.volume = 1;
+
+const bgm = new Audio("assets/audio/background.mp3");
+bgm.loop = true;
+bgm.volume = 0.1;
+bgm.preload = "auto";
 
 function loadGameConfig() {
   try {
@@ -110,6 +114,9 @@ function init() {
 
   // Initialize UI layers and background now that map is selected
   initUI(BASE_WIDTH, BASE_HEIGHT, selectedMapPath);
+
+  unlockAudioAndStartBGMOnce();
+
 
 
   input = new Input();
@@ -229,6 +236,24 @@ function init() {
   if (trainingMode) createTrainingDamageUI();
 
   engine = new Engine(update, render);
+
+  function unlockAudioAndStartBGMOnce() {
+    const unlock = () => {
+      
+      bgm
+        .play()
+        .then(() => {
+          bgm.volume = 0.05;
+        })
+        .catch((e) => console.error("bgm blocked:", e));
+
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+  }
 
   // Show intro or start immediately
   if (gameConfig?.mode === "arcade") {
@@ -407,6 +432,7 @@ function togglePause() {
 function pauseGame() {
   if (gameState !== "playing") return;
   gameState = "paused";
+  bgm.pause();
   showPauseOverlay();
   engine.pause();
 }
@@ -416,6 +442,7 @@ function resumeGame() {
   gameState = "playing";
   hidePauseOverlay();
   engine.resume();
+  bgm.play().catch(() => {});
 }
 
 function restartGame() {
@@ -431,6 +458,7 @@ function restartGame() {
   gameState = "playing";
   hidePauseOverlay();
   engine.resume();
+  bgm.play().catch(() => {});
 }
 
 // UI functions moved to ui-main.js
