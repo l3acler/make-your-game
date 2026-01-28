@@ -174,7 +174,7 @@ function init() {
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
 
     // 70% chance of sprite enemy, 30% CSS enemy
-    const useSpriteEnemy = Math.random() < 0.7;
+    const useSpriteEnemy = Math.random() < 0.95;
 
     if (useSpriteEnemy && enemyCharInfo?.useSprite) {
       // Use customScale if defined, otherwise calculate based on sprite size
