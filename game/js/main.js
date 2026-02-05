@@ -40,7 +40,7 @@ let trainingMode = false;
 
 let score = 0;
 
-const ROUND_DURATION = 90; // seconds
+const ROUND_DURATION = 90;
 let roundTimeRemaining = ROUND_DURATION;
 
 const BASE_WIDTH = 960;
@@ -112,21 +112,16 @@ function init() {
     selectedMapPath = maps[Math.floor(Math.random() * maps.length)];
   }
 
-  // Initialize UI layers and background now that map is selected
   initUI(BASE_WIDTH, BASE_HEIGHT, selectedMapPath);
 
   unlockAudioAndStartBGMOnce();
 
-
-
   input = new Input();
 
-  // Get character info
   const characterId = gameConfig?.character?.id || "1";
   const charInfo = CHARACTER_TYPES[characterId] || CHARACTER_TYPES[1];
   const difficulty = gameConfig?.difficulty || "normal";
 
-  // Create player - use sprite-based or CSS-based depending on character
   if (charInfo.useSprite) {
     const playerScale =
       charInfo.customScale ||
@@ -156,9 +151,7 @@ function init() {
     });
   }
 
-  // Create enemy - randomly pick a sprite-based enemy from available characters
   if (trainingMode) {
-    // Training mode: stationary dummy in the middle
     enemy = new TrainingDummy({
       name: "Training Dummy",
       x: BASE_WIDTH / 2 - 64,
@@ -167,7 +160,7 @@ function init() {
       facing: -1,
     });
   } else {
-    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]; // Characters with sprites (including Gotoku, Onre, Yurei, Graffiti Artist)
+    const spriteEnemyTypes = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
     const randomEnemyId =
       spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
@@ -211,7 +204,6 @@ function init() {
     }
   }
 
-  // Create fighter elements
   playerEl = createFighterEl("player");
   enemyEl = createFighterEl("enemy");
   entitiesLayer.appendChild(playerEl);
@@ -220,7 +212,6 @@ function init() {
   player.attach(playerEl);
   enemy.attach(enemyEl);
 
-  // Create HUD and UI elements
   createHUD();
   createHealthBars(gameConfig?.character?.name);
   createDefenseHUD();
@@ -236,7 +227,6 @@ function init() {
 
   function unlockAudioAndStartBGMOnce() {
     const unlock = () => {
-      
       bgm
         .play()
         .then(() => {
@@ -261,7 +251,6 @@ function init() {
     engine.start();
   }
 
-  // Pause toggle
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") togglePause();
   });
@@ -273,14 +262,11 @@ function createFighterEl(type) {
   return el;
 }
 
-// `createHUD` is implemented in `ui-main.js`
 function update(dt) {
   if (gameState !== "playing") return;
 
-  // Round timer (only for non-training matches)
   if (!trainingMode) {
     roundTimeRemaining = Math.max(0, roundTimeRemaining - dt);
-    // timer UI updated via updateHUD below
     if (roundTimeRemaining <= 0) {
       handleTimeUp();
       return;
@@ -290,10 +276,8 @@ function update(dt) {
   player.update(dt, input, enemy);
   enemy.update(dt, input, player);
 
-  // Update input state AFTER reading (for justPressed tracking)
   input.update();
 
-  // Only reset hit registration when the attack is no longer active
   if (!player.attackBox.active) {
     hitRegistered.player = false;
   }
@@ -312,7 +296,6 @@ function update(dt) {
       score += damage * 10;
       showHitEffect(enemy);
 
-      // Register hit for block charge regeneration
       if (typeof damageResult === "object" && !damageResult.blocked) {
         player.defenseSystem.registerHit();
       }
@@ -325,7 +308,6 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(enemy, damageResult.perfectBlock);
-        // perfect-block visual removed
       }
     }
   }
@@ -344,7 +326,6 @@ function update(dt) {
     if (damage > 0) {
       showHitEffect(player);
 
-      // Register hit for block charge regeneration
       if (typeof damageResult === "object" && !damageResult.blocked) {
         enemy.defenseSystem.registerHit();
       }
@@ -379,10 +360,8 @@ function endRound(playerWon) {
 
   updateHUD({ currentRound, score, playerWins, enemyWins, roundTimeRemaining });
 
-  // Check for match end
   const winsNeeded = Math.ceil(maxRounds / 2);
   if (playerWins >= winsNeeded || enemyWins >= winsNeeded) {
-    // Match over
     setTimeout(
       () =>
         showGameOverScreen(
@@ -394,7 +373,6 @@ function endRound(playerWon) {
       1000,
     );
   } else {
-    // Next round
     currentRound++;
     setTimeout(() => {
       player.reset(150);
@@ -457,8 +435,6 @@ function restartGame() {
   engine.resume();
   bgm.play().catch(() => {});
 }
-
-// UI functions moved to ui-main.js
 
 init();
 

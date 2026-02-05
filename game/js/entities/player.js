@@ -1,9 +1,6 @@
-//todo finsh js/entities/player.js
 import { Fighter, FIGHTER_STATES } from "./fighter.js";
 
-// Player class extending Fighter with input handling
 export class Player extends Fighter {
-  // js/entities/player.js
   constructor(config) {
     super(config);
     this.controls = config.controls || {
@@ -17,22 +14,18 @@ export class Player extends Fighter {
       roll: ["KeyE"],
       dodge: ["KeyR"],
     };
-    this.moveSpeed = 250 + this.speed * 2; // Base speed + stat bonus
+    this.moveSpeed = 250 + this.speed * 2;
   }
 
-  // Update method to handle input and state changes
   update(dt, input, opponent) {
     this.isMoving = false;
 
-    // Check if stamina is depleted
     const hasStamina = this.stamina > 0;
 
-    // Don't allow actions during hurt, attacking, or escape states
     const canAct = !this.isHurt && !this.isAttacking && hasStamina;
     const canMove = canAct && !this.defenseSystem.isInEscapeState();
 
     if (canMove) {
-      // Movement
       if (this.isKeyDown(input, "left")) {
         this.position.x -= this.moveSpeed * dt;
         this.facing = -1;
@@ -44,27 +37,22 @@ export class Player extends Fighter {
         this.isMoving = true;
       }
 
-      // Jump
       if (this.isKeyDown(input, "jump") && this.is_on_ground) {
         this.velocity.y = this.jump_strength;
         this.is_on_ground = false;
       }
 
-      // Block (hold)
       const blocking = this.isKeyDown(input, "block");
       this.block(blocking);
 
-      // Attack (different attack types)
       if (!this.isBlocking) {
         if (this.isKeyJustPressed(input, "attack")) {
           this.attack();
         } else if (this.isKeyJustPressed(input, "heavyAttack")) {
-          // Heavy overhead attack
           this.attack();
         }
       }
 
-      // Defense options
       if (this.isKeyJustPressed(input, "backdash")) {
         this.backdash();
       }
@@ -76,11 +64,9 @@ export class Player extends Fighter {
       }
     }
 
-    // Call parent update for physics and animation
     super.update(dt, input, opponent);
   }
 
-  // Helper methods to check key states
   isKeyDown(input, action) {
     if (!input) return false;
     const keys = this.controls[action];
@@ -88,7 +74,6 @@ export class Player extends Fighter {
     return keys.some((key) => input.isDown(key));
   }
 
-  // Check if any key for the action was just pressed
   isKeyJustPressed(input, action) {
     if (!input || !input.justPressed) return false;
     const keys = this.controls[action];

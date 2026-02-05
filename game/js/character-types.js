@@ -1,6 +1,3 @@
-// js/character-types.js - Shared character configuration
-// Used by both main.js (arcade mode) and story.js (story mode)
-
 export const CHARACTER_TYPES = {
   1: {
     type: "warrior",
@@ -204,7 +201,6 @@ export const CHARACTER_TYPES = {
       },
     },
   },
-  // Coming Soon characters (11-15)
   11: {
     type: "gorgon",
     name: "Gorgon",
@@ -304,6 +300,6 @@ export const CHARACTER_TYPES = {
         blocking: { src: "Shield.png", frames: 2, frameDuration: 0.08 },
         dead: { src: "Dead.png", frames: 6, frameDuration: 0.15 },
       },
-    },  
+    },
   },
 };

@@ -1,4 +1,3 @@
-// js/story.js - Story Mode Game Logic
 import { Engine } from "./core/engine.js";
 import { Input } from "./core/input.js";
 import { Player } from "./entities/player.js";
@@ -13,7 +12,7 @@ let currentScene = "scene-prologue";
 let currentFight = 0;
 let totalScore = 0;
 let engine, input, player, enemy;
-let gameState = "idle"; // idle, playing, paused, ended
+let gameState = "idle";
 
 // Round system
 let currentRound = 1;
@@ -21,13 +20,10 @@ let maxRounds = 3;
 let playerWins = 0;
 let enemyWins = 0;
 
-// Hit registration to prevent multi-hit
 let hitRegistered = { player: false, enemy: false };
 
-// Defense HUD elements
 let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
 
-// Game elements
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
 let playerHealthBar, enemyHealthBar;
@@ -35,9 +31,8 @@ let playerHealthBar, enemyHealthBar;
 const BASE_WIDTH = 960;
 const BASE_HEIGHT = 540;
 
-// Fight configurations - REBOOT Story Bosses
 const fights = [
-  null, // index 0 unused
+  null,
   {
     name: "Hitler Bot",
     type: "enemy",
@@ -65,7 +60,6 @@ const fights = [
   },
 ];
 
-// Load game config
 function loadGameConfig() {
   try {
     const configStr = sessionStorage.getItem("gameConfig");
@@ -78,13 +72,10 @@ function loadGameConfig() {
   return null;
 }
 
-// Scene navigation
 function goToScene(sceneId) {
-  // Hide current scene
   document
     .querySelectorAll(".story-scene")
     .forEach((s) => s.classList.remove("active"));
-  // Show new scene
   const nextScene = document.getElementById(sceneId);
   if (nextScene) {
     nextScene.classList.add("active");
@@ -92,17 +83,14 @@ function goToScene(sceneId) {
   }
 }
 
-// Withdraw - return to home page
 function withdrawStory() {
   window.location.href = "home.html";
 }
 
-// Retreat - return to main menu
 function retreatToMenu() {
   window.location.href = "home.html";
 }
 
-// Start a fight
 function startFight(fightNum) {
   currentFight = fightNum;
   currentRound = 1;
@@ -117,7 +105,6 @@ function initFight(fightNum) {
   const fightConfig = fights[fightNum];
   const config = loadGameConfig();
 
-  // Setup game container
   root = document.getElementById("game");
   root.innerHTML = "";
 
@@ -129,7 +116,6 @@ function initFight(fightNum) {
     background: "#1a1a1a",
   });
 
-  // Create layers
   bgLayer = document.createElement("div");
   entitiesLayer = document.createElement("div");
   uiLayer = document.createElement("div");
@@ -159,11 +145,9 @@ function initFight(fightNum) {
 
   input = new Input();
 
-  // Get character type info
   const charId = config?.character?.id || "1";
   const charType = CHARACTER_TYPES[charId] || CHARACTER_TYPES[1];
 
-  // Create player - sprite or CSS based
   if (charType.useSprite) {
     const playerScale = charType.customScale || 2.5;
     player = new SpritePlayer({
@@ -190,7 +174,6 @@ function initFight(fightNum) {
     });
   }
 
-  // Create enemy based on fight - sprite or CSS based
   if (fightConfig.useSprite) {
     enemy = new SpriteEnemy({
       name: fightConfig.name,
@@ -218,7 +201,6 @@ function initFight(fightNum) {
     });
   }
 
-  // Create fighter elements
   playerEl = document.createElement("div");
   playerEl.className = "fighter player";
   enemyEl = document.createElement("div");
@@ -237,24 +219,20 @@ function initFight(fightNum) {
 
   engine = new Engine(update, render);
 
-  // Add ESC key listener for pause
   window.addEventListener("keydown", handleKeyDown);
 
-  // Show fight intro
   showFightIntro(fightNum, fightConfig.name, () => {
     gameState = "playing";
     engine.start();
   });
 }
 
-// Handle keyboard input for pause/resume
 function handleKeyDown(e) {
   if (e.key === "Escape") {
     togglePause();
   }
 }
 
-// Pause overlay element
 let pauseOverlay = null;
 
 function createPauseOverlay() {
@@ -357,21 +335,17 @@ function resumeGame() {
 }
 
 function returnToStory() {
-  // Stop the fight and return to story scene
   gameState = "idle";
   if (engine) engine.pause();
   window.removeEventListener("keydown", handleKeyDown);
 
-  // Hide fight container
   document.getElementById("fight-container").classList.remove("active");
   document.getElementById("story-container").style.display = "flex";
 
-  // Stay on current scene
   goToScene(currentScene);
 }
 
 function createHealthBars(enemyName) {
-  // Player health
   const playerContainer = document.createElement("div");
   Object.assign(playerContainer.style, {
     position: "absolute",
@@ -398,7 +372,6 @@ function createHealthBars(enemyName) {
   playerContainer.appendChild(playerBarBg);
   uiLayer.appendChild(playerContainer);
 
-  // Enemy health
   const enemyContainer = document.createElement("div");
   Object.assign(enemyContainer.style, {
     position: "absolute",
@@ -428,13 +401,10 @@ function createHealthBars(enemyName) {
 }
 
 function createDefenseHUD() {
-  // Create defense HUD for player (left side)
   playerDefenseHUD = new DefenseHUD(uiLayer, true);
 
-  // Create defense HUD for enemy (right side)
   enemyDefenseHUD = new DefenseHUD(uiLayer, false);
 
-  // Create screen effects overlay
   defenseScreenEffects = new DefenseScreenEffects(root);
 }
 
@@ -520,10 +490,8 @@ function update(dt) {
   player.update(dt, input, enemy);
   enemy.update(dt, input, player);
 
-  // Update input state AFTER reading (for justPressed tracking)
   input.update();
 
-  // Only reset hit registration when the attack is no longer active
   if (!player.attackBox.active) {
     hitRegistered.player = false;
   }
@@ -531,20 +499,17 @@ function update(dt) {
     hitRegistered.enemy = false;
   }
 
-  // Check player attack hitting enemy
   if (player.isAttackHitting(enemy) && !hitRegistered.player) {
     const damageResult = enemy.takeDamage(player.attackBox.damage, player);
     const damage =
       typeof damageResult === "object" ? damageResult.damage : damageResult;
 
-    // Always register the hit to prevent multi-hit on same attack
     hitRegistered.player = true;
 
     if (damage > 0) {
       totalScore += damage * 10;
       showHitEffect(enemy);
 
-      // Register hit for block charge regeneration
       if (typeof damageResult === "object" && !damageResult.blocked) {
         player.defenseSystem.registerHit();
       }
@@ -554,12 +519,10 @@ function update(dt) {
     if (typeof damageResult === "object") {
       if (damageResult.blocked) {
         showBlockEffect(enemy, damageResult.perfectBlock);
-        // perfect-block visual removed
       }
     }
   }
 
-  // Check enemy attack hitting player
   if (enemy.isAttackHitting(player) && !hitRegistered.enemy) {
     const damageResult = player.takeDamage(enemy.attackBox.damage, enemy);
     const damage =
@@ -586,13 +549,10 @@ function update(dt) {
     }
   }
 
-  // Update health bars
   updateHealthBars();
 
-  // Update defense HUD
   updateDefenseHUD();
 
-  // Check win/lose
   if (player.health <= 0) {
     gameState = "ended";
     engine.pause();
@@ -607,25 +567,20 @@ function update(dt) {
   }
 }
 
-// Handle round end - check if fight is over or continue to next round
 function handleRoundEnd(playerWon) {
-  const winsNeeded = Math.ceil(maxRounds / 2); // Need 2 wins in best of 3
+  const winsNeeded = Math.ceil(maxRounds / 2);
 
   if (playerWins >= winsNeeded) {
-    // Player wins the fight
     totalScore += 1000;
     showVictory();
   } else if (enemyWins >= winsNeeded) {
-    // Enemy wins the fight
     showDefeat();
   } else {
-    // Continue to next round
     currentRound++;
     showRoundEnd(playerWon);
   }
 }
 
-// Show round end screen and start next round
 function showRoundEnd(playerWon) {
   const overlay = document.createElement("div");
   Object.assign(overlay.style, {
@@ -669,21 +624,16 @@ function showRoundEnd(playerWon) {
   }, 2000);
 }
 
-// Start the next round
 function startNextRound() {
-  // Reset fighters
   player.reset(150);
   enemy.reset(680);
 
-  // Update HUD
   updateRoundHUD();
 
-  // Resume game
   gameState = "playing";
   engine.resume();
 }
 
-// Update the round display in HUD
 function updateRoundHUD() {
   const roundWins = document.getElementById("round-wins");
   if (roundWins) {
@@ -760,10 +710,8 @@ function updateFighterDefenseVisuals(fighter) {
 
   const ds = fighter.defenseSystem;
 
-  // Toggle visual classes based on defense state
   fighter.el.classList.toggle("invincible", ds.isInvincible);
 
-  // Perfect block flash
   if (ds.perfectBlockFlashTimer > 0) {
     fighter.el.classList.add("perfect-block-flash");
   } else {
@@ -781,10 +729,8 @@ function showVictory() {
 
   setTimeout(() => {
     if (fightConfig.victoryScene === "coming-soon") {
-      // Show Coming Soon screen for Stage 2 victory
       showComingSoon();
     } else {
-      // Return to story scenes
       document.getElementById("fight-container").classList.remove("active");
       document.getElementById("story-container").style.display = "flex";
       goToScene(fightConfig.victoryScene);
@@ -846,29 +792,22 @@ function showDefeat() {
   });
 }
 
-// Retry the current fight from the beginning
 function retryFight() {
-  // Remove defeat overlay
   const overlay = document.getElementById("defeat-overlay");
   if (overlay) overlay.remove();
 
-  // Reset round counters
   currentRound = 1;
   playerWins = 0;
   enemyWins = 0;
 
-  // Clear the game container
   const gameEl = document.getElementById("game");
   if (gameEl) gameEl.innerHTML = "";
 
-  // Remove event listeners
   window.removeEventListener("keydown", handleKeyDown);
 
-  // Reinitialize the fight
   initFight(currentFight);
 }
 
-// Export functions for global access
 window.goToScene = goToScene;
 window.withdrawStory = withdrawStory;
 window.retreatToMenu = retreatToMenu;

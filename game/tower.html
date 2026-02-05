@@ -8,10 +8,8 @@
         <link rel="stylesheet" href="css/tower.css">
     </head>
     <body>
-        <!-- Tower Main Container -->
         <div id="tower-container">
 
-            <!-- Tower Intro Screen -->
             <div class="tower-screen active" id="tower-intro">
                 <div class="tower-header">
                     <div class="tower-badge">CHALLENGE</div>
@@ -44,7 +42,6 @@
                 </div>
 
                 <div class="tower-progress-info" id="progress-info">
-                    <!-- Will be populated by JS if there's saved progress -->
                 </div>
 
                 <div class="tower-buttons">
@@ -64,7 +61,6 @@
                 </div>
             </div>
 
-            <!-- Stage Select / Floor Info Screen -->
             <div class="tower-screen" id="tower-stage-select">
                 <div class="tower-header">
                     <div class="tower-badge">TOWER</div>
@@ -74,7 +70,6 @@
                 <div class="stage-preview">
                     <div class="enemy-card" id="enemy-preview-card">
                         <div class="enemy-sprite" id="enemy-sprite-container">
-                            <!-- Enemy sprite will be loaded here -->
                         </div>
                         <div class="enemy-info">
                             <div class="enemy-name" id="enemy-name">???</div>
@@ -110,7 +105,6 @@
                 </div>
             </div>
 
-            <!-- Fight Container -->
             <div class="tower-screen" id="tower-fight">
                 <div id="tower-fight-hud">
                     <div class="floor-indicator">
@@ -118,11 +112,9 @@
                     </div>
                 </div>
                 <div id="tower-game">
-                    <!-- Game will be rendered here -->
                 </div>
             </div>
 
-            <!-- Round Result Screen -->
             <div class="tower-screen" id="tower-round-result">
                 <div class="result-container">
                     <div class="result-icon" id="round-result-icon">✓</div>
@@ -137,7 +129,6 @@
                 </div>
             </div>
 
-            <!-- Stage Victory Screen -->
             <div class="tower-screen" id="tower-stage-victory">
                 <div class="victory-container">
                     <div class="victory-icon">🏆</div>
@@ -154,7 +145,6 @@
                 </div>
             </div>
 
-            <!-- Tower Complete (Boss Defeated) Screen -->
             <div class="tower-screen" id="tower-complete">
                 <div class="complete-container">
                     <div class="complete-icon">👑</div>
@@ -178,7 +168,6 @@
                 </div>
             </div>
 
-            <!-- Stage Defeat Screen -->
             <div class="tower-screen" id="tower-defeat">
                 <div class="defeat-container">
                     <div class="defeat-icon">💀</div>
@@ -206,7 +195,6 @@
 
         </div>
 
-        <!-- Load Tower Module -->
         <script type="module" src="js/tower.js"></script>
     </body>
 </html>

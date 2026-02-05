@@ -1,14 +1,9 @@
-// js/tower-data.js - Tower constants and helper functions
-// Exports data used by tower controller
-
 import { CHARACTER_TYPES } from "./character-types.js";
 
-// Available character IDs for tower enemies (all playable characters with sprites)
 export const AVAILABLE_CHARACTERS = [
   3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 ];
 
-// Enemy name prefixes for variety
 export const ENEMY_TITLES = [
   ["Rookie", "Novice", "Trainee", "Apprentice"],
   ["Wandering", "Rogue", "Outcast", "Lone"],

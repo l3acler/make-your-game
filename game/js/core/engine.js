@@ -1,5 +1,4 @@
 export class Engine {
-  //! Initialize the engine with update and render functions
   constructor(updateFn, renderFn) {
     this.updateFn = updateFn;
     this.renderFn = renderFn;
@@ -7,34 +6,25 @@ export class Engine {
     this.lastTime = 0;
   }
 
-  //! Start the game loop
   start() {
-    // Initialize lastTime and begin loop
     this.lastTime = performance.now();
-    requestAnimationFrame(this.loop.bind(this)); // Bind 'this' context
-  }
-
-  //! Main game loop
-  loop(time) {
-    // Skip update if paused
-    if (this.paused) return;
-    // Calculate delta time
-    const dt = Math.min((time - this.lastTime) / 1000, 0.1);
-    this.lastTime = time;
-
-    // Update and render
-    this.updateFn(dt);
-    this.renderFn();
-
-    // Request next frame
     requestAnimationFrame(this.loop.bind(this));
   }
 
-  // Pause the engine
+  loop(time) {
+    if (this.paused) return;
+    const dt = Math.min((time - this.lastTime) / 1000, 0.1);
+    this.lastTime = time;
+
+    this.updateFn(dt);
+    this.renderFn();
+
+    requestAnimationFrame(this.loop.bind(this));
+  }
+
   pause() {
     this.paused = true;
   }
-  // Resume the engine
   resume() {
     this.paused = false;
     this.lastTime = performance.now();
