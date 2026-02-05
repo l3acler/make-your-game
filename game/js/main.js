@@ -128,7 +128,6 @@ function init() {
 
   // Create player - use sprite-based or CSS-based depending on character
   if (charInfo.useSprite) {
-    // Use customScale if defined, otherwise calculate based on sprite size
     const playerScale =
       charInfo.customScale ||
       (charInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);
@@ -173,11 +172,9 @@ function init() {
       spriteEnemyTypes[Math.floor(Math.random() * spriteEnemyTypes.length)];
     const enemyCharInfo = CHARACTER_TYPES[randomEnemyId];
 
-    // 70% chance of sprite enemy, 30% CSS enemy
-    const useSpriteEnemy = Math.random() < 0.95;
+    const useSpriteEnemy = Math.random() < 1;
 
     if (useSpriteEnemy && enemyCharInfo?.useSprite) {
-      // Use customScale if defined, otherwise calculate based on sprite size
       const enemyScale =
         enemyCharInfo.customScale ||
         (enemyCharInfo.spriteConfig?.spriteWidth === 128 ? 2 : 2.5);

@@ -141,10 +141,7 @@ export class DefenseHUD {
         opacity: 0.5;
       }
       
-      .block-charge.regenerating {
-        animation: charge-pulse 0.5s ease-in-out infinite;
-      }
-      
+
       @keyframes charge-pulse {
         0%, 100% { opacity: 0.5; }
         50% { opacity: 0.8; border-color: #66ccff; }
@@ -159,7 +156,7 @@ export class DefenseHUD {
         padding: 2px 8px;
         border-radius: 3px;
         opacity: 0;
-        transition: opacity 0.15s, transform 0.15s;
+        transition: none;
       }
       
       .defense-state-indicator.active {
