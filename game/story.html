@@ -297,6 +297,128 @@
                 </div>
             </div>
 
+            <!-- YAMAN VICTORY (after 3 audits) -->
+            <div class="story-scene" id="scene-yaman-victory">
+                <div class="chapter-badge"
+                    style="border-color: #00ff00; color: #00ff00;">VICTORY</div>
+                <h1 class="story-title success">STAGE 2 COMPLETE</h1>
+                <div class="story-image" style="border-color: #00ff00;">🏆</div>
+                <p class="story-text">
+                    You survived Yaman's 3 audits.
+                    <br><br>
+                    <em>But the final gate remains locked…</em>
+                </p>
+                <button class="continue-btn"
+                    onclick="goToScene('scene-yaman-death')">CONTINUE →</button>
+            </div>
+
+            <div class="story-scene" id="scene-yaman-death">
+                <div class="chapter-badge danger">STAGE 2 COMPLETE</div>
+                <h1 class="story-title danger">FINAL WORDS</h1>
+                <div class="dialog-box boss-dialog">
+                    <span class="dialog-speaker boss-speaker">YAMAN</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "You… passed my audits."
+                        <br><br>
+                        "But do not celebrate yet."
+                        <br><br>
+                        <em>"Ahmed Abdeen awaits you. He is… something else entirely."</em>
+                        <br><br>
+                        <strong>"May your code compile on the first try."</strong>
+                    </p>
+                </div>
+                <button class="continue-btn"
+                    onclick="goToScene('scene-ahmed-intro')">PROCEED TO FINAL
+                    STAGE →</button>
+            </div>
+
+            <!-- AHMED ABDEEN — FINAL STAGE -->
+            <div class="story-scene" id="scene-ahmed-intro">
+                <div class="chapter-badge danger">FINAL STAGE</div>
+                <h1 class="story-title blood">AHMED ABDEEN</h1>
+                <div class="story-image boss"
+                    style="border-color: #8B0000; font-size: 5rem;">👤</div>
+                <p class="story-text">
+                    The final arena opens.
+                    <br><br>
+                    A figure stands at the center, arms folded.
+                    <br><br>
+                    <em>The Supreme Auditor. The last wall before the Selection
+                        Pool.</em>
+                </p>
+                <button class="continue-btn blood"
+                    onclick="goToScene('scene-ahmed-dialogue')">FACE YOUR
+                    DESTINY →</button>
+            </div>
+
+            <div class="story-scene" id="scene-ahmed-dialogue">
+                <div class="chapter-badge danger">FINAL STAGE</div>
+                <h1 class="story-title blood">AHMED ABDEEN</h1>
+                <div class="dialog-box boss-dialog">
+                    <span class="dialog-speaker boss-speaker">AHMED
+                        ABDEEN</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "So you made it this far."
+                        <br><br>
+                        "Yaman was nothing. Hitler Bot was a toy."
+                        <br><br>
+                        <em>"But my audits… my audits are different."</em>
+                    </p>
+                </div>
+                <button class="continue-btn blood"
+                    onclick="goToScene('scene-ahmed-threat')">...</button>
+            </div>
+
+            <div class="story-scene" id="scene-ahmed-threat">
+                <div class="chapter-badge danger">FINAL STAGE</div>
+                <h1 class="story-title blood">10 AUDITS</h1>
+                <div class="dialog-box boss-dialog">
+                    <span class="dialog-speaker boss-speaker">AHMED
+                        ABDEEN</span>
+                    <p class="story-text" style="margin: 0; text-align: left;">
+                        "You will face <strong>10 audits</strong>. Back to
+                        back."
+                        <br><br>
+                        "No healing. No rest. No mercy."
+                        <br><br>
+                        <em>"Your HP carries over. Every scratch, every wound."</em>
+                        <br><br>
+                        <strong>"Let's see if your code can survive production."</strong>
+                    </p>
+                </div>
+                <div class="btn-container">
+                    <button class="continue-btn blood"
+                        onclick="startAuditFight(3)"
+                        style="padding: 20px 80px; font-size: 1.5rem;">
+                        ⚔️ BEGIN THE AUDITS ⚔️
+                    </button>
+                </div>
+            </div>
+
+            <!-- ACCEPTANCE (shown only after surviving all 10 audits) -->
+            <div class="story-scene" id="scene-accepted">
+                <div class="chapter-badge"
+                    style="border-color: #00ff88; color: #00ff88;">VERDICT</div>
+                <h1 class="story-title"
+                    style="color: #00ff88; text-shadow: 0 0 30px rgba(0,255,136,0.5);">ACCEPTED</h1>
+                <div class="story-image"
+                    style="border-color: #00ff88; font-size: 4rem;">🔓</div>
+                <p class="story-text" style="font-size: 1.3rem;">
+                    <strong>"Accepted into the Selection Pool."</strong>
+                    <br><br>
+                    The gate unlocks—not as a reward, but as a verdict.
+                    <br><br>
+                    You didn't just win fights.
+                    <br><br>
+                    <em>You passed the Audits.</em>
+                </p>
+                <button class="continue-btn"
+                    onclick="window.location.href='home.html'"
+                    style="margin-top: 30px; border-color: #00ff88; color: #00ff88;">
+                    🏠 RETURN HOME
+                </button>
+            </div>
+
             <div class="story-scene" id="scene-coming-soon">
             </div>
 

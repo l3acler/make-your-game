@@ -7,6 +7,7 @@ import { SpriteEnemy } from "./entities/sprite-enemy.js";
 import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
+import { AuditsManager } from "./core/audits-manager.js";
 
 let currentScene = "scene-prologue";
 let currentFight = 0;
@@ -23,6 +24,11 @@ let enemyWins = 0;
 let hitRegistered = { player: false, enemy: false };
 
 let playerDefenseHUD, enemyDefenseHUD, defenseScreenEffects;
+
+// Audit system
+let auditsManager = null;
+let auditHUD = null;
+let isAuditMode = false;
 
 let root, bgLayer, entitiesLayer, uiLayer;
 let playerEl, enemyEl;
@@ -49,14 +55,32 @@ const fights = [
   {
     name: "Yaman",
     type: "boss",
-    strength: 90,
-    speed: 70,
-    defense: 80,
+    strength: 70,
+    speed: 60,
+    defense: 55,
     difficulty: "hard",
     aggressiveness: 0.75,
     useSprite: true,
-    victoryScene: "coming-soon",
+    isAudit: true,
+    auditCount: 3,
+    auditEnemyHP: 70,
+    victoryScene: "scene-yaman-victory",
     defeatMessage: "Your programming life has ended here… as I warned.",
+  },
+  {
+    name: "Ahmed Abdeen",
+    type: "boss",
+    strength: 55,
+    speed: 55,
+    defense: 40,
+    difficulty: "normal",
+    aggressiveness: 0.6,
+    useSprite: true,
+    isAudit: true,
+    auditCount: 10,
+    auditEnemyHP: 50,
+    victoryScene: "scene-accepted",
+    defeatMessage: "Your code could not survive production. Rejected.",
   },
 ];
 
@@ -96,9 +120,381 @@ function startFight(fightNum) {
   currentRound = 1;
   playerWins = 0;
   enemyWins = 0;
+
+  const fightConfig = fights[fightNum];
+
+  // Route audit-type fights to the audit system
+  if (fightConfig && fightConfig.isAudit) {
+    startAuditFight(fightNum);
+    return;
+  }
+
   document.getElementById("story-container").style.display = "none";
   document.getElementById("fight-container").classList.add("active");
   initFight(fightNum);
+}
+
+function startAuditFight(fightNum) {
+  currentFight = fightNum;
+  currentRound = 1;
+  playerWins = 0;
+  enemyWins = 0;
+  isAuditMode = true;
+  document.getElementById("story-container").style.display = "none";
+  document.getElementById("fight-container").classList.add("active");
+  initAuditFight(fightNum);
+}
+
+function initAuditFight(fightNum) {
+  const fightConfig = fights[fightNum];
+  const config = loadGameConfig();
+
+  root = document.getElementById("game");
+  root.innerHTML = "";
+
+  Object.assign(root.style, {
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    overflow: "hidden",
+    background: "#1a1a1a",
+  });
+
+  bgLayer = document.createElement("div");
+  entitiesLayer = document.createElement("div");
+  uiLayer = document.createElement("div");
+
+  [bgLayer, entitiesLayer, uiLayer].forEach((l) => {
+    Object.assign(l.style, {
+      position: "absolute",
+      inset: "0",
+      width: BASE_WIDTH + "px",
+      height: BASE_HEIGHT + "px",
+      transformOrigin: "top left",
+    });
+  });
+
+  bgLayer.style.backgroundImage = "url('assets/background.png')";
+  bgLayer.style.backgroundSize = "100% 100%";
+  bgLayer.style.backgroundPosition = "center";
+  bgLayer.style.backgroundRepeat = "no-repeat";
+
+  root.appendChild(bgLayer);
+  root.appendChild(entitiesLayer);
+  root.appendChild(uiLayer);
+
+  addFighterStyles();
+  updateScale();
+  window.addEventListener("resize", updateScale);
+
+  input = new Input();
+
+  // --- Create player (same as normal fight) ---
+  const charId = config?.character?.id || "1";
+  const charType = CHARACTER_TYPES[charId] || CHARACTER_TYPES[1];
+
+  if (charType.useSprite) {
+    const playerScale = charType.customScale || 2.5;
+    player = new SpritePlayer({
+      name: config?.character?.name || charType.name || "Player",
+      x: 150,
+      y: 300,
+      strength: parseInt(config?.character?.strength) || 75,
+      speed: parseInt(config?.character?.speed) || 80,
+      defense: parseInt(config?.character?.defense) || 65,
+      facing: 1,
+      scale: playerScale,
+      spriteConfig: charType.spriteConfig,
+    });
+  } else {
+    player = new Player({
+      name: config?.character?.name || charType.name || "Player",
+      x: 150,
+      y: 400,
+      characterType: charType.type,
+      strength: parseInt(config?.character?.strength) || 70,
+      speed: parseInt(config?.character?.speed) || 70,
+      defense: parseInt(config?.character?.defense) || 70,
+      facing: 1,
+    });
+  }
+
+  playerEl = document.createElement("div");
+  playerEl.className = "fighter player";
+  entitiesLayer.appendChild(playerEl);
+  player.attach(playerEl);
+
+  // --- Create AuditsManager ---
+  auditsManager = new AuditsManager({
+    totalAudits: fightConfig.auditCount,
+    enemyHP: fightConfig.auditEnemyHP,
+    label: fightConfig.name.toUpperCase(),
+    difficulty: fightConfig.difficulty,
+    enemyStrength: fightConfig.strength,
+    enemySpeed: fightConfig.speed,
+    enemyDefense: fightConfig.defense,
+    onAuditStart: (idx, total, enemyName) => {
+      updateAuditHUD(idx, total, enemyName);
+      showAuditBanner(idx, total, enemyName);
+    },
+    onAuditEnd: (idx, total) => {
+      totalScore += 300;
+    },
+    onAllComplete: () => {
+      totalScore += 2000;
+      showAuditVictory();
+    },
+    onPlayerDied: () => {
+      showAuditDefeat();
+    },
+  });
+
+  // Spawn first audit enemy
+  const firstSpawn = auditsManager.start();
+  enemy = firstSpawn.enemy;
+  enemyEl = firstSpawn.enemyEl;
+  entitiesLayer.appendChild(enemyEl);
+  enemy.attach(enemyEl);
+
+  createHealthBars(enemy.name || fightConfig.name);
+  createAuditHUD(fightNum, fightConfig.name, auditsManager);
+  createDefenseHUD();
+  createPauseOverlay();
+
+  engine = new Engine(updateAudit, render);
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  showFightIntro(fightNum, fightConfig.name, () => {
+    gameState = "playing";
+    engine.start();
+  });
+}
+
+function createAuditHUD(fightNum, bossName, manager) {
+  auditHUD = document.createElement("div");
+  auditHUD.id = "audit-hud";
+  Object.assign(auditHUD.style, {
+    position: "absolute",
+    top: "10px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    color: "#ff9900",
+    fontSize: "1.2rem",
+    fontFamily: "'Arial Black', sans-serif",
+    textShadow: "0 0 10px rgba(255,153,0,0.8)",
+    textAlign: "center",
+    zIndex: "50",
+  });
+  auditHUD.innerHTML = `
+    <div style="font-size:0.9rem; color:#888;">${bossName.toUpperCase()}'S AUDITS</div>
+    <div id="audit-progress" style="font-size:1.4rem; color:#ff9900; margin-top:5px;">AUDIT 1/${manager.totalAudits}</div>
+    <div id="audit-enemy-name" style="font-size:0.8rem; color:#ff4400; margin-top:3px;"></div>
+  `;
+  uiLayer.appendChild(auditHUD);
+}
+
+function updateAuditHUD(idx, total, enemyName) {
+  const prog = document.getElementById("audit-progress");
+  if (prog) prog.textContent = `AUDIT ${idx}/${total}`;
+  const nameEl = document.getElementById("audit-enemy-name");
+  if (nameEl) nameEl.textContent = `VS ${(enemyName || "").toUpperCase()}`;
+
+  // Update enemy health bar label
+  const enemyLabels = uiLayer?.querySelectorAll(
+    "div[style*='text-align: right'] > div:first-child",
+  );
+  // Simpler: just update via a known id
+  const enemyLabelEl = document.getElementById("enemy-name-label");
+  if (enemyLabelEl)
+    enemyLabelEl.textContent = (enemyName || "ENEMY").toUpperCase();
+}
+
+function showAuditBanner(idx, total, enemyName) {
+  const banner = document.createElement("div");
+  Object.assign(banner.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    width: "100%",
+    height: "100%",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "rgba(0,0,0,0.7)",
+    zIndex: "9999",
+    pointerEvents: "none",
+  });
+  banner.innerHTML = `
+    <div style="font-size:3rem; color:#ff9900; font-family:'Arial Black',sans-serif; text-shadow:0 0 20px rgba(255,153,0,0.6);">
+      AUDIT ${idx}/${total}
+    </div>
+    <div style="font-size:1.5rem; color:#ff4400; font-family:'Arial Black',sans-serif; margin-top:10px;">
+      VS ${(enemyName || "").toUpperCase()}
+    </div>
+  `;
+  document.body.appendChild(banner);
+  setTimeout(() => {
+    banner.style.transition = "opacity 0.4s";
+    banner.style.opacity = "0";
+    setTimeout(() => banner.remove(), 400);
+  }, 1000);
+}
+
+function updateAudit(dt) {
+  if (gameState !== "playing") return;
+
+  player.update(dt, input, enemy);
+  enemy.update(dt, input, player);
+  input.update();
+
+  if (!player.attackBox.active) hitRegistered.player = false;
+  if (!enemy.attackBox.active) hitRegistered.enemy = false;
+
+  // Player hits enemy
+  if (player.isAttackHitting(enemy) && !hitRegistered.player) {
+    const damageResult = enemy.takeDamage(player.attackBox.damage, player);
+    const damage =
+      typeof damageResult === "object" ? damageResult.damage : damageResult;
+    hitRegistered.player = true;
+    if (damage > 0) {
+      totalScore += damage * 10;
+      showHitEffect(enemy);
+      if (typeof damageResult === "object" && !damageResult.blocked) {
+        player.defenseSystem.registerHit();
+      }
+    }
+    if (typeof damageResult === "object" && damageResult.blocked) {
+      showBlockEffect(enemy, damageResult.perfectBlock);
+    }
+  }
+
+  // Enemy hits player
+  if (enemy.isAttackHitting(player) && !hitRegistered.enemy) {
+    const damageResult = player.takeDamage(enemy.attackBox.damage, enemy);
+    const damage =
+      typeof damageResult === "object" ? damageResult.damage : damageResult;
+    hitRegistered.enemy = true;
+    if (damage > 0) {
+      showHitEffect(player);
+      if (typeof damageResult === "object" && !damageResult.blocked) {
+        enemy.defenseSystem.registerHit();
+      }
+    }
+    if (typeof damageResult === "object" && damageResult.blocked) {
+      showBlockEffect(player, damageResult.perfectBlock);
+    }
+  }
+
+  updateHealthBars();
+  updateDefenseHUD();
+
+  // --- AUDIT: enemy dies -> spawn next ---
+  if (enemy.health <= 0) {
+    // Destroy old enemy element
+    if (enemyEl && enemyEl.parentNode) enemyEl.parentNode.removeChild(enemyEl);
+    if (enemy.destroy) enemy.destroy();
+
+    const nextSpawn = auditsManager.enemyDefeated();
+    if (nextSpawn) {
+      // Spawn next enemy without resetting player
+      enemy = nextSpawn.enemy;
+      enemyEl = nextSpawn.enemyEl;
+      entitiesLayer.appendChild(enemyEl);
+      enemy.attach(enemyEl);
+
+      // Reset enemy HUD
+      if (enemyDefenseHUD) {
+        enemyDefenseHUD.destroy();
+        enemyDefenseHUD = new DefenseHUD(uiLayer, false);
+      }
+
+      // Update enemy health bar to full for new enemy
+      if (enemyHealthBar) {
+        enemyHealthBar.style.width = "100%";
+      }
+
+      hitRegistered.player = false;
+      hitRegistered.enemy = false;
+    }
+    // else: auditsManager already called onAllComplete or we're done
+    return;
+  }
+
+  // --- AUDIT: player dies -> fail ---
+  if (player.health <= 0) {
+    gameState = "ended";
+    engine.pause();
+    auditsManager.playerDied();
+    return;
+  }
+}
+
+function showAuditVictory() {
+  gameState = "ended";
+  engine.pause();
+
+  const fightConfig = fights[currentFight];
+  setTimeout(() => {
+    document.getElementById("fight-container").classList.remove("active");
+    document.getElementById("story-container").style.display = "flex";
+    goToScene(fightConfig.victoryScene);
+    isAuditMode = false;
+    auditsManager = null;
+  }, 1500);
+}
+
+function showAuditDefeat() {
+  gameState = "ended";
+  engine.pause();
+
+  const fightConfig = fights[currentFight];
+  const auditProgress = auditsManager ? auditsManager.getProgressText() : "";
+
+  const overlay = document.createElement("div");
+  overlay.className = "result-screen";
+  overlay.id = "defeat-overlay";
+
+  overlay.innerHTML = `
+    <div class="result-title failed">AUDIT FAILED</div>
+    <div class="result-subtitle">You did not survive the audits.</div>
+    <div style="font-size: 1.2rem; color: #ff9900; margin-bottom: 10px;">
+      ${auditProgress}
+    </div>
+    <div style="font-size: 1rem; color: #888; margin-bottom: 20px;">
+      Score: ${totalScore}
+    </div>
+    <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
+      <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
+      <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
+        "${fightConfig.defeatMessage}"
+      </p>
+    </div>
+    <button class="continue-btn danger" id="retry-audit-btn" style="margin-bottom: 15px;">
+      ⚔️ RETRY AUDITS
+    </button>
+    <button class="continue-btn withdraw" id="back-to-menu-audit-btn">
+      🏠 MAIN MENU
+    </button>
+  `;
+
+  document.body.appendChild(overlay);
+
+  document.getElementById("retry-audit-btn").addEventListener("click", () => {
+    overlay.remove();
+    isAuditMode = false;
+    auditsManager = null;
+    const gameEl = document.getElementById("game");
+    if (gameEl) gameEl.innerHTML = "";
+    window.removeEventListener("keydown", handleKeyDown);
+    initAuditFight(currentFight);
+  });
+  document
+    .getElementById("back-to-menu-audit-btn")
+    .addEventListener("click", () => {
+      window.location.href = "home.html";
+    });
 }
 
 function initFight(fightNum) {
@@ -382,6 +778,7 @@ function createHealthBars(enemyName) {
   });
 
   const enemyLabel = document.createElement("div");
+  enemyLabel.id = "enemy-name-label";
   enemyLabel.textContent = enemyName.toUpperCase();
   enemyLabel.style.cssText =
     "color: #fff; font-size: 0.8rem; margin-bottom: 5px; font-weight: bold; text-shadow: 1px 1px 2px black;";
@@ -671,7 +1068,8 @@ function showBlockEffect(fighter, isPerfect) {
 
 function updateHealthBars() {
   if (playerHealthBar) {
-    const playerHealthPercent = Math.max(0, player.health);
+    const maxHP = player.maxHealth || 100;
+    const playerHealthPercent = Math.max(0, (player.health / maxHP) * 100);
     playerHealthBar.style.width = playerHealthPercent + "%";
 
     // Change color based on health
@@ -687,7 +1085,9 @@ function updateHealthBars() {
     }
   }
   if (enemyHealthBar) {
-    enemyHealthBar.style.width = Math.max(0, enemy.health) + "%";
+    const maxHP = enemy.maxHealth || 100;
+    const enemyHealthPercent = Math.max(0, (enemy.health / maxHP) * 100);
+    enemyHealthBar.style.width = enemyHealthPercent + "%";
   }
 }
 
@@ -812,3 +1212,4 @@ window.goToScene = goToScene;
 window.withdrawStory = withdrawStory;
 window.retreatToMenu = retreatToMenu;
 window.startFight = startFight;
+window.startAuditFight = startAuditFight;
