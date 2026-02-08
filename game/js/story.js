@@ -278,7 +278,7 @@ function createAuditHUD(fightNum, bossName, manager) {
     position: "absolute",
     top: "10px",
     left: "50%",
-    transform: "translateX(-50%)",
+    transform: "none",
     color: "#ff9900",
     fontSize: "1.2rem",
     fontFamily: "'Arial Black', sans-serif",
@@ -313,7 +313,7 @@ function updateAuditHUD(idx, total, enemyName) {
 function showAuditBanner(idx, total, enemyName) {
   const banner = document.createElement("div");
   Object.assign(banner.style, {
-    position: "fixed",
+    position: "absolute",
     top: "0",
     left: "0",
     width: "100%",
@@ -812,7 +812,7 @@ function createFightHUD(fightNum, bossName) {
     position: "absolute",
     top: "10px",
     left: "50%",
-    transform: "translateX(-50%)",
+    transform: "none",
     color: fightNum === 2 ? "#8B0000" : "#ff0000",
     fontSize: "1.2rem",
     fontFamily: "'Arial Black', sans-serif",
@@ -835,8 +835,11 @@ function createFightHUD(fightNum, bossName) {
 function showFightIntro(fightNum, enemyName, callback) {
   const overlay = document.createElement("div");
   Object.assign(overlay.style, {
-    position: "fixed",
-    inset: "0",
+    position: "absolute",
+    top: "0",
+    left: "0",
+    right: "0",
+    bottom: "0",
     background: "rgba(0,0,0,0.95)",
     display: "flex",
     flexDirection: "column",
@@ -981,8 +984,11 @@ function handleRoundEnd(playerWon) {
 function showRoundEnd(playerWon) {
   const overlay = document.createElement("div");
   Object.assign(overlay.style, {
-    position: "fixed",
-    inset: "0",
+    position: "absolute",
+    top: "0",
+    left: "0",
+    right: "0",
+    bottom: "0",
     background: "rgba(0,0,0,0.9)",
     display: "flex",
     flexDirection: "column",
