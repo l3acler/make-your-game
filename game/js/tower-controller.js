@@ -8,6 +8,11 @@ import { SpriteEnemy } from "./entities/sprite-enemy.js";
 import { DefenseHUD } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
+import {
+  showNamePrompt,
+  submitAndShowScoreboard,
+  formatElapsedTime,
+} from "./scoreboard.js";
 
 import {
   generateTowerEnemies,
@@ -56,6 +61,10 @@ class TowerModeController {
 
     // Pause state
     this.pauseOverlay = null;
+
+    // Scoreboard
+    this.gameStartTime = 0;
+    this.towerScore = 0;
 
     // Constants
     this.BASE_WIDTH = 960;
@@ -316,25 +325,25 @@ class TowerModeController {
     });
 
     const maps = [
-    "assets/maps/Alhabash Underground Garage.png",
-    "assets/maps/Ashfall Arcade.png",
-    "assets/maps/Blackout Stage.png",
-    "assets/maps/Bytefall Cafeteria.png",
-    "assets/maps/Day in the Garage.png",
-    "assets/maps/hamanyy map.png",
-    "assets/maps/Hanon's Quiet Slumber.png",
-    "assets/maps/Jamil's Last Stand.png",
-    "assets/maps/Main Stage Arena.png",
-    "assets/maps/Melvis Power.png",
-    "assets/maps/Open Floor Lab.png",
-    "assets/maps/Pixel Aftermath.png",
-    "assets/maps/Quiet Compute Hall.png",
-    "assets/maps/reboot door.png",
-    "assets/maps/Reboot Innovation Lounge.png",
-    "assets/maps/reboot sofa.png",
-    "assets/maps/Reboot Training Hub.png",
-    "assets/maps/Reboot Lobby Inferno.png",
-    "assets/maps/Rubber duck debugging.png",
+      "assets/maps/Alhabash Underground Garage.png",
+      "assets/maps/Ashfall Arcade.png",
+      "assets/maps/Blackout Stage.png",
+      "assets/maps/Bytefall Cafeteria.png",
+      "assets/maps/Day in the Garage.png",
+      "assets/maps/hamanyy map.png",
+      "assets/maps/Hanon's Quiet Slumber.png",
+      "assets/maps/Jamil's Last Stand.png",
+      "assets/maps/Main Stage Arena.png",
+      "assets/maps/Melvis Power.png",
+      "assets/maps/Open Floor Lab.png",
+      "assets/maps/Pixel Aftermath.png",
+      "assets/maps/Quiet Compute Hall.png",
+      "assets/maps/reboot door.png",
+      "assets/maps/Reboot Innovation Lounge.png",
+      "assets/maps/reboot sofa.png",
+      "assets/maps/Reboot Training Hub.png",
+      "assets/maps/Reboot Lobby Inferno.png",
+      "assets/maps/Rubber duck debugging.png",
     ];
 
     const randomMap = maps[Math.floor(Math.random() * maps.length)];
@@ -435,6 +444,7 @@ class TowerModeController {
 
     this.showFightIntro(enemyConfig, () => {
       this.gameState = "playing";
+      this.gameStartTime = Date.now();
       this.engine.start();
     });
   }
@@ -585,10 +595,11 @@ class TowerModeController {
 
     overlay.innerHTML = `
             <div style="font-size: 1.2rem; color: #666; margin-bottom: 10px; letter-spacing: 5px;">
-                ${enemyConfig.isBoss
-        ? "🔥 BOSS FLOOR 🔥"
-        : `FLOOR ${this.currentFloor}`
-      }
+                ${
+                  enemyConfig.isBoss
+                    ? "🔥 BOSS FLOOR 🔥"
+                    : `FLOOR ${this.currentFloor}`
+                }
             </div>
             <div style="font-size: 2rem; color: #00aaff; margin-bottom: 20px;">
                 ${config?.character?.name || "PLAYER"}
@@ -946,19 +957,33 @@ class TowerModeController {
 
   // ==================== VICTORY & DEFEAT ====================
 
-  handleStageVictory() {
+  async handleStageVictory() {
+    this.towerScore += this.playerWins * 500 + this.currentFloor * 1000;
     this.cleanup();
 
-    if (this.currentFloor >= this.unlockedFloor) {
-      this.unlockedFloor = Math.min(this.currentFloor + 1, TOTAL_FLOORS + 1);
-      this.saveProgress();
-    }
+    const elapsedTime = formatElapsedTime(this.gameStartTime);
+    const name = await showNamePrompt(document.body);
+    await submitAndShowScoreboard(
+      document.body,
+      name,
+      this.towerScore,
+      elapsedTime,
+      () => {
+        if (this.currentFloor >= this.unlockedFloor) {
+          this.unlockedFloor = Math.min(
+            this.currentFloor + 1,
+            TOTAL_FLOORS + 1,
+          );
+          this.saveProgress();
+        }
 
-    if (this.currentFloor >= TOTAL_FLOORS) {
-      this.showTowerComplete();
-    } else {
-      this.showStageVictory();
-    }
+        if (this.currentFloor >= TOTAL_FLOORS) {
+          this.showTowerComplete();
+        } else {
+          this.showStageVictory();
+        }
+      },
+    );
   }
 
   showStageVictory() {
@@ -979,15 +1004,25 @@ class TowerModeController {
     this.showScreen("tower-complete");
   }
 
-  handleDefeat() {
+  async handleDefeat() {
+    this.towerScore += this.playerWins * 500;
     this.cleanup();
 
-    const floorInfo = document.getElementById("defeat-floor");
-    if (floorInfo) {
-      floorInfo.textContent = `Fell at Floor ${this.currentFloor}`;
-    }
-
-    this.showScreen("tower-defeat");
+    const elapsedTime = formatElapsedTime(this.gameStartTime);
+    const name = await showNamePrompt(document.body);
+    await submitAndShowScoreboard(
+      document.body,
+      name,
+      this.towerScore,
+      elapsedTime,
+      () => {
+        const floorInfo = document.getElementById("defeat-floor");
+        if (floorInfo) {
+          floorInfo.textContent = `Fell at Floor ${this.currentFloor}`;
+        }
+        this.showScreen("tower-defeat");
+      },
+    );
   }
 
   // ==================== NAVIGATION ====================

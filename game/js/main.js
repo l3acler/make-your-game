@@ -25,6 +25,11 @@ import {
   showPauseOverlay,
   hidePauseOverlay,
 } from "./ui-main.js";
+import {
+  showNamePrompt,
+  submitAndShowScoreboard,
+  formatElapsedTime,
+} from "./scoreboard.js";
 
 let engine, input, player, enemy;
 let gameState = "playing";
@@ -39,6 +44,7 @@ let playerEl, enemyEl;
 let trainingMode = false;
 
 let score = 0;
+let gameStartTime = 0;
 
 const ROUND_DURATION = 90;
 let roundTimeRemaining = ROUND_DURATION;
@@ -245,9 +251,11 @@ function init() {
   // Show intro or start immediately
   if (gameConfig?.mode === "arcade") {
     showRoundStart(currentRound, () => {
+      gameStartTime = Date.now();
       engine.start();
     });
   } else {
+    gameStartTime = Date.now();
     engine.start();
   }
 
@@ -362,16 +370,25 @@ function endRound(playerWon) {
 
   const winsNeeded = Math.ceil(maxRounds / 2);
   if (playerWins >= winsNeeded || enemyWins >= winsNeeded) {
-    setTimeout(
-      () =>
-        showGameOverScreen(
-          playerWins >= winsNeeded,
-          restartGame,
-          () => (window.location.href = "home.html"),
-          score,
-        ),
-      1000,
-    );
+    const playerWonGame = playerWins >= winsNeeded;
+    const elapsedTime = formatElapsedTime(gameStartTime);
+    setTimeout(async () => {
+      const name = await showNamePrompt(document.body);
+      await submitAndShowScoreboard(
+        document.body,
+        name,
+        score,
+        elapsedTime,
+        () => {
+          showGameOverScreen(
+            playerWonGame,
+            restartGame,
+            () => (window.location.href = "home.html"),
+            score,
+          );
+        },
+      );
+    }, 1000);
   } else {
     currentRound++;
     setTimeout(() => {

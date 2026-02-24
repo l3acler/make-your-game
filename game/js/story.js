@@ -8,10 +8,16 @@ import { DefenseHUD, DefenseScreenEffects } from "./ui/defense-hud.js";
 import { CHARACTER_TYPES } from "./character-types.js";
 import { addFighterStyles } from "./ui/fighter-styles.js";
 import { AuditsManager } from "./core/audits-manager.js";
+import {
+  showNamePrompt,
+  submitAndShowScoreboard,
+  formatElapsedTime,
+} from "./scoreboard.js";
 
 let currentScene = "scene-prologue";
 let currentFight = 0;
 let totalScore = 0;
+let gameStartTime = 0;
 let engine, input, player, enemy;
 let gameState = "idle";
 
@@ -267,6 +273,7 @@ function initAuditFight(fightNum) {
 
   showFightIntro(fightNum, fightConfig.name, () => {
     gameState = "playing";
+    gameStartTime = Date.now();
     engine.start();
   });
 }
@@ -436,13 +443,13 @@ function showAuditVictory() {
   engine.pause();
 
   const fightConfig = fights[currentFight];
-  setTimeout(() => {
-    document.getElementById("fight-container").classList.remove("active");
-    document.getElementById("story-container").style.display = "flex";
-    goToScene(fightConfig.victoryScene);
-    isAuditMode = false;
-    auditsManager = null;
-  }, 1500);
+
+  // No scoreboard mid-story — just continue to the next scene
+  document.getElementById("fight-container").classList.remove("active");
+  document.getElementById("story-container").style.display = "flex";
+  goToScene(fightConfig.victoryScene);
+  isAuditMode = false;
+  auditsManager = null;
 }
 
 function showAuditDefeat() {
@@ -452,32 +459,33 @@ function showAuditDefeat() {
   const fightConfig = fights[currentFight];
   const auditProgress = auditsManager ? auditsManager.getProgressText() : "";
 
+  // No scoreboard mid-story — just show the retry/menu screen
   const overlay = document.createElement("div");
   overlay.className = "result-screen";
   overlay.id = "defeat-overlay";
 
   overlay.innerHTML = `
-    <div class="result-title failed">AUDIT FAILED</div>
-    <div class="result-subtitle">You did not survive the audits.</div>
-    <div style="font-size: 1.2rem; color: #ff9900; margin-bottom: 10px;">
-      ${auditProgress}
-    </div>
-    <div style="font-size: 1rem; color: #888; margin-bottom: 20px;">
-      Score: ${totalScore}
-    </div>
-    <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
-      <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
-      <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
-        "${fightConfig.defeatMessage}"
-      </p>
-    </div>
-    <button class="continue-btn danger" id="retry-audit-btn" style="margin-bottom: 15px;">
-      ⚔️ RETRY AUDITS
-    </button>
-    <button class="continue-btn withdraw" id="back-to-menu-audit-btn">
-      🏠 MAIN MENU
-    </button>
-  `;
+      <div class="result-title failed">AUDIT FAILED</div>
+      <div class="result-subtitle">You did not survive the audits.</div>
+      <div style="font-size: 1.2rem; color: #ff9900; margin-bottom: 10px;">
+        ${auditProgress}
+      </div>
+      <div style="font-size: 1rem; color: #888; margin-bottom: 20px;">
+        Score: ${totalScore}
+      </div>
+      <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
+        <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
+        <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
+          "${fightConfig.defeatMessage}"
+        </p>
+      </div>
+      <button class="continue-btn danger" id="retry-audit-btn" style="margin-bottom: 15px;">
+        ⚔️ RETRY AUDITS
+      </button>
+      <button class="continue-btn withdraw" id="back-to-menu-audit-btn">
+        🏠 MAIN MENU
+      </button>
+    `;
 
   document.body.appendChild(overlay);
 
@@ -619,6 +627,7 @@ function initFight(fightNum) {
 
   showFightIntro(fightNum, fightConfig.name, () => {
     gameState = "playing";
+    gameStartTime = Date.now();
     engine.start();
   });
 }
@@ -1130,18 +1139,26 @@ function render() {
   enemy.render(false);
 }
 
-function showVictory() {
+async function showVictory() {
   const fightConfig = fights[currentFight];
 
-  setTimeout(() => {
-    if (fightConfig.victoryScene === "coming-soon") {
-      showComingSoon();
-    } else {
-      document.getElementById("fight-container").classList.remove("active");
-      document.getElementById("story-container").style.display = "flex";
-      goToScene(fightConfig.victoryScene);
-    }
-  }, 1500);
+  // Only show the name prompt + scoreboard at the true end of the story
+  if (fightConfig.victoryScene === "coming-soon") {
+    const elapsedTime = formatElapsedTime(gameStartTime);
+    const name = await showNamePrompt(document.body);
+    await submitAndShowScoreboard(
+      document.body,
+      name,
+      totalScore,
+      elapsedTime,
+      () => showComingSoon(),
+    );
+  } else {
+    // Mid-story win — just continue to the next scene
+    document.getElementById("fight-container").classList.remove("active");
+    document.getElementById("story-container").style.display = "flex";
+    goToScene(fightConfig.victoryScene);
+  }
 }
 
 function showComingSoon() {
@@ -1160,42 +1177,54 @@ function showComingSoon() {
   document.body.appendChild(overlay);
 }
 
-function showDefeat() {
+async function showDefeat() {
   const fightConfig = fights[currentFight];
+  const elapsedTime = formatElapsedTime(gameStartTime);
 
-  const overlay = document.createElement("div");
-  overlay.className = "result-screen";
-  overlay.id = "defeat-overlay";
+  // Ask for name then show scoreboard before showing defeat screen
+  const name = await showNamePrompt(document.body);
+  await submitAndShowScoreboard(
+    document.body,
+    name,
+    totalScore,
+    elapsedTime,
+    () => {
+      const overlay = document.createElement("div");
+      overlay.className = "result-screen";
+      overlay.id = "defeat-overlay";
 
-  overlay.innerHTML = `
-    <div class="result-title failed">DEFEATED</div>
-    <div class="result-subtitle">Your programming life has ended.</div>
-    <div style="font-size: 1.2rem; color: #888; margin-bottom: 20px;">
-      Final Score: ${playerWins} - ${enemyWins}
-    </div>
-    <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
-      <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
-      <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
-        "${fightConfig.defeatMessage}"
-      </p>
-    </div>
-    <button class="continue-btn danger" id="retry-fight-btn" style="margin-bottom: 15px;">
-      ⚔️ RETRY FIGHT
-    </button>
-    <button class="continue-btn withdraw" id="back-to-menu-btn">
-      🏠 MAIN MENU
-    </button>
-  `;
+      overlay.innerHTML = `
+      <div class="result-title failed">DEFEATED</div>
+      <div class="result-subtitle">Your programming life has ended.</div>
+      <div style="font-size: 1.2rem; color: #888; margin-bottom: 20px;">
+        Final Score: ${playerWins} - ${enemyWins}
+      </div>
+      <div class="dialog-box enemy-dialog" style="max-width: 600px; margin-bottom: 40px;">
+        <span class="dialog-speaker enemy-speaker">${fightConfig.name.toUpperCase()}</span>
+        <p class="story-text" style="margin: 0; text-align: left; font-size: 1.1rem;">
+          "${fightConfig.defeatMessage}"
+        </p>
+      </div>
+      <button class="continue-btn danger" id="retry-fight-btn" style="margin-bottom: 15px;">
+        ⚔️ RETRY FIGHT
+      </button>
+      <button class="continue-btn withdraw" id="back-to-menu-btn">
+        🏠 MAIN MENU
+      </button>
+    `;
 
-  document.body.appendChild(overlay);
+      document.body.appendChild(overlay);
 
-  // Add event listeners
-  document
-    .getElementById("retry-fight-btn")
-    .addEventListener("click", retryFight);
-  document.getElementById("back-to-menu-btn").addEventListener("click", () => {
-    window.location.href = "home.html";
-  });
+      document
+        .getElementById("retry-fight-btn")
+        .addEventListener("click", retryFight);
+      document
+        .getElementById("back-to-menu-btn")
+        .addEventListener("click", () => {
+          window.location.href = "home.html";
+        });
+    },
+  );
 }
 
 function retryFight() {
